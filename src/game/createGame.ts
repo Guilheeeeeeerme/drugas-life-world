@@ -103,12 +103,15 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
 
   function resize(): void {
     if (!foreground || !layout) return;
+    const worldWidth = layout.rooms.length * ROOM_WIDTH;
+    const fullViewport = sceneViewport(parent.clientWidth, parent.clientHeight, worldWidth);
+    nav.hidden = layout.rooms.length < 2 || fullViewport.maxScroll < 1;
     const width = stage.clientWidth;
     const height = stage.clientHeight;
     if (!width || !height) return;
     gesture?.cancel();
     game.scale.resize(width, height);
-    viewport = sceneViewport(width, height, layout.rooms.length * ROOM_WIDTH);
+    viewport = sceneViewport(width, height, worldWidth);
     pan(cameraX);
   }
 
@@ -124,15 +127,18 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
     for (const button of nav.querySelectorAll('button')) {
       button.setAttribute('aria-pressed', String(index++ === selected));
     }
-    const world = store.read();
+    positionPropControls(store.read());
+  }
+
+  function positionPropControls(world: WorldState): void {
     for (const [prop, button] of propButtons) {
-      const bounds = prop.handle ?? prop.bounds;
-      const left = (bounds.x + bounds.width / 2 - cameraX) * viewport.scale + viewport.offsetX;
-      const top = (bounds.y + bounds.height / 2) * viewport.scale + viewport.offsetY;
-      button.hidden = left < 22 || left > stage.clientWidth - 22;
-      button.style.left = `${left}px`;
-      button.style.top = `${top}px`;
       const open = world.props[prop.id]?.open;
+      const bounds = (open && prop.openHandle) || prop.handle || prop.bounds;
+      const centerX = (bounds.x + bounds.width / 2 - cameraX) * viewport.scale + viewport.offsetX;
+      const top = (bounds.y + bounds.height / 2) * viewport.scale + viewport.offsetY;
+      button.hidden = centerX < 0 || centerX > stage.clientWidth;
+      button.style.left = `${Phaser.Math.Clamp(centerX, 22, stage.clientWidth - 22)}px`;
+      button.style.top = `${top}px`;
       if (open !== undefined) button.setAttribute('aria-expanded', String(open));
     }
   }
@@ -194,10 +200,27 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
   function start(screenPoint: Point): void {
     const point = toScene(screenPoint);
     const world = store.read();
-    const touchSize = Math.max(44 / viewport.scale, 40);
-    const item = visibleItems(world).reverse().find(({ position }) => contains({
-      x: position.x - touchSize / 2, y: position.y - 20 - touchSize / 2, width: touchSize, height: touchSize,
-    }, point));
+    const minimumHitSize = 44 / viewport.scale;
+    const touchSize = Math.max(minimumHitSize, 40);
+    let item: VisibleItem | undefined;
+    let nearest = Infinity;
+    let onItem = false;
+    for (const candidate of visibleItems(world).reverse()) {
+      const dx = Math.abs(candidate.position.x - point.x);
+      const dy = Math.abs(candidate.position.y - 17 - point.y);
+      if (dx > touchSize / 2 || dy > touchSize / 2) continue;
+      const distance = Math.hypot(dx, dy);
+      if (distance >= nearest) continue;
+      item = candidate;
+      nearest = distance;
+      onItem = dx <= 20 && dy <= 18;
+    }
+    const openLeaf = layout?.props.find(({ id, openHandle }) =>
+      openHandle && world.props[id]?.open && contains(openHandle, point));
+    if (openLeaf && !onItem) {
+      pick = { kind: 'prop', id: openLeaf.id };
+      return;
+    }
     if (item) {
       pick = { kind: 'item', id: item.item.id, offset: offset(item.position, point) };
       return;
@@ -207,7 +230,10 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
       pick = { kind: 'actor', actor, offset: offset(actor.position, point) };
       return;
     }
-    const prop = layout?.props.find(({ bounds }) => contains(bounds, point));
+    const prop = layout?.props.find((prop) => {
+      const bounds = (world.props[prop.id]?.open && prop.openHandle) || prop.bounds;
+      return contains(padHitBounds(bounds, minimumHitSize), point);
+    });
     pick = prop ? { kind: 'prop', id: prop.id } : { kind: 'pan', scroll: cameraX };
   }
 
@@ -269,11 +295,18 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
   function updateNavigation(): void {
     nav.replaceChildren();
     const rooms = layout?.rooms ?? [];
+    nav.hidden = rooms.length < 2;
     if (rooms.length < 2) return;
     for (const [index, room] of rooms.entries()) {
       const button = document.createElement('button');
       button.type = 'button';
-      button.textContent = room.name;
+      if (room.icon) {
+        const icon = document.createElement('span');
+        icon.setAttribute('aria-hidden', 'true');
+        icon.textContent = room.icon;
+        button.append(icon);
+      }
+      button.append(room.name);
       button.addEventListener('click', () => {
         gesture?.cancel();
         pan(index * viewport.maxScroll / (rooms.length - 1));
@@ -297,12 +330,10 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
 
   const observer = new ResizeObserver(resize);
   observer.observe(stage);
+  observer.observe(parent);
   const unsubscribe = store.subscribe((world) => {
     dirty = true;
-    for (const [prop, button] of propButtons) {
-      const open = world.props[prop.id]?.open;
-      if (open !== undefined) button.setAttribute('aria-expanded', String(open));
-    }
+    positionPropControls(world);
   });
 
   return {
@@ -343,6 +374,12 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
 
 function offset(position: Point, point: Point): Point {
   return { x: position.x - point.x, y: position.y - point.y };
+}
+
+function padHitBounds(bounds: Bounds, minimum: number): Bounds {
+  const width = Math.max(bounds.width, minimum);
+  const height = Math.max(bounds.height, minimum);
+  return { x: Math.max(0, bounds.x + (bounds.width - width) / 2), y: bounds.y + (bounds.height - height) / 2, width, height };
 }
 
 function alignItem(target: DropTarget, grab: Point, zones: SceneLayout['zones']): DropTarget {

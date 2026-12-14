@@ -89,9 +89,9 @@ function bathroom(g: Graphics): void {
 
 export const apartment: SceneLayout = {
   rooms: [
-    { id: 'kitchen', name: 'Cozinha', x: 0 },
-    { id: 'bedroom', name: 'Quarto', x: 360 },
-    { id: 'bathroom', name: 'Banheiro', x: 720 },
+    { id: 'kitchen', name: 'Cozinha', icon: '🍳', x: 0 },
+    { id: 'bedroom', name: 'Quarto', icon: '🛏️', x: 360 },
+    { id: 'bathroom', name: 'Banheiro', icon: '🛁', x: 720 },
   ],
   zones: [
     surface('apartment', 'kitchen', 'floor', 0, 318, 360, 180),
@@ -109,6 +109,7 @@ export const apartment: SceneLayout = {
       id: CABINET_ID, name: 'Armário',
       bounds: { x: 25, y: 175, width: 66, height: 72 },
       handle: { x: 26, y: 184, width: 44, height: 52 },
+      openHandle: { x: 11, y: 178, width: 17, height: 67 },
       draw(g, world) {
         rect(g, 25, 175, 66, 72, 0xac7b7e, 6, INK);
         if (world.props[CABINET_ID]?.open) {
@@ -126,6 +127,7 @@ export const apartment: SceneLayout = {
       id: FRIDGE_ID, name: 'Geladeira',
       bounds: { x: 277, y: 143, width: 70, height: 156 },
       handle: { x: 276, y: 191, width: 48, height: 70 },
+      openHandle: { x: 267, y: 145, width: 14, height: 151 },
       draw(g, world) {
         rect(g, 277, 143, 70, 156, 0x79a993, 12, INK);
         if (world.props[FRIDGE_ID]?.open) {

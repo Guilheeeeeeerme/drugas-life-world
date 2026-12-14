@@ -428,6 +428,8 @@ button.map-tile:active { transform: translateY(3px); box-shadow: 0 2px #3e7351; 
 
 .scene-host {
   position: relative;
+  display: flex;
+  flex-direction: column;
   flex: 1;
   width: min(100%, 1000px);
   min-height: 160px;
@@ -440,13 +442,14 @@ button.map-tile:active { transform: translateY(3px); box-shadow: 0 2px #3e7351; 
 }
 
 .scene-stage {
-  position: absolute;
-  inset: 0;
+  position: relative;
+  flex: 1;
+  min-height: 0;
   touch-action: none;
   user-select: none;
 }
 
-.scene-stage canvas { display: block; touch-action: none; }
+.scene-stage canvas { position: absolute; inset: 0; display: block; touch-action: none; }
 
 .scene-prop-controls button {
   position: absolute;
@@ -458,15 +461,19 @@ button.map-tile:active { transform: translateY(3px); box-shadow: 0 2px #3e7351; 
 }
 
 .scene-room-nav {
-  position: absolute;
-  inset: auto 8px 13px;
   display: flex;
+  flex: none;
   justify-content: center;
   gap: 6px;
-  pointer-events: none;
+  padding: 7px 8px 10px;
 }
 
+.scene-room-nav[hidden] { display: none; }
+
 .scene-room-nav button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   padding: 5px clamp(8px, 2.4vw, 15px);
   border: 2px solid #876579;
   border-radius: 18px;
@@ -474,7 +481,6 @@ button.map-tile:active { transform: translateY(3px); box-shadow: 0 2px #3e7351; 
   box-shadow: 0 2px #876579;
   font-size: clamp(0.7rem, 3vw, 0.95rem);
   font-weight: 850;
-  pointer-events: auto;
 }
 
 .scene-room-nav button[aria-pressed="true"] { background: #e0efcf; }

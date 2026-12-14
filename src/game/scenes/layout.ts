@@ -5,6 +5,7 @@ import type { DropZone, Bounds, Point } from '../drop';
 export interface Room {
   id: string;
   name: string;
+  icon?: string;
   x: number;
 }
 
@@ -13,6 +14,7 @@ export interface SceneProp {
   name: string;
   bounds: Bounds;
   handle?: Bounds;
+  openHandle?: Bounds;
   draw(g: Phaser.GameObjects.Graphics, world: WorldState): void;
 }
 
