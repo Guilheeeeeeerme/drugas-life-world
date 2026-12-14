@@ -92,6 +92,28 @@ test('closed_cabinet_preserves_its_contents_until_reopened', async ({ page }) =>
   expect((await world(page)).items['apartment-mug'].placement).toMatchObject({ kind: 'surface', surfaceId: 'floor' });
 });
 
+test('landscape_touch_can_close_the_cabinet_beside_the_mug', async ({ page }) => {
+  await page.setViewportSize({ width: 568, height: 320 });
+  const point = await openApartment(page);
+  const cabinet = page.getByRole('button', { name: 'Armário', exact: true });
+  const original = (await world(page)).items['apartment-mug'].placement;
+  const door = point(30, 205);
+  const leafEdge = point(35, 211);
+
+  await page.touchscreen.tap(door.x, door.y);
+  await expect(cabinet).toHaveAttribute('aria-expanded', 'true');
+  await page.touchscreen.tap(leafEdge.x, leafEdge.y);
+  await expect(cabinet).toHaveAttribute('aria-expanded', 'false');
+  expect((await world(page)).items['apartment-mug'].placement).toEqual(original);
+
+  await page.touchscreen.tap(door.x, door.y);
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point(58, 219)] });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [point(144, 370)] });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  expect((await world(page)).items['apartment-mug'].placement).toMatchObject({ kind: 'surface', surfaceId: 'floor' });
+});
+
 test('landscape_touch_picks_the_closer_apple_when_hit_areas_overlap', async ({ page }) => {
   await page.setViewportSize({ width: 844, height: 390 });
   const cdp = await page.context().newCDPSession(page);

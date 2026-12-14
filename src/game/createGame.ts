@@ -215,11 +215,13 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
       nearest = distance;
       onItem = dx <= 20 && dy <= 18;
     }
-    const openLeaf = layout?.props.find(({ id, openHandle }) =>
-      openHandle && world.props[id]?.open && contains(openHandle, point));
-    if (openLeaf && !onItem) {
-      pick = { kind: 'prop', id: openLeaf.id };
-      return;
+    if (!onItem) {
+      const openLeaf = layout?.props.find(({ id, openHandle }) =>
+        openHandle && world.props[id]?.open && contains(padHitBounds(openHandle, minimumHitSize), point));
+      if (openLeaf) {
+        pick = { kind: 'prop', id: openLeaf.id };
+        return;
+      }
     }
     if (item) {
       pick = { kind: 'item', id: item.item.id, offset: offset(item.position, point) };
