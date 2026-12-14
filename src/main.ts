@@ -1,10 +1,11 @@
+import { createGame, type GameController } from './game/createGame';
 import { mountShell } from './ui/shell';
 import './ui/styles.css';
 import { createInitialWorld } from './world/initial';
 import { loadWorld, saveWorld } from './world/persistence';
 import { restoreWorld } from './world/restore';
 import { createWorldStore } from './world/store';
-import type { Screen } from './world/types';
+import { buildingIds, type BuildingId, type Screen } from './world/types';
 
 const root = document.querySelector<HTMLElement>('#app');
 if (!root) throw new Error('Game root is missing');
@@ -18,12 +19,19 @@ function getStorage(): Storage | undefined {
 }
 
 const storage = getStorage();
-const store = createWorldStore(storage ? loadWorld(storage) : createInitialWorld());
+const initial = createInitialWorld();
+const saved = storage ? loadWorld(storage) : initial;
+const store = createWorldStore({
+  ...saved,
+  items: { ...initial.items, ...saved.items },
+  props: { ...initial.props, ...saved.props },
+});
 const shell = mountShell(root, navigate, {
   toggleSound: () => store.update((world) => ({ ...world, soundEnabled: !world.soundEnabled })),
   restore: () => store.update(restoreWorld),
 });
 let dirty = false;
+let game: GameController | undefined;
 
 function navigate(screen: Screen): void {
   store.update((world) => world.screen === screen ? world : { ...world, screen });
@@ -33,10 +41,20 @@ function persist(): void {
   if (dirty && storage) dirty = !saveWorld(storage, store.read());
 }
 
+function render(screen: Screen): void {
+  shell.render(screen);
+  if ((buildingIds as readonly Screen[]).includes(screen)) {
+    game ??= createGame(shell.sceneHost, store);
+    game.show(screen as BuildingId);
+  } else {
+    game?.hide();
+  }
+}
+
 store.subscribe((world) => {
   dirty = true;
   persist();
-  shell.render(world.screen);
+  render(world.screen);
   shell.setSoundEnabled(world.soundEnabled);
 });
 
@@ -45,5 +63,5 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('pagehide', persist);
 
-shell.render(store.read().screen);
+render(store.read().screen);
 shell.setSoundEnabled(store.read().soundEnabled);
