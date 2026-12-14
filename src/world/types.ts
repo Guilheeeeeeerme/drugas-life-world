@@ -1,3 +1,80 @@
-export type BuildingId = 'apartment' | 'market' | 'salon' | 'post';
+export const buildingIds = ['apartment', 'market', 'salon', 'post'] as const;
+export type BuildingId = typeof buildingIds[number];
 
-export type Screen = 'title' | 'map' | 'creator' | BuildingId;
+export const screens = ['title', 'map', 'creator', ...buildingIds] as const;
+export type Screen = typeof screens[number];
+
+export type LocalDay = `${number}-${number}-${number}`;
+export type HandSlot = 'left' | 'right';
+export type WearSlot = 'head' | 'face' | 'torso' | 'feet';
+export type EquipmentSlot = HandSlot | WearSlot;
+
+export const expressions = ['smile', 'laugh', 'love', 'surprise', 'scared', 'angry', 'cry', 'sleep'] as const;
+export type Expression = typeof expressions[number];
+
+export type Placement =
+  | { kind: 'surface'; building: BuildingId; roomId: string; surfaceId: string; x: number; y: number }
+  | { kind: 'container'; containerId: string; x: number; y: number }
+  | { kind: 'hand'; characterId: string; slot: HandSlot }
+  | { kind: 'worn'; characterId: string; slot: WearSlot }
+  | { kind: 'removed' };
+
+export type CharacterPlacement =
+  | { kind: 'drawer' }
+  | { kind: 'room'; building: BuildingId; roomId: string; x: number; y: number };
+
+export interface WorldItem {
+  id: string;
+  kind: string;
+  placement: Placement;
+}
+
+export interface Character {
+  id: string;
+  name: string;
+  custom: boolean;
+  appearance: Record<string, string>;
+  placement: CharacterPlacement;
+  expression: Expression;
+  pose?: string;
+}
+
+export interface PropState {
+  kind: string;
+  open?: boolean;
+}
+
+export interface Furniture {
+  catalogId: string;
+  x: number;
+  y: number;
+  mirrored: boolean;
+}
+
+export interface RoomDecor {
+  wallId?: string;
+  floorId?: string;
+  furniture: Record<string, Furniture>;
+}
+
+export interface GiftPackage {
+  giftId: string;
+  tapsRemaining: number;
+}
+
+export interface GiftState {
+  claimedGiftIds: string[];
+  lastClaimDay?: LocalDay;
+  packages: Record<string, GiftPackage>;
+}
+
+export interface WorldState {
+  screen: Screen;
+  soundEnabled: boolean;
+  characters: Record<string, Character>;
+  items: Record<string, WorldItem>;
+  props: Record<string, PropState>;
+  decor: Record<string, RoomDecor>;
+  secrets: Record<string, boolean>;
+  gifts: GiftState;
+}

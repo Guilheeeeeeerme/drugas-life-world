@@ -1,4 +1,6 @@
 import { expect, test } from '@playwright/test';
+import { createInitialWorld } from '../../src/world/initial';
+import { WORLD_SAVE_KEY } from '../../src/world/persistence';
 
 test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
@@ -23,6 +25,8 @@ test('opens_map_from_title_on_mobile', async ({ page }) => {
   await apartment.tap();
   await expect(page.getByRole('heading', { name: 'Apartamento' })).toBeVisible();
   const back = page.getByRole('button', { name: 'Voltar ao mapa' });
+  await page.keyboard.press('Tab');
+  await expect(back).toBeFocused();
   await back.tap();
   await expect(apartment).toBeVisible();
 
@@ -30,6 +34,49 @@ test('opens_map_from_title_on_mobile', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Mercadinho' })).toBeVisible();
   await back.tap();
   await expect(market).toBeVisible();
+});
+
+test('persists_navigation_and_sound_and_reuses_restore_confirmation', async ({ page }) => {
+  await page.goto('./');
+  const cabinet = 'apartment-kitchen-cabinet';
+  const world = createInitialWorld();
+  world.props[cabinet].open = true;
+  await page.evaluate(({ key, world }) => {
+    window.localStorage.setItem(key, JSON.stringify({ schemaVersion: 1, world }));
+  }, { key: WORLD_SAVE_KEY, world });
+  await page.reload();
+
+  const cabinetOpen = () => page.evaluate(({ key, cabinet }) => {
+    const raw = window.localStorage.getItem(key);
+    return raw && JSON.parse(raw).world.props[cabinet].open;
+  }, { key: WORLD_SAVE_KEY, cabinet });
+
+  const sound = page.getByRole('button', { name: 'Som', exact: true });
+  await sound.tap();
+  await expect(sound).toHaveAttribute('aria-pressed', 'false');
+
+  const restore = page.getByRole('button', { name: 'Restaurar', exact: true });
+  const confirmation = page.getByRole('dialog', { name: 'Restaurar o mundo?' });
+  await restore.tap();
+  await expect(confirmation).toBeVisible();
+  await confirmation.getByRole('button', { name: 'Cancelar' }).tap();
+  await expect(confirmation).toBeHidden();
+  expect(await cabinetOpen()).toBe(true);
+
+  await page.getByRole('button', { name: 'Jogar', exact: true }).tap();
+  await page.getByRole('button', { name: 'Mercadinho', exact: true }).tap();
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Mercadinho' })).toBeVisible();
+  await expect(sound).toHaveAttribute('aria-pressed', 'false');
+
+  await page.getByRole('button', { name: 'Voltar ao mapa' }).tap();
+  await restore.tap();
+  await expect(confirmation).toBeVisible();
+  await confirmation.getByRole('button', { name: 'Restaurar mundo' }).tap();
+  await expect(confirmation).toBeHidden();
+  await expect(page.getByRole('heading', { name: 'Mapa do bairro' })).toBeVisible();
+  await expect(sound).toHaveAttribute('aria-pressed', 'false');
+  await expect.poll(cabinetOpen).toBe(false);
 });
 
 test('keeps_navigation_available_after_rotating_the_phone', async ({ page }) => {

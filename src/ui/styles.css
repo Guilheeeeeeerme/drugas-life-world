@@ -78,7 +78,42 @@ h1:focus { outline: none; }
 }
 
 .play-button:active,
-.back-button:active { transform: translateY(3px); box-shadow: 0 2px var(--ink); }
+.back-button:active,
+.settings-button:active { transform: translateY(3px); box-shadow: 0 2px var(--ink); }
+
+.settings-menu {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 16px auto 0;
+}
+
+.settings-button {
+  padding: 0 11px;
+  border: 2px solid var(--ink);
+  border-radius: 15px;
+  background: #fff9e8;
+  box-shadow: 0 3px var(--ink);
+  font-weight: 800;
+}
+
+.settings-button[data-action="sound"] { padding: 0 6px; }
+.screen-header .settings-button[data-action="sound"] { margin-inline-start: auto; }
+
+.restore-dialog {
+  width: min(calc(100% - 32px), 400px);
+  padding: 22px;
+  border: 2px solid var(--ink);
+  border-radius: 22px;
+  color: var(--ink);
+  background: #fff9e8;
+  box-shadow: 0 5px var(--ink);
+}
+
+.restore-dialog::backdrop { background: #39284870; }
+.restore-dialog h2 { margin: 0; color: var(--plum); }
+.restore-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.restore-actions button[value="restore"] { background: #ffc6a2; }
 
 .play-icon {
   width: 13px;
@@ -326,6 +361,7 @@ h1:focus { outline: none; }
 }
 
 .back-button {
+  order: -1;
   display: grid;
   flex-shrink: 0;
   place-items: center;
