@@ -94,12 +94,36 @@ function isWorldState(value: unknown): value is WorldState {
     && isDictionary(value.secrets, isBoolean) && isGiftState(value.gifts);
 }
 
+function hasValidItemReferences({ characters, items }: WorldState): boolean {
+  const checkedAncestry = new Set<string>();
+  for (const item of Object.values(items)) {
+    const { placement } = item;
+    if ((placement.kind === 'hand' || placement.kind === 'worn') && !Object.hasOwn(characters, placement.characterId)) {
+      return false;
+    }
+    if (placement.kind !== 'container' || checkedAncestry.has(item.id)) continue;
+
+    const ancestors = new Set<string>();
+    let id = item.id;
+    // A container outside the item collection can be a fixed prop.
+    while (Object.hasOwn(items, id) && !checkedAncestry.has(id)) {
+      if (ancestors.has(id)) return false;
+      ancestors.add(id);
+      const parent = items[id].placement;
+      if (parent.kind !== 'container') break;
+      id = parent.containerId;
+    }
+    for (const ancestor of ancestors) checkedAncestry.add(ancestor);
+  }
+  return true;
+}
+
 function decode(raw: string | null): WorldState | undefined {
   if (raw === null) return undefined;
   try {
     const envelope: unknown = JSON.parse(raw);
     if (isRecord(envelope) && envelope.schemaVersion === SCHEMA_VERSION && isWorldState(envelope.world)) {
-      return envelope.world;
+      return hasValidItemReferences(envelope.world) ? envelope.world : undefined;
     }
   } catch {
     return undefined;

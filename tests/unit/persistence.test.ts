@@ -3,7 +3,7 @@ import { createInitialWorld } from '../../src/world/initial';
 import { loadWorld, saveWorld, WORLD_SAVE_KEY } from '../../src/world/persistence';
 import { restoreWorld } from '../../src/world/restore';
 import { createWorldStore } from '../../src/world/store';
-import type { Character, WorldState } from '../../src/world/types';
+import type { Character, WorldItem, WorldState } from '../../src/world/types';
 
 class MemoryStorage implements Storage {
   private readonly values = new Map<string, string>();
@@ -22,6 +22,21 @@ class MemoryStorage implements Storage {
 
 const cabinet = 'apartment-kitchen-cabinet';
 
+function boxedItem(id: string, containerId: string): WorldItem {
+  return { id, kind: 'box', placement: { kind: 'container', containerId, x: 0, y: 0 } };
+}
+
+const invalidItemPlacements = [
+  ['a missing hand owner', {
+    toy: { id: 'toy', kind: 'toy', placement: { kind: 'hand', characterId: 'missing', slot: 'left' } },
+  }],
+  ['a missing clothing owner', {
+    hat: { id: 'hat', kind: 'hat', placement: { kind: 'worn', characterId: 'missing', slot: 'head' } },
+  }],
+  ['an item inside itself', { box: boxedItem('box', 'box') }],
+  ['a cycle between containers', { outer: boxedItem('outer', 'inner'), inner: boxedItem('inner', 'outer') }],
+] satisfies [string, WorldState['items']][];
+
 describe('local world saves', () => {
   it('loads_last_valid_world_when_latest_is_corrupt', () => {
     const storage = new MemoryStorage();
@@ -35,6 +50,32 @@ describe('local world saves', () => {
     expect(loadWorld(storage)).toEqual(previous);
     storage.setItem(WORLD_SAVE_KEY, JSON.stringify({ schemaVersion: 2, world: previous }));
     expect(loadWorld(storage)).toEqual(previous);
+  });
+
+  it.each(invalidItemPlacements)('recovers the backup when the primary has %s', (_description, items) => {
+    const storage = new MemoryStorage();
+    const previous = { ...createInitialWorld(), screen: 'market' } satisfies WorldState;
+    const corrupt: WorldState = { ...previous, screen: 'apartment', items };
+    expect(saveWorld(storage, previous)).toBe(true);
+
+    storage.setItem(WORLD_SAVE_KEY, JSON.stringify({ schemaVersion: 1, world: corrupt }));
+    expect(loadWorld(storage)).toEqual(previous);
+    expect(saveWorld(storage, corrupt)).toBe(false);
+
+    expect(saveWorld(storage, { ...previous, screen: 'map' })).toBe(true);
+    storage.removeItem(WORLD_SAVE_KEY);
+    expect(loadWorld(storage)).toEqual(previous);
+  });
+
+  it('loads portable containers nested in a prop container', () => {
+    const storage = new MemoryStorage();
+    const world: WorldState = {
+      ...createInitialWorld(),
+      items: { outer: boxedItem('outer', cabinet), inner: boxedItem('inner', 'outer') },
+    };
+
+    expect(saveWorld(storage, world)).toBe(true);
+    expect(loadWorld(storage)).toEqual(world);
   });
 
   it('retains_previous_save_on_quota_error', () => {
