@@ -10,7 +10,7 @@
 
 **Spec:** [Desenho do MVP](../specs/2026-12-14-drugas-life-world-design.md). Copiar ambos os documentos para os mesmos caminhos relativos no repositório quando ele for inicializado.
 
-## Restrições globais
+## Global Constraints
 
 - Primeiro lançamento solo, sem instalar e sem criar conta. Multiplayer fica para depois.
 - Controles por toque em celular e mouse no computador, com botões de pelo menos 44 × 44 CSS px, ícones e nomes acessíveis. Retrato é o layout de referência, com suporte a paisagem.
@@ -55,7 +55,7 @@ O tipo `WorldState` concentra personagens, itens, objetos interativos, decoraç�
 
 ## Entrega 1 — primeiro link jogável
 
-### 1. Título, mapa e navegação no celular
+### Task 1: Título, mapa e navegação no celular
 
 **Arquivos.** Configuração de build, `src/main.ts`, `src/ui/shell.ts`, `src/ui/styles.css`, `tests/e2e/navigation.spec.ts`.
 **Interfaces.** Produz `mountShell(root: HTMLElement, navigate: (screen: Screen) => void): Shell`. `Shell.render(screen: Screen): void` mostra a tela ativa. Os botões do mapa abrem telas pelo mesmo ponto de entrada.
@@ -66,7 +66,7 @@ O tipo `WorldState` concentra personagens, itens, objetos interativos, decoraç�
 - [ ] Implementar título, mapa e retorno, respeitando áreas seguras e redimensionamento. No primeiro teste, habilitar no mapa os prédios já jogáveis. Ligar as ações a nomes acessíveis para teste e leitores de tela.
 - [ ] Repetir o teste e confirmar sucesso. Commit `add mobile title and map`.
 
-### 2. Estado, recuperação e salvamento
+### Task 2: Estado, recuperação e salvamento
 
 **Arquivos.** `src/world/types.ts`, `initial.ts`, `store.ts`, `persistence.ts`, `restore.ts`, `tests/unit/persistence.test.ts`.
 **Interfaces.** Produz `createInitialWorld(): WorldState`, `createWorldStore(initial: WorldState): WorldStore`, `loadWorld(storage: Storage): WorldState`, `saveWorld(storage: Storage, world: WorldState): boolean` e `restoreWorld(world: WorldState): WorldState`.
@@ -76,7 +76,7 @@ O tipo `WorldState` concentra personagens, itens, objetos interativos, decoraç�
 - [ ] Implementar envelope serializado com `schemaVersion: 1` e validação antes de substituir o mundo carregado. Guardar a última cópia válida separadamente. Se a gravação falhar, preservar a cópia válida e seguir jogando em memória. Salvar após cada atualização confirmada e antes de ocultar a página quando houver alterações. Usar a mesma confirmação para as opções de restaurar do título e do mapa.
 - [ ] Repetir o teste e confirmar sucesso. Commit `add versioned world saves`.
 
-### 3. Brincar com objetos por toque e mouse
+### Task 3: Brincar com objetos por toque e mouse
 
 **Arquivos.** `src/game/createGame.ts`, `gesture.ts`, `drop.ts`, `camera.ts`, `scenes/apartment.ts`, `scenes/market.ts`, `tests/unit/drop.test.ts`, `tests/e2e/drag.spec.ts`.
 **Interfaces.** Produz `createGame(parent: HTMLElement, store: WorldStore): GameController`, com `show(building: BuildingId): void` e `destroy(): void`. `resolveDrop(world: WorldState, itemId: string, target: DropTarget): WorldState` recebe alvos com ID de slot/contêiner ou posição local numa superfície.
@@ -86,7 +86,7 @@ O tipo `WorldState` concentra personagens, itens, objetos interativos, decoraç�
 - [ ] Montar os três cômodos do apartamento e o mercadinho básico, com chão, superfícies e prateleiras. Usar Pointer Events e captura de ponteiro na cena, separar toque de arraste e limpar estado temporário em `pointercancel` e mudança de cena. Aplicar sombra, escala 1,1× e quique somente no render. Fechar porta conserva o conteúdo e desabilita seu acesso até reabrir.
 - [ ] Repetir os dois testes e confirmar sucesso. Commit `add touch scenes and drag interactions`.
 
-### 4. Gaveta, transporte e personagens em cena
+### Task 4: Gaveta, transporte e personagens em cena
 
 **Arquivos.** `src/characters/characters.ts`, `drawer.ts`, `src/world/interactions.ts`, `tests/unit/characters.test.ts`.
 **Interfaces.** Produz `placeCharacter(world: WorldState, id: string, destination: CharacterPlacement): WorldState`, `equipItem(world: WorldState, characterId: string, itemId: string, slot: EquipmentSlot): WorldState` e `setExpression(world: WorldState, id: string, expression: Expression): WorldState`.
@@ -96,7 +96,7 @@ O tipo `WorldState` concentra personagens, itens, objetos interativos, decoraç�
 - [ ] Implementar os seis moradores e uma gaveta de retratos, encaixes das mãos, vestíveis, poses e roda de expressões conforme o desenho. A posição da gaveta é inferior, respeitando a área de gestos do telefone. Toque e arraste em retrato permitem a mesma ação de invocação.
 - [ ] Repetir o teste e confirmar sucesso. Commit `add character drawer and cross-scene carry`.
 
-### 5. Cozinhar, consumir e fechar o primeiro percurso
+### Task 5: Cozinhar, consumir e fechar o primeiro percurso
 
 **Arquivos.** `src/world/recipes.ts`, `src/content/recipes.ts`, `src/world/interactions.ts`, `tests/unit/recipes.test.ts`, `tests/e2e/first-playable.spec.ts`.
 **Interfaces.** Produz `prepareRecipe(world: WorldState, applianceId: string): WorldState` e `consumeItem(world: WorldState, characterId: string, itemId: string): WorldState`. Utensílio guarda ingredientes pelas IDs e consome apenas as entradas da receita efetivamente executada.
@@ -107,7 +107,7 @@ O tipo `WorldState` concentra personagens, itens, objetos interativos, decoraç�
 - [ ] Implementar receitas por conjunto de ingredientes e tipo de aparelho, com prioridade para a regra compatível mais específica. Na cena inicial, instalar a chapa ou frigideira e abastecer o mercado. Dar retorno visual de preparação, falha e consumo. Fazer sobrar copo ou casca quando aplicável.
 - [ ] Repetir os dois testes. Fazer um teste de cinco minutos com toque real assim que a prévia estiver acessível. Commit `complete first playable cooking loop`.
 
-### 6. Publicar a primeira versão de teste
+### Task 6: Publicar a primeira versão de teste
 
 **Arquivos.** `.github/workflows/pages.yml`, `README.md`, `ASSETS.md`.
 **Interfaces.** Consome `npm run build`, cujo resultado é `dist/`. O site não depende de arquivos externos para iniciar as cenas.
@@ -120,7 +120,7 @@ O tipo `WorldState` concentra personagens, itens, objetos interativos, decoraç�
 
 ## Entrega 2 — MVP com o bairro completo
 
-### 7. Criador e salão
+### Task 7: Criador e salão
 
 **Arquivos.** `src/characters/creator.ts`, `src/content/avatarCatalog.ts`, `src/game/scenes/salon.ts`, `src/world/interactions.ts`, `tests/unit/avatar.test.ts`, `tests/e2e/creator.spec.ts`.
 **Interfaces.** Produz `saveAvatar(world: WorldState, input: AvatarDraft): WorldState` e `setHairDye(world: WorldState, id: string, dyeId: string | null): WorldState`. `AvatarDraft` contém o ID opcionável do personagem editado e IDs do catálogo para cada escolha visual.
@@ -130,7 +130,7 @@ O tipo `WorldState` concentra personagens, itens, objetos interativos, decoraç�
 - [ ] Implementar prévia, abas e catálogo com as quantidades do desenho. Salvar no botão Concluir. Montar e ligar as duas cadeiras, lavatório, tintas, ferramentas, 15 peças e provador. Testar manualmente corte, tintura, lavagem, máscara, brilho e troca de roupa.
 - [ ] Repetir os testes. Commit `add avatar creator and style salon`.
 
-### 8. Correio, coleção e ciclo diário
+### Task 8: Correio, coleção e ciclo diário
 
 **Arquivos.** `src/world/gifts.ts`, `src/content/gifts.ts`, `src/game/scenes/post.ts`, `tests/unit/gifts.test.ts`, `tests/e2e/post.spec.ts`.
 **Interfaces.** Produz `giftAvailable(world: WorldState, today: LocalDay): boolean`, `claimGift(world: WorldState, today: LocalDay): WorldState` e `tapGift(world: WorldState, packageId: string): WorldState`.
@@ -140,7 +140,7 @@ O tipo `WorldState` concentra personagens, itens, objetos interativos, decoraç�
 - [ ] Implementar indicador do mapa, luz do correio, alavanca, esteira e caixa persistente. Uma caixa pendente bloqueia nova entrega até abrir. Toques após a abertura são ignorados. Presentes já abertos continuam disponíveis após restauração.
 - [ ] Repetir os testes. Commit `add daily gift queue and post office`.
 
-### 9. Decoração do apartamento e atividades restantes
+### Task 9: Decoração do apartamento e atividades restantes
 
 **Arquivos.** `src/decor/editor.ts`, `src/content/decorCatalog.ts`, `src/game/scenes/apartment.ts`, `src/game/scenes/market.ts`, `src/world/interactions.ts`, `tests/unit/decor.test.ts`, `tests/e2e/apartment.spec.ts`.
 **Interfaces.** Produz `editRoom(world: WorldState, roomId: string, edit: RoomEdit): WorldState` e `activateProp(world: WorldState, propId: string): WorldState`. `RoomEdit` descreve adição, movimento, espelhamento, remoção ou troca de parede/piso.
@@ -150,7 +150,7 @@ O tipo `WorldState` concentra personagens, itens, objetos interativos, decoraç�
 - [ ] Implementar catálogo por abas, aplicação por cômodo, edição dos móveis e retorno do elenco ao encerrar. Completar os objetos interativos do apartamento e mercado da tabela do desenho. Conferir a matriz de toques em luz, eletrônicos, água, caixa, scanner e ferramentas portáteis. Reabastecer apenas os itens marcados como insumos de prateleira.
 - [ ] Repetir os testes. Commit `complete apartment decoration and shop activities`.
 
-### 10. Segredos e mascotes
+### Task 10: Segredos e mascotes
 
 **Arquivos.** `src/world/secrets.ts`, cenas `apartment.ts`, `market.ts`, `salon.ts`, `tests/unit/secrets.test.ts`, `tests/e2e/discovery.spec.ts`.
 **Interfaces.** Produz `applyDiscovery(world: WorldState, event: DiscoveryEvent): WorldState`. Eventos vêm de ações concluídas e trazem IDs de objeto, personagem ou encaixe conforme o caso.
@@ -160,7 +160,7 @@ O tipo `WorldState` concentra personagens, itens, objetos interativos, decoraç�
 - [ ] Implementar os gatilhos e recompensas do desenho. Usar os mesmos encaixes e transporte para mascotes. Ativar efeitos e sons apenas após confirmar a descoberta.
 - [ ] Repetir os testes. Commit `add original discoveries and secret pets`.
 
-### 11. Arte, áudio, teste em aparelhos e lançamento do MVP
+### Task 11: Arte, áudio, teste em aparelhos e lançamento do MVP
 
 **Arquivos.** `src/game/audio.ts`, `src/ui/shell.ts`, `src/ui/styles.css`, `public/art/`, `public/audio/`, `ASSETS.md`, `tests/e2e/release.spec.ts`, `README.md`.
 **Interfaces.** Produz `createAudio(): GameAudio`, com `unlock(): Promise<void>`, `setMuted(muted: boolean): void` e `play(cue: SoundCue): void`. Disparar `unlock` após gesto do jogador. Modo foto alterna a visibilidade do HUD.
