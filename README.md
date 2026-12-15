@@ -4,7 +4,7 @@
 
 ## Primeiro teste
 
-Explore o apartamento e o mercadinho. Abra a gaveta de personagens para escolher um dos seis moradores e montar uma cena. O jogo salva automaticamente neste navegador.
+Explore o apartamento e o mercadinho (visual pensado para meninas e meninos 12+). Abra a gaveta de personagens para escolher um dos seis moradores e montar uma cena. O jogo salva automaticamente neste navegador.
 
 1. No **Mercadinho**, abra a **Gaveta de personagens** e escolha **Lia**. Arraste o pão e o queijo para as mãos dela.
 2. Volte ao mapa e entre no **Apartamento**. Traga Lia pela gaveta para a cozinha com os ingredientes.
