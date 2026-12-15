@@ -1,10 +1,13 @@
+import { mountCreator } from './characters/creator';
 import { mountDrawer } from './characters/drawer';
 import { characterSceneHooks } from './characters/sceneCharacters';
+import { SALON_WASH_ID, salonStations } from './content/avatarCatalog';
 import { dishNames, drinks } from './content/recipes';
 import { createGame, type GameController } from './game/createGame';
 import { mountShell } from './ui/shell';
 import './ui/styles.css';
 import { COOKER_ID, createInitialWorld } from './world/initial';
+import { useSalonStation } from './world/interactions';
 import { loadWorld, saveWorld } from './world/persistence';
 import { prepareRecipe } from './world/recipes';
 import { restoreWorld } from './world/restore';
@@ -61,11 +64,14 @@ function render(screen: Screen): void {
   shell.render(screen);
   if (screen !== lastScreen) {
     lastScreen = screen;
+    if (screen === 'creator') mountCreator(shell.creatorHost, store);
     showMessage(screen === 'market'
       ? 'Toque em Personagens. Arraste os ingredientes para as mãos.'
       : screen === 'apartment'
         ? 'Ponha pão e queijo na sanduicheira e toque no botão com ondas.'
-        : '');
+        : screen === 'salon'
+          ? 'Arraste uma tinta ou ferramenta até um personagem.'
+          : '');
   }
   if ((buildingIds as readonly Screen[]).includes(screen)) {
     if (!game) {
@@ -75,6 +81,16 @@ function render(screen: Screen): void {
           (name, food) => showMessage(`${name} ${drinks.has(food) ? 'bebeu' : 'comeu'}!`, 'success'),
         ),
         tapProp(world, id) {
+          if (world.screen === 'salon') {
+            const next = useSalonStation(world, id);
+            if (id === SALON_WASH_ID) {
+              const basin = salonStations.find((station) => station.id === SALON_WASH_ID)!;
+              const occupied = Object.values(next.characters).some(({ pose, placement }) =>
+                pose === basin.pose && placement.kind === 'room' && placement.building === 'salon' && placement.roomId === basin.roomId);
+              showMessage(occupied ? 'Cabelo lavado!' : 'Coloque um personagem no lavatório.', occupied ? 'success' : 'hint');
+            }
+            return next;
+          }
           if (id !== COOKER_ID) return world;
           const next = prepareRecipe(world, id);
           if (next === world) {

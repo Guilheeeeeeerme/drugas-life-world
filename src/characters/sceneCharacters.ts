@@ -1,9 +1,10 @@
+import { salonClothes } from '../content/avatarCatalog';
 import type { SceneActor, SceneHooks } from '../game/createGame';
 import { ROOM_WIDTH } from '../game/camera';
 import { contains, resolveDrop, type Point } from '../game/drop';
 import { drawItem } from '../game/itemArt';
 import { CREAM, INK, oval } from '../game/scenes/layout';
-import { consumeItem, equipment, equipItem, giveItem, wearSlotFor } from '../world/interactions';
+import { applySalonItem, consumeItem, equipment, equipItem, giveItem, wearSlotFor } from '../world/interactions';
 import type { CharacterPlacement, EquipmentSlot } from '../world/types';
 import { placeCharacter } from './characters';
 import { avatarRise, drawAvatar } from './characterArt';
@@ -43,8 +44,10 @@ export function characterSceneHooks(
       const offsets = targets(pose);
       const items = Object.entries(slots).map(([key, item]) => {
         const slot = key as EquipmentSlot;
-        const offset = offsets[slot];
         const hand = slot === 'left' || slot === 'right';
+        const target = offsets[slot];
+        const clothingOffset = slot === 'torso' && salonClothes.some(({ id }) => id === item.kind) ? 15 : 0;
+        const offset = { x: target.x, y: target.y + (hand ? 9 : clothingOffset) };
         return {
           item,
           slot,
@@ -52,7 +55,7 @@ export function characterSceneHooks(
           hand,
           position: {
             x: position.x + offset.x,
-            y: position.y + offset.y + (hand ? 9 : 0),
+            y: position.y + offset.y,
           },
         };
       });
@@ -81,7 +84,7 @@ export function characterSceneHooks(
             if (item.id === hiddenItem) continue;
             drawItem(g, item.kind, {
               x: origin.x + offset.x * scale,
-              y: origin.y + (offset.y + (hand ? 9 : 0)) * scale,
+              y: origin.y + offset.y * scale,
             }, scale * (hand ? 0.77 : 1), false, false);
           }
         },
@@ -104,6 +107,10 @@ export function characterSceneHooks(
           if (Math.hypot(relative.x - offsets[slot].x, relative.y - offsets[slot].y) <= 19) {
             return equipItem(world, avatar.id, itemId, slot);
           }
+        }
+        if (building === 'salon' && contains(actor.bounds, point) && relative.y < 27 - avatarRise(avatar.pose)) {
+          const styled = applySalonItem(world, avatar.id, item.id);
+          if (styled !== undefined) return styled;
         }
         const wear = wearSlotFor(item.kind);
         if (wear && Math.abs(relative.x - offsets[wear].x) <= 28 && Math.abs(relative.y - offsets[wear].y) <= 27) {

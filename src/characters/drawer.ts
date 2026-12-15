@@ -6,7 +6,7 @@ import { paintPortrait } from './characterArt';
 import { placeCharacter, setExpression } from './characters';
 import { inRoom } from './sceneCharacters';
 
-const faces: Record<Expression, { label: string; icon: string }> = {
+export const faces: Record<Expression, { label: string; icon: string }> = {
   smile: { label: 'Sorriso', icon: '🙂' },
   laugh: { label: 'Gargalhada', icon: '😆' },
   love: { label: 'Paixão', icon: '😍' },

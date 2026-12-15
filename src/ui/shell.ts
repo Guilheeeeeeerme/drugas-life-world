@@ -2,6 +2,7 @@ import type { BuildingId, Screen } from '../world/types';
 
 export interface Shell {
   readonly sceneHost: HTMLElement;
+  readonly creatorHost: HTMLElement;
   render(screen: Screen): void;
   setSoundEnabled(enabled: boolean): void;
 }
@@ -14,7 +15,7 @@ interface ShellActions {
 const buildings: Record<BuildingId, { name: string; available: boolean }> = {
   apartment: { name: 'Apartamento', available: true },
   market: { name: 'Mercadinho', available: true },
-  salon: { name: 'Salão', available: false },
+  salon: { name: 'Salão', available: true },
   post: { name: 'Correio', available: false },
 };
 
@@ -76,6 +77,7 @@ function mapScreen(): string {
       <button type="button" class="back-button" data-screen="title" aria-label="Voltar ao início">${backIcon}</button>
     </header>
     <ul class="map-grid">${tiles}</ul>
+    <button type="button" class="settings-button creator-link" data-screen="creator"><span aria-hidden="true">✦</span> Criador</button>
     ${settingsMenu()}
   `;
 }
@@ -132,6 +134,8 @@ export function mountShell(root: HTMLElement, navigate: (screen: Screen) => void
   `;
   root.replaceChildren(screenElement, restoreDialog);
 
+  const creatorHost = document.createElement('div');
+  creatorHost.className = 'creator-host';
   const sceneHost = document.createElement('div');
   sceneHost.className = 'scene-host';
 
@@ -153,6 +157,7 @@ export function mountShell(root: HTMLElement, navigate: (screen: Screen) => void
 
   return {
     sceneHost,
+    creatorHost,
     setSoundEnabled(enabled) {
       const button = screenElement.querySelector<HTMLButtonElement>('[data-action="sound"]');
       const pressed = String(enabled);
@@ -173,6 +178,7 @@ export function mountShell(root: HTMLElement, navigate: (screen: Screen) => void
         screenElement.innerHTML = mapScreen();
       } else if (screen === 'creator') {
         screenElement.innerHTML = sceneScreen('Criador');
+        screenElement.append(creatorHost);
       } else {
         screenElement.innerHTML = sceneScreen(buildings[screen].name);
         screenElement.append(sceneHost);

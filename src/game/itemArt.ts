@@ -1,3 +1,4 @@
+import { salonClothes, salonDyes, salonTools } from '../content/avatarCatalog';
 import type Phaser from 'phaser';
 import type { Point } from './drop';
 import { CREAM, INK, oval, rect } from './scenes/layout';
@@ -9,6 +10,93 @@ export function drawItem(g: Phaser.GameObjects.Graphics, kind: string, point: Po
     rect(g, x + a * scale, y + b * scale, w * scale, h * scale, color, radius * scale, edge);
   const o = (a: number, b: number, w: number, h: number, color: number, edge?: number) =>
     oval(g, x + a * scale, y + b * scale, w * scale, h * scale, color, edge);
+  const dye = kind.startsWith('dye-') ? salonDyes.find(({ id }) => id === kind.slice(4)) : undefined;
+  const tool = salonTools.find(({ id }) => id === kind);
+  const garment = salonClothes.find(({ id }) => id === kind);
+  if (dye) {
+    r(-11, -29, 22, 29, Number.parseInt(dye.value, 16), 6, INK);
+    r(-6, -37, 12, 9, CREAM, 2, INK);
+    o(0, -15, 9, 13, CREAM, INK);
+    return;
+  }
+  if (tool) {
+    const trace = (color: number, width: number, points: number[][]) =>
+      g.lineStyle(width * scale, color).strokePoints(points.map(([a, b]) => ({ x: x + a * scale, y: y + b * scale })));
+    switch (tool.id) {
+      case 'scissors':
+        trace(INK, 4, [[-7, -13], [0, -23], [12, -35]]);
+        trace(INK, 4, [[7, -13], [0, -23], [-12, -35]]);
+        o(-7, -9, 13, 15, tool.color, INK);
+        o(7, -9, 13, 15, tool.color, INK);
+        o(-7, -9, 5, 6, CREAM);
+        o(7, -9, 5, 6, CREAM);
+        break;
+      case 'comb':
+        for (let tooth = -13; tooth <= 13; tooth += 5) r(tooth, -20, 2, 17, INK, 1);
+        r(-17, -25, 34, 10, tool.color, 3, INK);
+        break;
+      case 'shine':
+        r(-10, -28, 20, 28, tool.color, 5, INK);
+        r(-7, -35, 14, 8, 0xcca0c1, 2, INK);
+        trace(CREAM, 2, [[-5, -15], [5, -15]]);
+        trace(CREAM, 2, [[0, -20], [0, -10]]);
+        break;
+      case 'facial':
+        o(0, -14, 32, 26, tool.color, INK);
+        o(-7, -16, 7, 5, CREAM, INK);
+        o(7, -16, 7, 5, CREAM, INK);
+        o(0, -7, 7, 3, CREAM, INK);
+        break;
+    }
+    return;
+  }
+  if (garment) {
+    const color = garment.color;
+    switch (garment.slot) {
+      case 'torso': {
+        const dress = garment.id.endsWith('dress') || garment.id.endsWith('cape');
+        r(-19, -22, 13, 15, color, 3, INK);
+        r(6, -22, 13, 15, color, 3, INK);
+        r(dress ? -16 : -12, -24, dress ? 32 : 24, 24, color, 5, INK);
+        o(0, -22, 11, 5, CREAM, INK);
+        o(0, -10, 5, 5, CREAM);
+        if (dress) for (const side of [-1, 1]) o(side * 9, -6, 4, 4, CREAM);
+        break;
+      }
+      case 'head':
+        if (garment.id.endsWith('hat')) {
+          r(-16, -24, 32, 20, color, 8, INK);
+          o(0, -6, 43, 10, color, INK);
+        } else if (garment.id.endsWith('bow')) {
+          o(-9, -10, 17, 11, color, INK);
+          o(9, -10, 17, 11, color, INK);
+          o(0, -10, 8, 11, CREAM, INK);
+        } else {
+          r(-17, -9, 34, 9, color, 5, INK);
+          for (const crown of [-11, 0, 11]) {
+            const top = crown === 0 ? -22 : -16;
+            g.fillStyle(color).fillTriangle(x + (crown - 6) * scale, y - 7 * scale,
+              x + crown * scale, y + top * scale, x + (crown + 6) * scale, y - 7 * scale);
+            o(crown, top + 1, 4, 4, CREAM);
+          }
+        }
+        break;
+      case 'face':
+        if (garment.id.endsWith('mask')) r(-18, -16, 36, 15, color, 7, INK);
+        else r(-9, -12, 18, 4, color, 2, INK);
+        o(-9, -10, 12, 9, CREAM, INK);
+        o(9, -10, 12, 9, CREAM, INK);
+        break;
+      case 'feet':
+        for (const side of [-1, 1]) {
+          if (garment.id.endsWith('boots')) r(side * 10 - 7, -17, 14, 16, color, 4, INK);
+          o(side * 10, -5, 18, 10, color, INK);
+          o(side * 10, -7, 5, 3, CREAM);
+        }
+        break;
+    }
+    return;
+  }
   switch (kind) {
     case 'bread':
       r(-19, -32, 38, 32, 0xc78a63, 9, INK);

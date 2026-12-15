@@ -7,6 +7,7 @@ import { bindGesture } from './gesture';
 import { drawItem } from './itemArt';
 import { apartment } from './scenes/apartment';
 import { market } from './scenes/market';
+import { salon } from './scenes/salon';
 import type { Room, SceneLayout, SceneProp } from './scenes/layout';
 
 export interface SceneActor {
@@ -35,7 +36,7 @@ export interface GameController {
   summonPoint(): Point;
 }
 
-const layouts: Partial<Record<BuildingId, SceneLayout>> = { apartment, market };
+const layouts: Partial<Record<BuildingId, SceneLayout>> = { apartment, market, salon };
 type VisibleItem = { item: WorldItem; position: Point };
 type Pick =
   | { kind: 'item'; id: string; offset: Point }

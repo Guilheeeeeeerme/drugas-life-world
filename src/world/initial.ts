@@ -1,4 +1,5 @@
 import { createResidents } from '../characters/characters';
+import { SALON_CHAIR_IDS, SALON_FITTING_ID, SALON_WASH_ID, salonClothes, salonDyes, salonTools } from '../content/avatarCatalog';
 import type { BuildingId, WorldItem, WorldState } from './types';
 
 export const CABINET_ID = 'apartment-kitchen-cabinet';
@@ -29,11 +30,21 @@ export function createInitialWorld(): WorldState {
       'market-apple': looseItem('market-apple', 'apple', 'market', 'shop', 'upper-shelf', 27),
       'market-apple-2': looseItem('market-apple-2', 'apple', 'market', 'shop', 'upper-shelf', 65),
       'market-mug': looseItem('market-mug', 'mug', 'market', 'shop', 'lower-shelf', 139),
+      ...Object.fromEntries([
+        ...salonDyes.map(({ id }, index) => looseItem('salon-dye-' + id, 'dye-' + id, 'salon', 'style', 'dyes', 27 + 54 * index)),
+        ...salonTools.map(({ id }, index) => looseItem('salon-' + id, id, 'salon', 'style', 'tools', 31 + 60 * index)),
+        ...salonClothes.map(({ id }, index) =>
+          looseItem('salon-outfit-' + id, id, 'salon', 'costumes', 'rack-' + Math.floor(index / 5), 34 + 61 * (index % 5))),
+      ].map((item) => [item.id, item])),
     },
     props: {
       [CABINET_ID]: { kind: 'cabinet', open: false },
       [FRIDGE_ID]: { kind: 'fridge', open: false },
       [COOKER_ID]: { kind: 'cooker' },
+      [SALON_CHAIR_IDS[0]]: { kind: 'salon-chair' },
+      [SALON_CHAIR_IDS[1]]: { kind: 'salon-chair' },
+      [SALON_WASH_ID]: { kind: 'salon-wash' },
+      [SALON_FITTING_ID]: { kind: 'salon-fitting', open: true },
     },
     decor: {},
     secrets: {},

@@ -1,3 +1,4 @@
+import { salonStations } from '../content/avatarCatalog';
 import type { Character, CharacterPlacement, Expression, WorldState } from '../world/types';
 
 const residents = [
@@ -34,9 +35,16 @@ export function placeCharacter(world: WorldState, id: string, destination: Chara
   const character = world.characters[id];
   if (!character) return world;
   if (destination.kind === 'room' && (!Number.isFinite(destination.x) || !Number.isFinite(destination.y))) return world;
-  const rest = destination.kind === 'room' ? restingSpot(destination) : undefined;
+  const station = destination.kind === 'room' && destination.building === 'salon'
+    ? salonStations.find((spot) => spot.roomId === destination.roomId
+      && Math.abs(spot.x - destination.x) <= 34 && Math.abs(spot.y - destination.y) <= 43)
+    : undefined;
+  const rest = destination.kind === 'room' ? station ?? restingSpot(destination) : undefined;
+  if (station && Object.values(world.characters).some((other) => other.id !== id && other.pose === station.pose
+    && other.placement.kind === 'room' && other.placement.building === 'salon'
+    && other.placement.roomId === station.roomId && other.placement.x === station.x)) return world;
   const placement = destination.kind === 'room' && rest
-    ? { ...destination, x: Math.min(320, Math.max(40, destination.x)), y: rest.y }
+    ? { ...destination, x: station?.x ?? Math.min(320, Math.max(40, destination.x)), y: rest.y }
     : destination;
   return {
     ...world,
