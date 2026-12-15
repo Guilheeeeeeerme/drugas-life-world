@@ -1,8 +1,61 @@
 import { expect, test } from '@playwright/test';
+import { placeCharacter } from '../../src/characters/characters';
+import { createInitialWorld } from '../../src/world/initial';
 import { WORLD_SAVE_KEY } from '../../src/world/persistence';
 import type { WorldState } from '../../src/world/types';
 
 test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
+test('an older save gains a cardboard box that can carry and release an item', async ({ page }) => {
+  const bedroom = { building: 'apartment', roomId: 'bedroom' } as const;
+  const boxId = 'apartment-cardboard-box';
+  const breadId = 'apartment-bread';
+  const saved = placeCharacter(createInitialWorld(), 'lia', { kind: 'room', ...bedroom, x: 180, y: 410 });
+  saved.screen = 'apartment';
+  delete saved.items[boxId];
+  saved.items[breadId].placement = { kind: 'surface', ...bedroom, surfaceId: 'floor', x: 90, y: 65 };
+  await page.addInitScript(({ key, saved }) => {
+    if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({ schemaVersion: 1, world: saved }));
+  }, { key: WORLD_SAVE_KEY, saved });
+  const readWorld = (): Promise<WorldState> =>
+    page.evaluate((key) => JSON.parse(localStorage.getItem(key)!).world, WORLD_SAVE_KEY);
+
+  await page.goto('./');
+  const bedroomButton = page.getByRole('button', { name: 'Quarto', exact: true });
+  await bedroomButton.tap();
+  await expect(bedroomButton).toHaveAttribute('aria-pressed', 'true');
+  const stage = page.locator('.scene-stage');
+  await expect(stage.locator('canvas')).toBeVisible();
+  const bounds = (await stage.boundingBox())!;
+  const scale = Math.min(bounds.width / 360, bounds.height / 500);
+  const touch = (x: number, y: number) => ({
+    x: Math.round(bounds.x + x * scale),
+    y: Math.round(bounds.y + (bounds.height - 500 * scale) / 2 + y * scale),
+  });
+  const cdp = await page.context().newCDPSession(page);
+  async function drag(fromX: number, fromY: number, toX: number, toY: number) {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [touch(fromX, fromY)] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [touch(toX, toY)] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  }
+
+  await drag(90, 388, 274, 420);
+  const packed = (await readWorld()).items[breadId].placement;
+  expect(packed).toMatchObject({ kind: 'container', containerId: boxId });
+  await drag(274, 435, 139, 386);
+  const carried = await readWorld();
+  expect(carried.characters.lia).toEqual(saved.characters.lia);
+  expect(carried.items[boxId].placement).toEqual({ kind: 'hand', characterId: 'lia', slot: 'left' });
+  expect(carried.items[breadId].placement).toEqual(packed);
+
+  await page.reload();
+  await bedroomButton.tap();
+  await expect(bedroomButton).toHaveAttribute('aria-pressed', 'true');
+  await drag(139, 380, 268, 446);
+  expect((await readWorld()).items[boxId].placement).toMatchObject({ kind: 'surface', ...bedroom, surfaceId: 'floor' });
+  await drag(268, 412, 84, 446);
+  expect((await readWorld()).items[breadId].placement).toMatchObject({ kind: 'surface', ...bedroom, surfaceId: 'floor' });
+});
 
 test('pan_changes_which_room_receives_catalog_edits', async ({ page }) => {
   const button = (name: string) => page.getByRole('button', { name, exact: true });

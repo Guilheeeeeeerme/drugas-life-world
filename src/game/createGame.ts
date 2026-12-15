@@ -464,10 +464,10 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
         if (prop?.dropItem) return prop.dropItem(world, id);
         const custom = hooks.dropItem?.(world, id, point, activeBuilding, layout?.rooms ?? []);
         if (custom !== undefined) return custom;
-        const cart = visibleItems(world).find(({ item, position }) => item.kind === 'cart' && item.id !== id
+        const portable = visibleItems(world).find(({ item, position }) => (item.kind === 'cart' || item.kind === 'cardboard-box') && item.id !== id
           && Math.abs(position.x - point.x) <= 29 && position.y - point.y >= 5 && position.y - point.y <= 34);
-        if (cart) {
-          const next = resolveDrop(world, id, { kind: 'container', containerId: cart.item.id, x: point.x - cart.position.x, y: -16 });
+        if (portable) {
+          const next = resolveDrop(world, id, { kind: 'container', containerId: portable.item.id, x: point.x - portable.position.x, y: -16 });
           if (next !== world) return next;
         }
         const target = targetBelowPointer(world, id, zones, point);

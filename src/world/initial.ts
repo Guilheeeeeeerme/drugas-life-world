@@ -20,6 +20,7 @@ export function createInitialWorld(): WorldState {
     items: {
       'apartment-backpack': looseItem('apartment-backpack', 'backpack', 'apartment', 'kitchen', 'floor', 282, 59),
       'apartment-backpack-token': { id: 'apartment-backpack-token', kind: 'token', placement: { kind: 'container', containerId: 'apartment-backpack', x: 0, y: -13 } },
+      'apartment-cardboard-box': looseItem('apartment-cardboard-box', 'cardboard-box', 'apartment', 'bedroom', 'floor', 274, 106),
       'apartment-cap': looseItem('apartment-cap', 'cap', 'apartment', 'kitchen', 'floor', 114, 64),
       'lia-beret': { id: 'lia-beret', kind: 'beret', placement: { kind: 'worn', characterId: 'lia', slot: 'head' } },
       'apartment-bread': looseItem('apartment-bread', 'bread', 'apartment', 'kitchen', 'counter', 39),

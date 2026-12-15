@@ -206,6 +206,14 @@ export function drawItem(g: Phaser.GameObjects.Graphics, kind: string, point: Po
       for (const a of [-17, 17]) o(a, -4, 10, 9, 0x67536e, INK);
       trace(INK, 3, [[-25, -29], [-29, -38], [-37, -38]]);
       break;
+    case 'cardboard-box':
+      r(-24, -31, 48, 18, 0x986549, 3, INK);
+      r(-29, -34, 13, 17, 0xebbb83, 2, INK);
+      r(16, -34, 13, 17, 0xebbb83, 2, INK);
+      r(-26, -18, 52, 18, 0xce975f, 3, INK);
+      r(-4, -17, 8, 10, 0xf0ce98, 1);
+      trace(0x9a6947, 1, [[13, -6], [20, -6]]);
+      break;
     case 'play-money':
       r(-19, -19, 38, 17, 0x9ccda6, 3, INK);
       o(0, -10, 13, 12, 0xd9ecd3, INK);

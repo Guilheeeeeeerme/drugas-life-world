@@ -1,9 +1,47 @@
 import { expect, test } from 'vitest';
+import { placeCharacter, setExpression } from '../../src/characters/characters';
 import { editRoom } from '../../src/decor/editor';
 import { resolveDrop } from '../../src/game/drop';
 import { createInitialWorld, FRIDGE_ID } from '../../src/world/initial';
 import { activateProp, completeTimedProps, slicePizza } from '../../src/world/interactions';
 import { loadWorld, saveWorld } from '../../src/world/persistence';
+
+test('moving a bed brings its occupants along and removing it puts them on the floor', () => {
+  const bed = { kind: 'room', building: 'apartment', roomId: 'bedroom', x: 180, y: 319 } as const;
+  let world = placeCharacter(createInitialWorld(), 'bento', bed);
+  world = editRoom(world, bed.roomId, { kind: 'add', id: 'my-bed', catalogId: 'rose-bed', x: 180, y: 328 });
+  world = placeCharacter(setExpression(world, 'lia', 'love'), 'lia', { ...bed, x: 188 });
+  world = placeCharacter(world, 'nina', { ...bed, x: 161 });
+  delete world.characters.nina.furnitureId; // Saves written before support IDs only stored pose and coordinates.
+  const fixedBedOccupant = world.characters.bento;
+
+  world = editRoom(world, bed.roomId, { kind: 'move', id: 'my-bed', x: 255, y: 400 });
+  expect(world.characters.lia).toMatchObject({
+    pose: 'resting', expression: 'love', placement: { ...bed, x: 263, y: 391 },
+  });
+  expect(world.characters.nina).toMatchObject({ pose: 'resting', placement: { ...bed, x: 236, y: 391 } });
+  expect(world.characters.bento).toBe(fixedBedOccupant);
+
+  world = editRoom(world, bed.roomId, { kind: 'remove', id: 'my-bed' });
+  expect(world.characters.lia).toMatchObject({
+    pose: 'standing', expression: 'love', placement: { ...bed, x: 263, y: 358 },
+  });
+  expect(world.characters.nina).toMatchObject({ pose: 'standing', placement: { ...bed, x: 236, y: 358 } });
+  expect(world.characters.bento).toBe(fixedBedOccupant);
+});
+
+test('removing a chair returns its occupant to standing and leaves nearby residents in place', () => {
+  const seat = { kind: 'room', building: 'apartment', roomId: 'kitchen', x: 200, y: 418 } as const;
+  let world = editRoom(createInitialWorld(), seat.roomId, { kind: 'add', id: 'my-chair', catalogId: 'blue-chair', x: 200, y: 427 });
+  world = placeCharacter(world, 'lia', seat);
+  world = placeCharacter(world, 'bento', { ...seat, x: 110 });
+  expect(world.characters.lia.pose).toBe('seated');
+  const standing = world.characters.bento;
+
+  world = editRoom(world, seat.roomId, { kind: 'remove', id: 'my-chair' });
+  expect(world.characters.lia).toMatchObject({ pose: 'standing', placement: { ...seat, y: 336 } });
+  expect(world.characters.bento).toBe(standing);
+});
 
 test('removed_storage_spills_contents_into_same_room', () => {
   let world = editRoom(createInitialWorld(), 'bedroom', { kind: 'add', id: 'my-storage', catalogId: 'mint-cupboard' });

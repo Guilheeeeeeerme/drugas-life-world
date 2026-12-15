@@ -1,4 +1,4 @@
-import { floorHeight } from '../characters/characters';
+import { floorHeight, relocateFurnitureOccupants } from '../characters/characters';
 import { decorShapes, findDecor } from '../content/decorCatalog';
 import { ROOM_HEIGHT, ROOM_WIDTH } from '../game/camera';
 import type { Furniture, RoomDecor, WorldState } from '../world/types';
@@ -76,10 +76,12 @@ export function editRoom(world: WorldState, roomId: string, edit: RoomEdit): Wor
         y: clamp(existing.y - floorHeight('apartment', roomId), 25, 130) + Math.floor(index / 5) % 3 * 21,
       } };
     }
-    return updateRoom({ ...world, items, props }, roomId, { ...room, furniture });
+    const characters = relocateFurnitureOccupants(world, roomId, id, existing);
+    return updateRoom({ ...world, items, props, characters }, roomId, { ...room, furniture });
   }
   const changed = edit.kind === 'move' ? placeFurniture(existing, edit.x, edit.y) : { ...existing, mirrored: !existing.mirrored };
   if (!changed || (changed.x === existing.x && changed.y === existing.y && changed.mirrored === existing.mirrored)) return world;
   furniture[id] = changed;
-  return updateRoom(world, roomId, { ...room, furniture });
+  const characters = edit.kind === 'move' ? relocateFurnitureOccupants(world, roomId, id, existing, changed) : world.characters;
+  return updateRoom({ ...world, characters }, roomId, { ...room, furniture });
 }

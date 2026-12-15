@@ -37,6 +37,8 @@ export interface Character {
   placement: CharacterPlacement;
   expression: Expression;
   pose?: string;
+  /** Fixed room furniture uses null. Older saves may omit this field even for seated characters. */
+  furnitureId?: string | null;
 }
 
 export interface PropState {
