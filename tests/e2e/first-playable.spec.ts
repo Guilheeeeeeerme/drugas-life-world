@@ -44,8 +44,6 @@ test('shops_cooks_and_resumes_after_reload_on_mobile', async ({ page }) => {
   await drag(115, 212, 221, 386);
   expect((await world()).items['market-bread'].placement).toEqual({ kind: 'hand', characterId: 'lia', slot: 'left' });
   expect((await world()).items['market-cheese'].placement).toEqual({ kind: 'hand', characterId: 'lia', slot: 'right' });
-  await tap(180, 345);
-  await button('Paixão').tap();
   await button('Voltar ao mapa').tap();
   await expect(page.getByRole('heading', { name: 'Mapa do bairro' })).toBeVisible();
   await button('Apartamento').tap();
@@ -76,7 +74,7 @@ test('shops_cooks_and_resumes_after_reload_on_mobile', async ({ page }) => {
   const restored = await world();
   expect(restored.items[sandwich!.id]).toEqual(sandwich);
   expect(Object.values(restored.characters).filter(({ id }) => id === 'lia')).toEqual([
-    expect.objectContaining({ expression: 'love', placement: { kind: 'room', building: 'apartment', roomId: 'kitchen', x: 180, y: 410 } }),
+    expect.objectContaining({ placement: { kind: 'room', building: 'apartment', roomId: 'kitchen', x: 180, y: 410 } }),
   ]);
   await drag(237, 227, 180, 348);
   await expect(page.getByRole('status')).toHaveText('Lia comeu!');

@@ -91,3 +91,32 @@ test('keeps_navigation_available_after_rotating_the_phone', async ({ page }) => 
   await expect(page.getByRole('heading', { name: 'Mapa do bairro' })).toBeFocused();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
+
+test('building back ignores moved and cancelled touches and accepts keyboard and mouse', async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Jogar', exact: true }).tap();
+  await page.getByRole('button', { name: 'Mercadinho', exact: true }).tap();
+  const back = page.getByRole('button', { name: 'Voltar ao mapa' });
+  const heading = page.getByRole('heading', { name: 'Mercadinho' });
+  await expect(heading).toBeVisible();
+  const box = (await back.boundingBox())!;
+  const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  const cdp = await page.context().newCDPSession(page);
+
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: point.x + 9, y: point.y }] });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await expect(heading).toBeVisible();
+
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
+  await expect(heading).toBeVisible();
+
+  const mapHeading = page.getByRole('heading', { name: 'Mapa do bairro' });
+  await back.press('Enter');
+  await expect(mapHeading).toBeFocused();
+
+  await page.getByRole('button', { name: 'Mercadinho', exact: true }).click();
+  await back.click();
+  await expect(mapHeading).toBeFocused();
+});
