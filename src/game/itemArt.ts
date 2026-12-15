@@ -346,9 +346,12 @@ export function drawItem(g: Phaser.GameObjects.Graphics, kind: string, point: Po
     case 'gala-dress':
       g.fillStyle(0x9b78c4).fillTriangle(x - 20 * scale, y - 1 * scale, x + 20 * scale, y - 1 * scale, x, y - 30 * scale);
       trace(INK, 2, [[-20, -1], [0, -30], [20, -1], [-20, -1]]);
+      trace(0xc6a0e0, 1.5, [[-5, -15], [-12, -3]]);
+      trace(0xc6a0e0, 1.5, [[5, -15], [12, -3]]);
       r(-10, -30, 20, 14, 0xe8afd7, 4, INK);
       r(-10, -17, 20, 5, 0xffd995, 3, INK);
-      for (const a of [-11, 0, 11]) o(a, -7, 4, 4, CREAM);
+      o(0, -14, 5, 5, CREAM);
+      for (const a of [-14, 0, 14]) o(a, -6, 2.5, 3, CREAM);
       break;
     case 'crown': {
       const points = [[-19, -23], [-8, -15], [0, -28], [8, -15], [19, -23], [15, -1], [-15, -1], [-19, -23]]

@@ -105,6 +105,14 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
   let furniture: ReturnType<typeof roomFurniture> = [];
   const propButtons = new Map<SceneProp, HTMLButtonElement>();
   const actorButtons = new Map<string, HTMLButtonElement>();
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+  function updateMotion(): void {
+    if (reduceMotion.matches) bounce = undefined;
+    dirty = true;
+  }
+
+  reduceMotion.addEventListener('change', updateMotion);
 
   const game = new Phaser.Game({
     type: Phaser.CANVAS,
@@ -112,6 +120,7 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
     width: 1,
     height: 1,
     backgroundColor: '#e8c9ae',
+    audio: { noAudio: true },
     input: { keyboard: false, mouse: false, touch: false, gamepad: false },
     scale: { mode: Phaser.Scale.NONE },
     scene: { create, update },
@@ -271,14 +280,17 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
   function update(): void {
     if (!foreground || !layout || !building) return;
     const world = store.read();
-    const animated = layout.props.some((prop) => prop.animated?.(world));
-    if (!dirty && !bounce && !animated) return;
+    const animated = reduceMotion.matches ? [] : layout.props.filter((prop) =>
+      prop.animated?.(world) && prop.visible?.(world) !== false
+      && prop.bounds.x + prop.bounds.width >= cameraX
+      && prop.bounds.x <= cameraX + stage.clientWidth / viewport.scale).slice(0, bounce ? 1 : 2);
+    if (!dirty && !bounce && !animated.length) return;
     dirty = false;
     const g = foreground;
     const time = performance.now();
     g.clear();
     for (const prop of layout.props) {
-      if (prop.visible?.(world) !== false) prop.draw(g, world, time);
+      if (prop.visible?.(world) !== false) prop.draw(g, world, animated.includes(prop) ? time : 0);
     }
     for (const view of furniture) {
       const draft = decorating && dragPosition && pick?.kind === 'furniture' && pick.id === view.id ? dragPosition : undefined;
@@ -435,7 +447,7 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
     }
     if (!dragged && selection.kind === 'item') store.update((world) => {
       const item = world.items[selection.id];
-      if (item && isMascot(item.kind)) bounce = { id: item.id, at: performance.now(), pet: true };
+      if (!reduceMotion.matches && item && isMascot(item.kind)) bounce = { id: item.id, at: performance.now(), pet: true };
       const placement = item?.placement;
       const support = currentZones().find((zone) =>
         (zone.kind === 'container' && placement?.kind === 'container' && zone.containerId === placement.containerId)
@@ -461,7 +473,7 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
         const target = targetBelowPointer(world, id, zones, point);
         if (!target) return world;
         const next = resolveDrop(world, id, alignItem(target, selection.offset, zones));
-        if (next !== world) bounce = { id, at: performance.now() };
+        if (!reduceMotion.matches && next !== world) bounce = { id, at: performance.now() };
         return next;
       });
     }
@@ -546,6 +558,7 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
     destroy() {
       gesture?.destroy();
       observer.disconnect();
+      reduceMotion.removeEventListener('change', updateMotion);
       unsubscribe();
       game.destroy(true);
       stage.remove();

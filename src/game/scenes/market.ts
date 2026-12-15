@@ -29,13 +29,13 @@ export const market: SceneLayout = {
       handle: { x: 312, y: 370, width: 46, height: 38 },
       visible: (world) => world.props[MARKET_PLANT_ID]?.mode === 1,
       animated: (world) => world.props[BALLOON_BUTTON_ID]?.until !== undefined,
-      draw(g, world) {
+      draw(g, world, time) {
         oval(g, 335, 389, 37, 27, 0xe9b5bb, INK);
         oval(g, 335, 386, 16, 17, 0xe9859c, INK);
         line(g, INK, 1.5, { x: 335, y: 394 }, { x: 331, y: 399 });
         const until = world.props[BALLOON_BUTTON_ID]?.until;
         if (until === undefined) return;
-        const rise = Math.max(0, Math.min(1, 1 - (until - Date.now()) / BALLOON_DURATION));
+        const rise = time === 0 ? 0.35 : Math.max(0, Math.min(1, 1 - (until - Date.now()) / BALLOON_DURATION));
         for (const [i, color] of [0xed93aa, 0x91ced8, 0xf9cf7e, 0xbaa1d9, 0x9ed3aa].entries()) {
           const x = 315 - i * 31 + Math.sin(9 * rise + i) * 8;
           const y = 353 - rise * 395 + (i % 2) * 32;

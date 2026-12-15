@@ -6,8 +6,8 @@ import { SALON_WASH_ID, salonStations } from './content/avatarCatalog';
 import { giftCatalog } from './content/gifts';
 import { dishNames, drinks, recipes } from './content/recipes';
 import { mountDecor } from './decor/panel';
+import { createAudio } from './game/audio';
 import { createGame, type GameController } from './game/createGame';
-import { playNotes } from './game/propAudio';
 import { POST_LEVER, POST_PACKAGE } from './game/scenes/post';
 import { mountShell } from './ui/shell';
 import './ui/styles.css';
@@ -40,8 +40,33 @@ const store = createWorldStore(completeTimedProps(reconcileGiftItems({
   items: { ...initial.items, ...saved.items },
   props: { ...initial.props, ...saved.props },
 })));
+const audio = createAudio();
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+audio.setMuted(!store.read().soundEnabled || document.hidden);
+
+function unlockAudio(event: Event): void {
+  if (event.isTrusted) void audio.unlock();
+}
+
+document.addEventListener('pointerdown', (event) => {
+  if (event.pointerType === 'mouse') unlockAudio(event);
+}, { capture: true });
+document.addEventListener('pointerup', (event) => {
+  if (event.pointerType !== 'mouse') unlockAudio(event);
+}, { capture: true });
+document.addEventListener('touchend', unlockAudio, { capture: true, passive: true });
+document.addEventListener('keydown', unlockAudio, { capture: true });
+document.addEventListener('click', unlockAudio, { capture: true });
+
 const shell = mountShell(root, navigate, {
-  toggleSound: () => store.update((world) => ({ ...world, soundEnabled: !world.soundEnabled })),
+  toggleSound(event) {
+    store.update((world) => ({ ...world, soundEnabled: !world.soundEnabled }));
+    if (!event.isTrusted || !store.read().soundEnabled) return;
+    const toggledAt = performance.now();
+    void audio.unlock().then(() => {
+      if (performance.now() - toggledAt < 350) audio.play('enabled');
+    });
+  },
   restore: () => store.update(restoreWorld),
 });
 const sceneMessage = document.createElement('p');
@@ -59,6 +84,7 @@ function showMessage(text: string, kind: 'hint' | 'success' | 'warning' = 'hint'
 let game: GameController | undefined;
 let giftDayTimer: number;
 let propTimer: number;
+let cameraShutter: Animation | undefined;
 
 function schedulePropTimer(): void {
   window.clearTimeout(propTimer);
@@ -71,7 +97,7 @@ function schedulePropTimer(): void {
     if (current !== previous && current.screen === 'apartment'
       && previous.props[MICROWAVE_ID]?.mode === 1 && current.props[MICROWAVE_ID]?.mode === 2) {
       showMessage('Micro-ondas pronto!', 'success');
-      if (current.soundEnabled) playNotes([659, 880]);
+      audio.play('ready');
     } else if (current === previous) {
       schedulePropTimer();
     }
@@ -131,7 +157,10 @@ function render(screen: Screen): void {
             const pending = pendingGiftPackage(world);
             const next = claimGift(world, localDay());
             if (pending) showMessage(countGiftTaps(pending[1].tapsRemaining));
-            else if (next !== world) showMessage('Toque três vezes na caixa para abrir.');
+            else if (next !== world) {
+              showMessage('Toque três vezes na caixa para abrir.');
+              audio.play('package');
+            }
             else if (giftCatalog.every((gift) => world.gifts.claimedGiftIds.includes(gift.id))) showMessage('Você já recebeu os sete presentes!');
             else showMessage('Volte amanhã para receber outro presente.');
             return next;
@@ -144,7 +173,10 @@ function render(screen: Screen): void {
             const { tapsRemaining } = next.gifts.packages[packageId];
             const gift = giftCatalog.find(({ id }) => id === giftId);
             if (tapsRemaining > 0) showMessage(countGiftTaps(tapsRemaining));
-            else if (gift) showMessage(`${gift.label} na prateleira!`, 'success');
+            else if (gift) {
+              showMessage(`${gift.label} na prateleira!`, 'success');
+              audio.play('package');
+            }
             return next;
           }
           if (world.screen === 'salon') {
@@ -167,10 +199,11 @@ function render(screen: Screen): void {
             showMessage('A esteira avançou.');
           } else if (kind === 'scanner') {
             showMessage(next === world ? 'Leve um produto até o leitor.' : 'Produto lido!', next === world ? 'hint' : 'success');
-            if (next !== world && world.soundEnabled) playNotes([880]);
+            if (next !== world) audio.play('scanner');
           } else if (kind && recipes.some(({ appliances }) => appliances.includes(kind))) {
             const dish = Object.values(next.items).find((item) => !Object.hasOwn(world.items, item.id));
             if (dish) {
+              audio.play('cook');
               showMessage(dish.kind === 'clean-clothes' ? 'Roupa limpa e brilhando!'
                 : dish.kind === 'pizza' ? 'Pizza pronta! Toque para fatiar.'
                   : `${dishNames[dish.kind]} pronto! Arraste até a boca do personagem.`, 'success');
@@ -185,15 +218,22 @@ function render(screen: Screen): void {
           const item = world.items[id];
           if (item && isMascot(item.kind)) {
             showMessage('O mascote ficou feliz!');
-            if (world.soundEnabled) playNotes([523, 784]);
+            audio.play('pet');
             return world;
           }
           if (item?.kind === 'pizza') return slicePizza(world, id, supportWidth);
           if (item?.kind === 'toy-camera') {
-            shell.sceneHost.animate([{ filter: 'brightness(2.4)' }, { filter: 'brightness(1)' }], 230);
+            if (!reduceMotion.matches) {
+              cameraShutter?.cancel();
+              cameraShutter = shell.sceneHost.animate([
+                { outline: '4px solid #fff6df', outlineOffset: '-6px' },
+                { outline: '1px solid transparent', outlineOffset: '-2px' },
+              ], { duration: 175, easing: 'ease-out' });
+            }
+            audio.play('camera');
             showMessage('Clique!');
           } else if (item?.kind === 'guitar') {
-            if (world.soundEnabled) playNotes([196, 247, 294, 392]);
+            audio.play('guitar');
             showMessage('♪ ♫');
           } else if (item?.kind === 'hair-dryer') {
             showMessage('Passe o secador no cabelo.');
@@ -216,8 +256,8 @@ function render(screen: Screen): void {
 
 function launchConfetti(): void {
   const colors = ['#f7afcb', '#ffd372', '#8edbd0', '#b9a5e9'];
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  for (let i = 0; i < 16; i++) {
+  if (reduceMotion.matches || shell.sceneHost.querySelector('.discovery-confetti')) return;
+  for (let i = 0; i < 8; i++) {
     const piece = document.createElement('span');
     piece.className = 'discovery-confetti';
     piece.setAttribute('aria-hidden', 'true');
@@ -245,12 +285,29 @@ function showDiscovery(previous: WorldState, current: WorldState): void {
   if (found.length) {
     showMessage(found.map(([, text]) => text).join(' '), 'success');
     if (found.some(([id]) => id === DISCOVERIES.combo)) launchConfetti();
-    if (current.soundEnabled) playNotes([523, 659, 880]);
+    audio.play('discovery');
   }
   const balloons = current.props[BALLOON_BUTTON_ID]?.until;
   if (current.screen === 'market' && balloons !== undefined && balloons !== previous.props[BALLOON_BUTTON_ID]?.until) {
     showMessage('Balões!', 'success');
-    if (current.soundEnabled) playNotes([440, 587, 784]);
+    audio.play('balloons');
+  }
+}
+
+function showOutfitChange(previous: WorldState, current: WorldState): void {
+  if (previous.items === current.items || previous.screen !== current.screen) return;
+  for (const item of Object.values(current.items)) {
+    const before = previous.items[item.id]?.placement;
+    const after = item.placement;
+    if (before?.kind === 'worn' && after.kind === 'worn'
+      && before.characterId === after.characterId && before.slot === after.slot) continue;
+    const worn = after.kind === 'worn' ? after : before;
+    if (worn?.kind !== 'worn') continue;
+    const character = current.characters[worn.characterId];
+    if (character?.placement.kind !== 'room' || character.placement.building !== current.screen) continue;
+    showMessage(`${character.name} mudou o visual!`, 'success');
+    audio.play('outfit');
+    return;
   }
 }
 
@@ -262,11 +319,14 @@ store.subscribe((world) => {
   persist();
   render(world.screen);
   shell.setSoundEnabled(world.soundEnabled);
+  audio.setMuted(!world.soundEnabled || document.hidden);
   schedulePropTimer();
+  showOutfitChange(previous, world);
   showDiscovery(previous, world);
 });
 
 document.addEventListener('visibilitychange', () => {
+  audio.setMuted(!store.read().soundEnabled || document.hidden);
   if (document.visibilityState === 'hidden') persist();
   else {
     store.update(completeTimedProps);
