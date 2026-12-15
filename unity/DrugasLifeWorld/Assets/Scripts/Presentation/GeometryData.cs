@@ -21,6 +21,39 @@ namespace Drugas.Presentation
     public FloorHeightMap FloorHeight { get; set; }
     public BoundsRect CookerTapBounds { get; set; }
     public CharacterDefaultSummonData CharacterDefaultSummon { get; set; }
+    public Dictionary<string, BuildingGeometry> Buildings { get; set; } = new();
+
+    public sealed class BuildingGeometry
+    {
+      public List<FloorBand> Bands { get; set; } = new();
+      public List<ElevatorTarget> Elevator { get; set; } = new();
+    }
+
+    public sealed class FloorBand
+    {
+      public int Index { get; set; }
+      public List<RoomGeometry> Rooms { get; set; } = new();
+    }
+
+    public sealed class RoomGeometry
+    {
+      public string Id { get; set; }
+      public float X { get; set; }
+      public float Width { get; set; }
+      public float Height { get; set; }
+    }
+
+    public sealed class ElevatorTarget
+    {
+      public string PropId { get; set; }
+      public int Band { get; set; }
+      public float X { get; set; }
+      public float Y { get; set; }
+      public float Width { get; set; }
+      public float Height { get; set; }
+      public int DestinationBand { get; set; }
+      public string DestinationRoomId { get; set; }
+    }
 
     public sealed class AvatarRiseMap
     {

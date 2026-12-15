@@ -1,10 +1,15 @@
+using System.IO;
 using System.Linq;
 using Drugas.Domain;
+using Drugas.Presentation;
 using NUnit.Framework;
 using UnityEngine;
 
 public class DomainFixtureTests
 {
+    static string SharedFixture(string name) =>
+        Path.GetFullPath(Path.Combine(Application.dataPath, "../../../shared/fixtures", name));
+
     [Test]
     public void InitialFixture_ContainsLia()
     {
@@ -12,6 +17,16 @@ public class DomainFixtureTests
         var world = WorldJson.Parse(json);
         Assert.IsTrue(world.Characters.ContainsKey("lia"));
         Assert.AreEqual(6, world.Characters.Count);
+    }
+
+    [TestCase("initial-world.json")]
+    [TestCase("after-sandwich.json")]
+    [TestCase("after-restore-keeps-decor.json")]
+    public void Resources_MatchSharedFixtureBytes(string name)
+    {
+        var expected = File.ReadAllBytes(SharedFixture(name));
+        var actual = Resources.Load<TextAsset>("Fixtures/" + Path.GetFileNameWithoutExtension(name)).bytes;
+        CollectionAssert.AreEqual(expected, actual);
     }
 
     [Test]
@@ -37,6 +52,51 @@ public class DomainFixtureTests
         Assert.AreEqual("apartment", lia.Placement.Building);
         Assert.AreEqual("kitchen", lia.Placement.RoomId);
         Assert.AreEqual(180, lia.Placement.X);
+    }
+
+    [Test]
+    public void SchemaTwoRestoreFixture_PreservesTransportFields()
+    {
+        var world = WorldJson.Parse(File.ReadAllText(SharedFixture("after-restore-keeps-decor.json")));
+        Assert.AreEqual(1, world.Gifts.DayOffset);
+        Assert.IsTrue(world.Decor.ContainsKey("apartment:bedroom_main"));
+        Assert.IsTrue(world.Secrets["apartment-secret-safe"]);
+        Assert.IsFalse(world.Secrets.ContainsKey("market-secret-compartment"));
+        Assert.IsFalse(world.Secrets.ContainsKey("salon-secret-gala"));
+        Assert.IsFalse(world.Secrets.ContainsKey("secret-controller-pizza"));
+        Assert.AreEqual(1, world.Props["fixture-screen"].Mode);
+        Assert.AreEqual(1_700_000_000_123d, world.Props["fixture-screen"].Until);
+        Assert.IsTrue(world.Characters["fixture-custom"].HasFurnitureId);
+        Assert.AreEqual("fixture-cupboard", world.Characters["fixture-custom"].FurnitureId);
+        Assert.IsTrue(world.Characters["fixture-fixed-support"].HasFurnitureId);
+        Assert.IsNull(world.Characters["fixture-fixed-support"].FurnitureId);
+        Assert.IsFalse(world.Characters["lia"].HasFurnitureId);
+
+        var roundTrip = WorldJson.Parse(WorldJson.Serialize(world));
+        Assert.AreEqual(world.Gifts.DayOffset, roundTrip.Gifts.DayOffset);
+        Assert.AreEqual(world.Props["fixture-screen"].Mode, roundTrip.Props["fixture-screen"].Mode);
+        Assert.AreEqual(world.Props["fixture-screen"].Until, roundTrip.Props["fixture-screen"].Until);
+        Assert.IsTrue(roundTrip.Decor.ContainsKey("apartment:bedroom_main"));
+        Assert.AreEqual("fixture-cupboard", roundTrip.Characters["fixture-custom"].FurnitureId);
+        Assert.IsTrue(roundTrip.Characters["fixture-fixed-support"].HasFurnitureId);
+        Assert.IsNull(roundTrip.Characters["fixture-fixed-support"].FurnitureId);
+        Assert.IsFalse(roundTrip.Characters["lia"].HasFurnitureId);
+    }
+
+    [Test]
+    public void Geometry_ContainsSixHomeRoomsInTwoBandsAndElevatorTargets()
+    {
+        GeometryData.ResetCacheForTests();
+        var geometry = GeometryData.Load();
+        var home = geometry.Buildings["apartment"];
+        CollectionAssert.AreEqual(new[] { "living", "kitchen", "garden" }, home.Bands[0].Rooms.Select(room => room.Id).ToArray());
+        CollectionAssert.AreEqual(new[] { "bedroom_main", "bedroom_kids", "bathroom" }, home.Bands[1].Rooms.Select(room => room.Id).ToArray());
+        Assert.AreEqual(2, home.Elevator.Count);
+        Assert.AreEqual("apartment-elevator", home.Elevator[0].PropId);
+        Assert.AreEqual(1, home.Elevator[0].DestinationBand);
+        Assert.AreEqual("bedroom_main", home.Elevator[0].DestinationRoomId);
+        Assert.AreEqual(0, home.Elevator[1].DestinationBand);
+        Assert.AreEqual("living", home.Elevator[1].DestinationRoomId);
     }
 
     [Test]

@@ -1,0 +1,1049 @@
+{
+  "screen": "apartment",
+  "soundEnabled": false,
+  "characters": {
+    "lia": {
+      "id": "lia",
+      "name": "Lia",
+      "appearance": {
+        "skin": "f2ad8b",
+        "hair": "53314a",
+        "cut": "buns",
+        "shirt": "b880bd",
+        "accent": "fee096"
+      },
+      "custom": false,
+      "placement": {
+        "kind": "drawer"
+      },
+      "expression": "smile"
+    },
+    "bento": {
+      "id": "bento",
+      "name": "Bento",
+      "appearance": {
+        "skin": "b97757",
+        "hair": "392838",
+        "cut": "curls",
+        "shirt": "8eb698",
+        "accent": "fff3d4"
+      },
+      "custom": false,
+      "placement": {
+        "kind": "drawer"
+      },
+      "expression": "smile"
+    },
+    "nina": {
+      "id": "nina",
+      "name": "Nina",
+      "appearance": {
+        "skin": "f6c7a6",
+        "hair": "b85c49",
+        "cut": "bob",
+        "shirt": "e58696",
+        "accent": "fff0db"
+      },
+      "custom": false,
+      "placement": {
+        "kind": "drawer"
+      },
+      "expression": "smile"
+    },
+    "davi": {
+      "id": "davi",
+      "name": "Davi",
+      "appearance": {
+        "skin": "d08b62",
+        "hair": "483948",
+        "cut": "sweep",
+        "shirt": "79a9c8",
+        "accent": "eaf2c2"
+      },
+      "custom": false,
+      "placement": {
+        "kind": "drawer"
+      },
+      "expression": "smile"
+    },
+    "yara": {
+      "id": "yara",
+      "name": "Yara",
+      "appearance": {
+        "skin": "91604e",
+        "hair": "382a3c",
+        "cut": "puffs",
+        "shirt": "ecad66",
+        "accent": "f9e7f8"
+      },
+      "custom": false,
+      "placement": {
+        "kind": "drawer"
+      },
+      "expression": "smile"
+    },
+    "joca": {
+      "id": "joca",
+      "name": "Joca",
+      "appearance": {
+        "skin": "efb691",
+        "hair": "74618f",
+        "cut": "crop",
+        "shirt": "aab1dc",
+        "accent": "ffeab5"
+      },
+      "custom": false,
+      "placement": {
+        "kind": "drawer"
+      },
+      "expression": "smile"
+    },
+    "fixture-custom": {
+      "id": "fixture-custom",
+      "name": "Fixture Custom",
+      "custom": true,
+      "expression": "love",
+      "appearance": {
+        "skin": "f2ad8b",
+        "hair": "53314a"
+      },
+      "pose": "seated",
+      "furnitureId": "fixture-cupboard",
+      "placement": {
+        "kind": "room",
+        "building": "apartment",
+        "roomId": "bedroom_main",
+        "x": 220,
+        "y": 411
+      }
+    },
+    "fixture-fixed-support": {
+      "id": "fixture-fixed-support",
+      "name": "Fixture Fixed",
+      "custom": true,
+      "expression": "smile",
+      "appearance": {
+        "skin": "b97757"
+      },
+      "furnitureId": null,
+      "placement": {
+        "kind": "drawer"
+      }
+    }
+  },
+  "items": {
+    "apartment-backpack": {
+      "id": "apartment-backpack",
+      "kind": "backpack",
+      "placement": {
+        "kind": "surface",
+        "building": "apartment",
+        "roomId": "kitchen",
+        "surfaceId": "floor",
+        "x": 282,
+        "y": 59
+      }
+    },
+    "apartment-backpack-token": {
+      "id": "apartment-backpack-token",
+      "kind": "token",
+      "placement": {
+        "kind": "container",
+        "containerId": "apartment-backpack",
+        "x": 0,
+        "y": -13
+      }
+    },
+    "apartment-cardboard-box": {
+      "id": "apartment-cardboard-box",
+      "kind": "cardboard-box",
+      "placement": {
+        "kind": "surface",
+        "building": "apartment",
+        "roomId": "bedroom_main",
+        "surfaceId": "floor",
+        "x": 274,
+        "y": 106
+      }
+    },
+    "apartment-cap": {
+      "id": "apartment-cap",
+      "kind": "cap",
+      "placement": {
+        "kind": "surface",
+        "building": "apartment",
+        "roomId": "kitchen",
+        "surfaceId": "floor",
+        "x": 114,
+        "y": 64
+      }
+    },
+    "lia-beret": {
+      "id": "lia-beret",
+      "kind": "beret",
+      "placement": {
+        "kind": "worn",
+        "characterId": "lia",
+        "slot": "head"
+      }
+    },
+    "apartment-bread": {
+      "id": "apartment-bread",
+      "kind": "bread",
+      "placement": {
+        "kind": "hand",
+        "characterId": "lia",
+        "slot": "left"
+      }
+    },
+    "apartment-cheese": {
+      "id": "apartment-cheese",
+      "kind": "cheese",
+      "placement": {
+        "kind": "container",
+        "containerId": "fixture-cupboard",
+        "x": 24,
+        "y": 35
+      }
+    },
+    "apartment-apple": {
+      "id": "apartment-apple",
+      "kind": "apple",
+      "placement": {
+        "kind": "container",
+        "containerId": "apartment-kitchen-fridge",
+        "x": 31,
+        "y": 68
+      }
+    },
+    "apartment-mug": {
+      "id": "apartment-mug",
+      "kind": "mug",
+      "placement": {
+        "kind": "container",
+        "containerId": "apartment-kitchen-cabinet",
+        "x": 28,
+        "y": 58
+      }
+    },
+    "market-mug": {
+      "id": "market-mug",
+      "kind": "mug",
+      "placement": {
+        "kind": "surface",
+        "building": "market",
+        "roomId": "shop",
+        "surfaceId": "lower-shelf",
+        "x": 139,
+        "y": 0
+      }
+    },
+    "market-bread": {
+      "id": "market-bread",
+      "kind": "bread",
+      "placement": {
+        "kind": "surface",
+        "building": "market",
+        "roomId": "shop",
+        "surfaceId": "middle-shelf",
+        "x": 42,
+        "y": 0
+      }
+    },
+    "market-cheese": {
+      "id": "market-cheese",
+      "kind": "cheese",
+      "placement": {
+        "kind": "surface",
+        "building": "market",
+        "roomId": "shop",
+        "surfaceId": "middle-shelf",
+        "x": 94,
+        "y": 0
+      }
+    },
+    "market-egg": {
+      "id": "market-egg",
+      "kind": "egg",
+      "placement": {
+        "kind": "surface",
+        "building": "market",
+        "roomId": "shop",
+        "surfaceId": "middle-shelf",
+        "x": 160,
+        "y": 0
+      }
+    },
+    "market-apple": {
+      "id": "market-apple",
+      "kind": "apple",
+      "placement": {
+        "kind": "surface",
+        "building": "market",
+        "roomId": "shop",
+        "surfaceId": "upper-shelf",
+        "x": 27,
+        "y": 0
+      }
+    },
+    "market-apple-2": {
+      "id": "market-apple-2",
+      "kind": "apple",
+      "placement": {
+        "kind": "surface",
+        "building": "market",
+        "roomId": "shop",
+        "surfaceId": "upper-shelf",
+        "x": 65,
+        "y": 0
+      }
+    },
+    "market-banana": {
+      "id": "market-banana",
+      "kind": "banana",
+      "placement": {
+        "kind": "surface",
+        "building": "market",
+        "roomId": "shop",
+        "surfaceId": "upper-shelf",
+        "x": 109,
+        "y": 0
+      }
+    },
+    "market-strawberry": {
+      "id": "market-strawberry",
+      "kind": "strawberry",
+      "placement": {
+        "kind": "surface",
+        "building": "market",
+        "roomId": "shop",
+        "surfaceId": "lower-shelf",
+        "x": 23,
+        "y": 0
+      }
+    },
+    "market-tomato": {
+      "id": "market-tomato",
+      "kind": "tomato",
+      "placement": {
+        "kind": "surface",
+        "building": "market",
+        "roomId": "shop",
+        "surfaceId": "lower-shelf",
+        "x": 57,
+        "y": 0
+      }
+    },
+    "market-milk": {
+      "id": "market-milk",
+      "kind": "milk",
+      "placement": {
+        "kind": "surface",
+        "building": "market",
+        "roomId": "shop",
+        "surfaceId": "lower-shelf",
+        "x": 94,
+        "y": 0
+      }
+    },
+    "market-pasta": {
+      "id": "market-pasta",
+      "kind": "pasta",
+      "placement": {
+        "kind": "surface",
+        "building": "market",
+        "roomId": "shop",
+        "surfaceId": "pantry-shelf",
+        "x": 17,
+        "y": 0
+      }
+    },
+    "market-flour": {
+      "id": "market-flour",
+      "kind": "flour",
+      "placement": {
+        "kind": "surface",
+        "building": "market",
+        "roomId": "shop",
+        "surfaceId": "pantry-shelf",
+        "x": 61,
+        "y": 0
+      }
+    },
+    "market-meat": {
+      "id": "market-meat",
+      "kind": "meat",
+      "placement": {
+        "kind": "surface",
+        "building": "market",
+        "roomId": "shop",
+        "surfaceId": "pantry-shelf",
+        "x": 105,
+        "y": 0
+      }
+    },
+    "market-sausage": {
+      "id": "market-sausage",
+      "kind": "sausage",
+      "placement": {
+        "kind": "surface",
+        "building": "market",
+        "roomId": "shop",
+        "surfaceId": "pantry-shelf",
+        "x": 150,
+        "y": 0
+      }
+    },
+    "market-soap": {
+      "id": "market-soap",
+      "kind": "soap",
+      "placement": {
+        "kind": "surface",
+        "building": "market",
+        "roomId": "shop",
+        "surfaceId": "pantry-shelf",
+        "x": 192,
+        "y": 0
+      }
+    },
+    "market-cart-pink": {
+      "id": "market-cart-pink",
+      "kind": "cart",
+      "placement": {
+        "kind": "surface",
+        "building": "market",
+        "roomId": "shop",
+        "surfaceId": "floor",
+        "x": 52,
+        "y": 74
+      }
+    },
+    "market-cart-mint": {
+      "id": "market-cart-mint",
+      "kind": "cart",
+      "placement": {
+        "kind": "surface",
+        "building": "market",
+        "roomId": "shop",
+        "surfaceId": "floor",
+        "x": 288,
+        "y": 112
+      }
+    },
+    "market-money": {
+      "id": "market-money",
+      "kind": "play-money",
+      "placement": {
+        "kind": "surface",
+        "building": "market",
+        "roomId": "shop",
+        "surfaceId": "checkout",
+        "x": 92,
+        "y": 0
+      }
+    },
+    "market-cafe-cup": {
+      "id": "market-cafe-cup",
+      "kind": "mug",
+      "placement": {
+        "kind": "surface",
+        "building": "market",
+        "roomId": "shop",
+        "surfaceId": "floor",
+        "x": 273,
+        "y": 24
+      }
+    },
+    "apartment-clothes": {
+      "id": "apartment-clothes",
+      "kind": "clothes",
+      "placement": {
+        "kind": "surface",
+        "building": "apartment",
+        "roomId": "bathroom",
+        "surfaceId": "floor",
+        "x": 121,
+        "y": 115
+      }
+    },
+    "apartment-dryer": {
+      "id": "apartment-dryer",
+      "kind": "hair-dryer",
+      "placement": {
+        "kind": "surface",
+        "building": "apartment",
+        "roomId": "bathroom",
+        "surfaceId": "sink",
+        "x": 38,
+        "y": 0
+      }
+    },
+    "apartment-guitar": {
+      "id": "apartment-guitar",
+      "kind": "guitar",
+      "placement": {
+        "kind": "surface",
+        "building": "apartment",
+        "roomId": "bedroom_main",
+        "surfaceId": "floor",
+        "x": 67,
+        "y": 92
+      }
+    },
+    "apartment-controller": {
+      "id": "apartment-controller",
+      "kind": "game-controller",
+      "placement": {
+        "kind": "surface",
+        "building": "apartment",
+        "roomId": "kitchen",
+        "surfaceId": "floor",
+        "x": 322,
+        "y": 98
+      }
+    },
+    "salon-dye-peach": {
+      "id": "salon-dye-peach",
+      "kind": "dye-peach",
+      "placement": {
+        "kind": "surface",
+        "building": "salon",
+        "roomId": "style",
+        "surfaceId": "dyes",
+        "x": 27,
+        "y": 0
+      }
+    },
+    "salon-dye-rose": {
+      "id": "salon-dye-rose",
+      "kind": "dye-rose",
+      "placement": {
+        "kind": "surface",
+        "building": "salon",
+        "roomId": "style",
+        "surfaceId": "dyes",
+        "x": 81,
+        "y": 0
+      }
+    },
+    "salon-dye-lilac": {
+      "id": "salon-dye-lilac",
+      "kind": "dye-lilac",
+      "placement": {
+        "kind": "surface",
+        "building": "salon",
+        "roomId": "style",
+        "surfaceId": "dyes",
+        "x": 135,
+        "y": 0
+      }
+    },
+    "salon-dye-blue": {
+      "id": "salon-dye-blue",
+      "kind": "dye-blue",
+      "placement": {
+        "kind": "surface",
+        "building": "salon",
+        "roomId": "style",
+        "surfaceId": "dyes",
+        "x": 189,
+        "y": 0
+      }
+    },
+    "salon-dye-mint": {
+      "id": "salon-dye-mint",
+      "kind": "dye-mint",
+      "placement": {
+        "kind": "surface",
+        "building": "salon",
+        "roomId": "style",
+        "surfaceId": "dyes",
+        "x": 243,
+        "y": 0
+      }
+    },
+    "salon-dye-teal": {
+      "id": "salon-dye-teal",
+      "kind": "dye-teal",
+      "placement": {
+        "kind": "surface",
+        "building": "salon",
+        "roomId": "style",
+        "surfaceId": "dyes",
+        "x": 297,
+        "y": 0
+      }
+    },
+    "salon-scissors": {
+      "id": "salon-scissors",
+      "kind": "scissors",
+      "placement": {
+        "kind": "surface",
+        "building": "salon",
+        "roomId": "style",
+        "surfaceId": "tools",
+        "x": 31,
+        "y": 0
+      }
+    },
+    "salon-comb": {
+      "id": "salon-comb",
+      "kind": "comb",
+      "placement": {
+        "kind": "surface",
+        "building": "salon",
+        "roomId": "style",
+        "surfaceId": "tools",
+        "x": 91,
+        "y": 0
+      }
+    },
+    "salon-shine": {
+      "id": "salon-shine",
+      "kind": "shine",
+      "placement": {
+        "kind": "surface",
+        "building": "salon",
+        "roomId": "style",
+        "surfaceId": "tools",
+        "x": 151,
+        "y": 0
+      }
+    },
+    "salon-facial": {
+      "id": "salon-facial",
+      "kind": "facial",
+      "placement": {
+        "kind": "surface",
+        "building": "salon",
+        "roomId": "style",
+        "surfaceId": "tools",
+        "x": 211,
+        "y": 0
+      }
+    },
+    "salon-outfit-petal-dress": {
+      "id": "salon-outfit-petal-dress",
+      "kind": "petal-dress",
+      "placement": {
+        "kind": "surface",
+        "building": "salon",
+        "roomId": "costumes",
+        "surfaceId": "rack-0",
+        "x": 34,
+        "y": 0
+      }
+    },
+    "salon-outfit-sky-shirt": {
+      "id": "salon-outfit-sky-shirt",
+      "kind": "sky-shirt",
+      "placement": {
+        "kind": "surface",
+        "building": "salon",
+        "roomId": "costumes",
+        "surfaceId": "rack-0",
+        "x": 95,
+        "y": 0
+      }
+    },
+    "salon-outfit-sage-overall": {
+      "id": "salon-outfit-sage-overall",
+      "kind": "sage-overall",
+      "placement": {
+        "kind": "surface",
+        "building": "salon",
+        "roomId": "costumes",
+        "surfaceId": "rack-0",
+        "x": 156,
+        "y": 0
+      }
+    },
+    "salon-outfit-sun-jacket": {
+      "id": "salon-outfit-sun-jacket",
+      "kind": "sun-jacket",
+      "placement": {
+        "kind": "surface",
+        "building": "salon",
+        "roomId": "costumes",
+        "surfaceId": "rack-0",
+        "x": 217,
+        "y": 0
+      }
+    },
+    "salon-outfit-lavender-cape": {
+      "id": "salon-outfit-lavender-cape",
+      "kind": "lavender-cape",
+      "placement": {
+        "kind": "surface",
+        "building": "salon",
+        "roomId": "costumes",
+        "surfaceId": "rack-0",
+        "x": 278,
+        "y": 0
+      }
+    },
+    "salon-outfit-berry-dress": {
+      "id": "salon-outfit-berry-dress",
+      "kind": "berry-dress",
+      "placement": {
+        "kind": "surface",
+        "building": "salon",
+        "roomId": "costumes",
+        "surfaceId": "rack-1",
+        "x": 34,
+        "y": 0
+      }
+    },
+    "salon-outfit-star-tiara": {
+      "id": "salon-outfit-star-tiara",
+      "kind": "star-tiara",
+      "placement": {
+        "kind": "surface",
+        "building": "salon",
+        "roomId": "costumes",
+        "surfaceId": "rack-1",
+        "x": 95,
+        "y": 0
+      }
+    },
+    "salon-outfit-moon-crown": {
+      "id": "salon-outfit-moon-crown",
+      "kind": "moon-crown",
+      "placement": {
+        "kind": "surface",
+        "building": "salon",
+        "roomId": "costumes",
+        "surfaceId": "rack-1",
+        "x": 156,
+        "y": 0
+      }
+    },
+    "salon-outfit-mint-hat": {
+      "id": "salon-outfit-mint-hat",
+      "kind": "mint-hat",
+      "placement": {
+        "kind": "surface",
+        "building": "salon",
+        "roomId": "costumes",
+        "surfaceId": "rack-1",
+        "x": 217,
+        "y": 0
+      }
+    },
+    "salon-outfit-peach-bow": {
+      "id": "salon-outfit-peach-bow",
+      "kind": "peach-bow",
+      "placement": {
+        "kind": "surface",
+        "building": "salon",
+        "roomId": "costumes",
+        "surfaceId": "rack-1",
+        "x": 278,
+        "y": 0
+      }
+    },
+    "salon-outfit-rose-glasses": {
+      "id": "salon-outfit-rose-glasses",
+      "kind": "rose-glasses",
+      "placement": {
+        "kind": "surface",
+        "building": "salon",
+        "roomId": "costumes",
+        "surfaceId": "rack-2",
+        "x": 34,
+        "y": 0
+      }
+    },
+    "salon-outfit-blue-mask": {
+      "id": "salon-outfit-blue-mask",
+      "kind": "blue-mask",
+      "placement": {
+        "kind": "surface",
+        "building": "salon",
+        "roomId": "costumes",
+        "surfaceId": "rack-2",
+        "x": 95,
+        "y": 0
+      }
+    },
+    "salon-outfit-cream-boots": {
+      "id": "salon-outfit-cream-boots",
+      "kind": "cream-boots",
+      "placement": {
+        "kind": "surface",
+        "building": "salon",
+        "roomId": "costumes",
+        "surfaceId": "rack-2",
+        "x": 156,
+        "y": 0
+      }
+    },
+    "salon-outfit-red-shoes": {
+      "id": "salon-outfit-red-shoes",
+      "kind": "red-shoes",
+      "placement": {
+        "kind": "surface",
+        "building": "salon",
+        "roomId": "costumes",
+        "surfaceId": "rack-2",
+        "x": 217,
+        "y": 0
+      }
+    },
+    "salon-outfit-lilac-slippers": {
+      "id": "salon-outfit-lilac-slippers",
+      "kind": "lilac-slippers",
+      "placement": {
+        "kind": "surface",
+        "building": "salon",
+        "roomId": "costumes",
+        "surfaceId": "rack-2",
+        "x": 278,
+        "y": 0
+      }
+    },
+    "apartment-secret-key": {
+      "id": "apartment-secret-key",
+      "kind": "gold-key",
+      "placement": {
+        "kind": "removed"
+      }
+    },
+    "secret-safe-crown": {
+      "id": "secret-safe-crown",
+      "kind": "crown",
+      "placement": {
+        "kind": "container",
+        "containerId": "apartment-secret-safe",
+        "x": 19,
+        "y": 35
+      }
+    },
+    "secret-safe-diamond": {
+      "id": "secret-safe-diamond",
+      "kind": "diamond",
+      "placement": {
+        "kind": "container",
+        "containerId": "apartment-secret-safe",
+        "x": 55,
+        "y": 35
+      }
+    },
+    "secret-safe-cape": {
+      "id": "secret-safe-cape",
+      "kind": "superhero-cape",
+      "placement": {
+        "kind": "container",
+        "containerId": "apartment-secret-safe",
+        "x": 92,
+        "y": 35
+      }
+    },
+    "secret-safe-pet": {
+      "id": "secret-safe-pet",
+      "kind": "mascot",
+      "placement": {
+        "kind": "surface",
+        "building": "apartment",
+        "roomId": "kitchen",
+        "surfaceId": "floor",
+        "x": 67,
+        "y": 73
+      }
+    },
+    "post-gift-handheld-console": {
+      "id": "post-gift-handheld-console",
+      "kind": "handheld-console",
+      "placement": {
+        "kind": "surface",
+        "building": "market",
+        "roomId": "shop",
+        "surfaceId": "floor",
+        "x": 88,
+        "y": 44
+      }
+    }
+  },
+  "props": {
+    "apartment-kitchen-window": {
+      "kind": "day-night"
+    },
+    "apartment-kitchen-light": {
+      "kind": "light"
+    },
+    "apartment-kitchen-picture": {
+      "kind": "picture"
+    },
+    "apartment-kitchen-microwave": {
+      "kind": "microwave"
+    },
+    "apartment-kitchen-tv": {
+      "kind": "screen"
+    },
+    "apartment-kitchen-oven": {
+      "kind": "oven",
+      "open": false
+    },
+    "apartment-kitchen-pot": {
+      "kind": "pot"
+    },
+    "apartment-kitchen-pan": {
+      "kind": "pan"
+    },
+    "apartment-kitchen-sink": {
+      "kind": "water"
+    },
+    "apartment-bedroom-window": {
+      "kind": "day-night"
+    },
+    "apartment-bedroom-computer": {
+      "kind": "screen"
+    },
+    "apartment-bedroom-lamp": {
+      "kind": "light"
+    },
+    "apartment-bedroom-wardrobe": {
+      "kind": "cabinet",
+      "open": false
+    },
+    "apartment-bedroom-plant": {
+      "kind": "plant"
+    },
+    "apartment-bathroom-curtain": {
+      "kind": "curtain",
+      "open": false
+    },
+    "apartment-bathroom-shower": {
+      "kind": "water"
+    },
+    "apartment-bathroom-sink": {
+      "kind": "water"
+    },
+    "apartment-bathroom-toilet": {
+      "kind": "flush"
+    },
+    "apartment-bathroom-washer": {
+      "kind": "washer"
+    },
+    "market-restock": {
+      "kind": "restock"
+    },
+    "market-fridge": {
+      "kind": "fridge",
+      "open": false
+    },
+    "market-coffee": {
+      "kind": "coffee-machine"
+    },
+    "market-chocolate": {
+      "kind": "chocolate-machine"
+    },
+    "market-griddle": {
+      "kind": "griddle"
+    },
+    "market-blender": {
+      "kind": "blender"
+    },
+    "market-register": {
+      "kind": "register"
+    },
+    "market-scanner": {
+      "kind": "scanner"
+    },
+    "market-plant": {
+      "kind": "plant"
+    },
+    "market-blue": {
+      "kind": "color-button"
+    },
+    "market-yellow": {
+      "kind": "color-button"
+    },
+    "market-red": {
+      "kind": "color-button"
+    },
+    "apartment-secret-safe": {
+      "kind": "safe",
+      "open": false
+    },
+    "market-secret-balloons": {
+      "kind": "balloon-button"
+    },
+    "market-secret-compartment": {
+      "kind": "secret-compartment",
+      "open": false
+    },
+    "apartment-kitchen-cabinet": {
+      "kind": "cabinet",
+      "open": false
+    },
+    "apartment-kitchen-fridge": {
+      "kind": "fridge",
+      "open": false
+    },
+    "apartment-kitchen-cooker": {
+      "kind": "cooker"
+    },
+    "salon-chair-main": {
+      "kind": "salon-chair"
+    },
+    "salon-chair-side": {
+      "kind": "salon-chair"
+    },
+    "salon-wash": {
+      "kind": "salon-wash"
+    },
+    "salon-fitting": {
+      "kind": "salon-fitting",
+      "open": true
+    },
+    "fixture-cupboard": {
+      "kind": "cabinet",
+      "open": true
+    },
+    "fixture-screen": {
+      "kind": "screen",
+      "mode": 1,
+      "until": 1700000000123
+    }
+  },
+  "decor": {
+    "apartment:bedroom_main": {
+      "furniture": {
+        "fixture-cupboard": {
+          "catalogId": "mint-cupboard",
+          "x": 220,
+          "y": 420,
+          "mirrored": false
+        },
+        "fixture-screen": {
+          "catalogId": "mint-screen",
+          "x": 80,
+          "y": 300,
+          "mirrored": false
+        }
+      }
+    }
+  },
+  "secrets": {
+    "apartment-secret-safe": true
+  },
+  "gifts": {
+    "claimedGiftIds": [
+      "handheld-console",
+      "plush"
+    ],
+    "lastClaimDay": "2026-12-16",
+    "dayOffset": 1,
+    "packages": {
+      "post-package-handheld-console": {
+        "giftId": "handheld-console",
+        "tapsRemaining": 0
+      },
+      "post-package-plush": {
+        "giftId": "plush",
+        "tapsRemaining": 2
+      }
+    }
+  }
+}

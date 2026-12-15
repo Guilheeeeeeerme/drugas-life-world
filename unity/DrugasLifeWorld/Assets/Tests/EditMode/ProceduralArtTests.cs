@@ -11,7 +11,7 @@ public class ProceduralArtTests
     {
         StyleTokens.ResetCacheForTests();
         var tokens = StyleTokens.Load();
-        Assert.AreEqual("1.0.0", tokens.ArtStyleVersion);
+        Assert.AreEqual("1.1.0-mocinha", tokens.ArtStyleVersion);
         Assert.AreEqual("#2a1f2e", tokens.FigureInk);
         Assert.NotNull(tokens.Palette?.Cream);
     }
@@ -37,7 +37,7 @@ public class ProceduralArtTests
         GeometryData.ResetCacheForTests();
         var geometry = GeometryData.Load();
         var bounds = ProceduralAvatarDrawer.SceneBoundsForPose("standing", geometry);
-        Assert.AreEqual(66, bounds.width, 0.01f);
+        Assert.AreEqual(geometry.AvatarSilhouette.Width, bounds.width, 0.01f);
         Assert.AreEqual(76 + geometry.AvatarSilhouette.FootClearance, bounds.height, 0.01f);
     }
 

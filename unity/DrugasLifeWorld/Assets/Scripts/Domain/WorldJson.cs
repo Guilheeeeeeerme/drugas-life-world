@@ -63,6 +63,10 @@ namespace Drugas.Domain
                     Placement = placement,
                     Expression = c.GetProperty("expression").GetString(),
                     Pose = c.TryGetProperty("pose", out var pose) ? pose.GetString() : null,
+                    HasFurnitureId = c.TryGetProperty("furnitureId", out var furnitureId),
+                    FurnitureId = c.TryGetProperty("furnitureId", out var support) && support.ValueKind != JsonValueKind.Null
+                        ? support.GetString()
+                        : null,
                 };
             }
 
@@ -133,6 +137,8 @@ namespace Drugas.Domain
                 {
                     Kind = prop.GetProperty("kind").GetString(),
                     Open = prop.TryGetProperty("open", out var open) ? open.GetBoolean() : null,
+                    Mode = prop.TryGetProperty("mode", out var mode) ? mode.GetInt64() : null,
+                    Until = prop.TryGetProperty("until", out var until) ? until.GetDouble() : null,
                 };
             }
 
@@ -191,6 +197,7 @@ namespace Drugas.Domain
                 ClaimedGiftIds = element.GetProperty("claimedGiftIds").EnumerateArray()
                     .Select(x => x.GetString()).ToList(),
                 LastClaimDay = element.TryGetProperty("lastClaimDay", out var day) ? day.GetString() : null,
+                DayOffset = element.TryGetProperty("dayOffset", out var offset) ? offset.GetInt32() : 0,
                 Packages = element.TryGetProperty("packages", out var packages)
                     ? ParseGiftPackages(packages)
                     : new Dictionary<string, GiftPackage>(),
@@ -237,6 +244,11 @@ namespace Drugas.Domain
                 writer.WriteString("expression", character.Expression);
                 if (!string.IsNullOrEmpty(character.Pose))
                     writer.WriteString("pose", character.Pose);
+                if (character.HasFurnitureId)
+                {
+                    if (character.FurnitureId == null) writer.WriteNull("furnitureId");
+                    else writer.WriteString("furnitureId", character.FurnitureId);
+                }
                 writer.WriteEndObject();
             }
 
@@ -316,6 +328,10 @@ namespace Drugas.Domain
                 writer.WriteString("kind", prop.Kind);
                 if (prop.Open.HasValue)
                     writer.WriteBoolean("open", prop.Open.Value);
+                if (prop.Mode.HasValue)
+                    writer.WriteNumber("mode", prop.Mode.Value);
+                if (prop.Until.HasValue)
+                    writer.WriteNumber("until", prop.Until.Value);
                 writer.WriteEndObject();
             }
 
@@ -382,6 +398,7 @@ namespace Drugas.Domain
             writer.WriteEndArray();
             if (!string.IsNullOrEmpty(gifts.LastClaimDay))
                 writer.WriteString("lastClaimDay", gifts.LastClaimDay);
+            writer.WriteNumber("dayOffset", gifts.DayOffset);
             writer.WritePropertyName("packages");
             writer.WriteStartObject();
             foreach (var (id, package) in OrderKeys(gifts.Packages))

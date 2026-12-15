@@ -18,12 +18,17 @@ namespace Drugas.Domain
         public CharacterPlacement Placement { get; init; }
         public string Expression { get; init; }
         public string Pose { get; init; }
+        /** False means legacy/absent; true with null means fixed room furniture. */
+        public bool HasFurnitureId { get; init; }
+        public string FurnitureId { get; init; }
     }
 
     public sealed class PropState
     {
         public string Kind { get; init; }
         public bool? Open { get; init; }
+        public long? Mode { get; init; }
+        public double? Until { get; init; }
     }
 
     public sealed class Furniture
@@ -51,6 +56,7 @@ namespace Drugas.Domain
     {
         public List<string> ClaimedGiftIds { get; init; } = new();
         public string LastClaimDay { get; init; }
+        public int DayOffset { get; init; }
         public Dictionary<string, GiftPackage> Packages { get; init; } = new();
     }
 
