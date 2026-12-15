@@ -15,6 +15,7 @@ export interface SceneProp {
   bounds: Bounds;
   handle?: Bounds;
   openHandle?: Bounds;
+  visible?(world: WorldState): boolean;
   draw(g: Phaser.GameObjects.Graphics, world: WorldState): void;
 }
 

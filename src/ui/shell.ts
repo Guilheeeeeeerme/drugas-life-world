@@ -5,6 +5,7 @@ export interface Shell {
   readonly creatorHost: HTMLElement;
   render(screen: Screen): void;
   setSoundEnabled(enabled: boolean): void;
+  setGiftAvailable(available: boolean): void;
 }
 
 interface ShellActions {
@@ -12,11 +13,11 @@ interface ShellActions {
   restore(): void;
 }
 
-const buildings: Record<BuildingId, { name: string; available: boolean }> = {
-  apartment: { name: 'Apartamento', available: true },
-  market: { name: 'Mercadinho', available: true },
-  salon: { name: 'Salão', available: true },
-  post: { name: 'Correio', available: false },
+const buildings: Record<BuildingId, string> = {
+  apartment: 'Apartamento',
+  market: 'Mercadinho',
+  salon: 'Salão',
+  post: 'Correio',
 };
 
 const backIcon = '<span class="back-arrow" aria-hidden="true"></span>';
@@ -64,11 +65,8 @@ function titleScreen(): string {
 
 function mapScreen(): string {
   const tiles = (Object.keys(buildings) as BuildingId[]).map((id) => {
-    const { name, available } = buildings[id];
-    const control = available
-      ? `<button type="button" class="map-tile" data-screen="${id}">${buildingArt(id)}<span>${name}</span></button>`
-      : `<div class="map-tile map-tile--locked">${buildingArt(id)}<span>${name}</span><small>Em breve</small></div>`;
-    return `<li>${control}</li>`;
+    const indicator = id === 'post' ? '<span class="map-gift" aria-hidden="true" hidden>✉</span>' : '';
+    return `<li><button type="button" class="map-tile" data-screen="${id}">${buildingArt(id)}<span>${buildings[id]}</span>${indicator}</button></li>`;
   }).join('');
 
   return `
@@ -158,6 +156,14 @@ export function mountShell(root: HTMLElement, navigate: (screen: Screen) => void
   return {
     sceneHost,
     creatorHost,
+    setGiftAvailable(available) {
+      const post = screenElement.querySelector('[data-screen="post"]');
+      const indicator = post?.querySelector<HTMLElement>('.map-gift');
+      if (!post || !indicator) return;
+      indicator.hidden = !available;
+      if (available) post.setAttribute('aria-description', 'Presente disponível');
+      else post.removeAttribute('aria-description');
+    },
     setSoundEnabled(enabled) {
       const button = screenElement.querySelector<HTMLButtonElement>('[data-action="sound"]');
       const pressed = String(enabled);
@@ -180,7 +186,7 @@ export function mountShell(root: HTMLElement, navigate: (screen: Screen) => void
         screenElement.innerHTML = sceneScreen('Criador');
         screenElement.append(creatorHost);
       } else {
-        screenElement.innerHTML = sceneScreen(buildings[screen].name);
+        screenElement.innerHTML = sceneScreen(buildings[screen]);
         screenElement.append(sceneHost);
         const back = screenElement.querySelector<HTMLButtonElement>('.back-button');
         if (back) bindTouchBack(back, navigate);

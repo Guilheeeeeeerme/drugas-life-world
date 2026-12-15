@@ -1,3 +1,4 @@
+import { reconcileGiftItems } from './gifts';
 import { createInitialWorld } from './initial';
 import type { Character, WorldState } from './types';
 
@@ -16,7 +17,7 @@ export function restoreWorld(world: WorldState): WorldState {
     restored.characters = { ...restored.characters, [custom.id]: custom };
   }
 
-  return {
+  return reconcileGiftItems({
     ...restored,
     screen: world.screen,
     soundEnabled: world.soundEnabled,
@@ -25,5 +26,5 @@ export function restoreWorld(world: WorldState): WorldState {
       claimedGiftIds: [...world.gifts.claimedGiftIds],
       packages: Object.fromEntries(Object.entries(world.gifts.packages).map(([id, gift]) => [id, { ...gift }])),
     },
-  };
+  });
 }

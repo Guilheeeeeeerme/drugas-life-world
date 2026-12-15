@@ -6,6 +6,7 @@ import type { Character, EquipmentSlot, Placement, WearSlot, WorldItem, WorldSta
 
 const wearSlots: Readonly<Record<string, WearSlot>> = {
   backpack: 'torso', cap: 'head', beret: 'head', glasses: 'face', jacket: 'torso', shoes: 'feet',
+  crown: 'head', 'dino-costume': 'torso',
 };
 
 export function wearSlotFor(kind: string): WearSlot | undefined {

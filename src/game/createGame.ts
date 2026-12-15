@@ -7,6 +7,7 @@ import { bindGesture } from './gesture';
 import { drawItem } from './itemArt';
 import { apartment } from './scenes/apartment';
 import { market } from './scenes/market';
+import { post } from './scenes/post';
 import { salon } from './scenes/salon';
 import type { Room, SceneLayout, SceneProp } from './scenes/layout';
 
@@ -30,13 +31,14 @@ export interface SceneHooks {
 export interface GameController {
   show(building: BuildingId): void;
   hide(): void;
+  refresh(): void;
   destroy(): void;
   toWorld(clientX: number, clientY: number): Point;
   roomAt(point: Point): Room | undefined;
   summonPoint(): Point;
 }
 
-const layouts: Partial<Record<BuildingId, SceneLayout>> = { apartment, market, salon };
+const layouts: Record<BuildingId, SceneLayout> = { apartment, market, salon, post };
 type VisibleItem = { item: WorldItem; position: Point };
 type Pick =
   | { kind: 'item'; id: string; offset: Point }
@@ -176,7 +178,7 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
       const bounds = (open && prop.openHandle) || prop.handle || prop.bounds;
       const centerX = (bounds.x + bounds.width / 2 - cameraX) * viewport.scale + viewport.offsetX;
       const top = (bounds.y + bounds.height / 2) * viewport.scale + viewport.offsetY;
-      button.hidden = centerX < 0 || centerX > stage.clientWidth;
+      button.hidden = prop.visible?.(world) === false || centerX < 0 || centerX > stage.clientWidth;
       button.style.left = `${Phaser.Math.Clamp(centerX, 22, stage.clientWidth - 22)}px`;
       button.style.top = `${top}px`;
       if (open !== undefined) button.setAttribute('aria-expanded', String(open));
@@ -240,6 +242,7 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
   function start(screenPoint: Point): void {
     const point = toScene(screenPoint);
     const world = store.read();
+    const props = layout?.props.filter((prop) => prop.visible?.(world) !== false);
     const minimumHitSize = 44 / viewport.scale;
     const touchSize = Math.max(minimumHitSize, 40);
     const actors = sceneActors(world).reverse();
@@ -268,9 +271,9 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
       onItem = dx <= 20 && dy <= 18;
     }
     if (!onItem) {
-      const openLeaf = layout?.props.find(({ id, openHandle }) =>
+      const openLeaf = props?.find(({ id, openHandle }) =>
         openHandle && world.props[id]?.open && contains(padHitBounds(openHandle, minimumHitSize), point));
-      const action = openLeaf ?? layout?.props.find(({ id, handle }) =>
+      const action = openLeaf ?? props?.find(({ id, handle }) =>
         handle && world.props[id]?.open === undefined && contains(padHitBounds(handle, minimumHitSize), point));
       if (action) {
         pick = { kind: 'prop', id: action.id };
@@ -286,7 +289,7 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
       pick = { kind: 'actor', actor, offset: offset(actor.position, point) };
       return;
     }
-    const prop = layout?.props.find((prop) => {
+    const prop = props?.find((prop) => {
       const bounds = (world.props[prop.id]?.open && prop.openHandle) || prop.bounds;
       return contains(padHitBounds(bounds, minimumHitSize), point);
     });
@@ -411,6 +414,9 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
       gesture?.cancel();
       building = undefined;
       layout = undefined;
+    },
+    refresh() {
+      dirty = true;
     },
     destroy() {
       gesture?.destroy();

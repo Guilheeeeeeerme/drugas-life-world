@@ -180,6 +180,70 @@ export function drawItem(g: Phaser.GameObjects.Graphics, kind: string, point: Po
       o(0, -27, 26, 7, 0xe5cce4, INK);
       o(0, -14, 9, 7, 0xf9def0);
       break;
+    case 'handheld-console':
+      r(-24, -25, 48, 24, 0x9d86bb, 7, INK);
+      r(-12, -21, 25, 16, 0x5b526b, 3, INK);
+      r(-9, -18, 19, 10, 0xbdd6a8, 2);
+      r(-20, -14, 7, 3, CREAM, 1);
+      r(-18, -16, 3, 7, CREAM, 1);
+      o(18, -16, 5, 5, 0xffcf90);
+      o(17, -9, 5, 5, 0xe88d9f);
+      break;
+    case 'plush':
+      o(-12, -29, 12, 13, 0xdca5a1, INK);
+      o(12, -29, 12, 13, 0xdca5a1, INK);
+      o(0, -11, 24, 22, 0xdca5a1, INK);
+      o(-10, -6, 10, 10, 0xf0bdb3, INK);
+      o(10, -6, 10, 10, 0xf0bdb3, INK);
+      o(0, -22, 29, 19, 0xe8b0a7, INK);
+      o(-5, -23, 3, 4, INK);
+      o(5, -23, 3, 4, INK);
+      o(0, -18, 8, 5, CREAM);
+      o(0, -19, 4, 3, INK);
+      break;
+    case 'crown': {
+      const points = [[-19, -23], [-8, -15], [0, -28], [8, -15], [19, -23], [15, -1], [-15, -1], [-19, -23]]
+        .map(([a, b]) => ({ x: x + a * scale, y: y + b * scale }));
+      g.fillStyle(0xfac66e).fillPoints(points, true);
+      g.lineStyle(2, INK).strokePoints(points);
+      o(0, -10, 7, 9, 0xe28da6, INK);
+      o(-10, -7, 4, 4, CREAM);
+      o(10, -7, 4, 4, CREAM);
+      break;
+    }
+    case 'toy-camera':
+      r(6, -35, 12, 11, 0xf5ddb1, 3, INK);
+      r(-21, -24, 42, 23, 0x80b4ad, 5, INK);
+      r(-15, -28, 8, 6, 0xf3b0a1, 2, INK);
+      o(2, -12, 21, 19, 0x9c8db7, INK);
+      o(2, -12, 12, 10, 0x676282, INK);
+      o(2, -14, 5, 4, CREAM);
+      break;
+    case 'toy-scooter':
+      o(-16, -5, 12, 11, 0x77677f, INK);
+      o(19, -5, 12, 11, 0x77677f, INK);
+      r(-20, -12, 41, 5, 0xe59193, 2, INK);
+      g.lineStyle(4 * scale, INK).lineBetween(x + 18 * scale, y - 10 * scale, x + 10 * scale, y - 35 * scale);
+      r(3, -37, 17, 5, 0xe59193, 2, INK);
+      break;
+    case 'dino-costume':
+      o(-14, -8, 18, 11, 0x8fb781, INK);
+      r(-13, -20, 26, 20, 0x8fb781, 5, INK);
+      o(0, -10, 12, 16, 0xf0e5a6, INK);
+      r(-13, -33, 27, 14, 0x9bc892, 6, INK);
+      o(-5, -27, 4, 5, INK);
+      o(6, -27, 4, 5, INK);
+      break;
+    case 'mascot':
+      o(8, -33, 6, 10, 0xe5a1bd, INK);
+      o(-9, -30, 6, 10, 0xe5a1bd, INK);
+      o(0, -15, 34, 31, 0xcaa4de, INK);
+      o(-5, -19, 5, 6, INK);
+      o(7, -19, 5, 6, INK);
+      o(1, -9, 10, 7, 0xffca8f, INK);
+      o(-11, -6, 6, 7, 0xf8bad4);
+      o(12, -6, 6, 7, 0xf8bad4);
+      break;
     default:
       r(-17, -30, 34, 30, 0xe9b695, 7, INK);
       r(-10, -22, 20, 10, CREAM, 3);

@@ -399,6 +399,7 @@ h1:focus { outline: none; }
 }
 
 .map-tile {
+  position: relative;
   display: grid;
   justify-items: center;
   align-content: center;
@@ -414,14 +415,18 @@ h1:focus { outline: none; }
   font-weight: 900;
 }
 
-.map-tile--locked {
-  border-style: dashed;
-  border-color: #6d9a79;
-  background: #e0edce;
-  box-shadow: none;
+.map-gift {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  min-width: 28px;
+  padding: 2px 4px;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: #ffd686;
+  font-size: 1rem;
+  line-height: 1.2;
 }
-
-.map-tile small { font-size: 0.72rem; font-weight: 700; }
 
 button.map-tile:hover { background: #fff1cb; }
 button.map-tile:active { transform: translateY(3px); box-shadow: 0 2px #3e7351; }
