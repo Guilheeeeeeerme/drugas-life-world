@@ -39,7 +39,9 @@ public class FirstPlayableDomainTests
     foreach (var id in new[] { "market-bread", "market-cheese" })
       Assert.AreEqual(WorldIds.CookerId, world.Items[id].Placement.ContainerId);
 
-    world = Recipes.PrepareRecipe(world, WorldIds.CookerId);
+    var (cooked, cookMessage) = Drugas.Presentation.RecipeCook.TapCooker(world, WorldIds.CookerId);
+    Assert.That(cookMessage, Does.Contain("Sanduíche quente"));
+    world = cooked;
 
     Assert.AreEqual("removed", world.Items["market-bread"].Placement.Kind);
     Assert.AreEqual("removed", world.Items["market-cheese"].Placement.Kind);

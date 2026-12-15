@@ -8,4 +8,6 @@
 
 **Concerns:** No procedural art (Task 8); drawer is tap-to-summon only; batch test runner behaviour flaky; UAL static warnings on `GeometryConfig`/`RecipeCook`/`ItemView`.
 
-**Commit:** `feat: Unity first-playable sandwich loop with placeholder art` (pending push).
+**Commit:** `4b1e0b1` feat: Unity first-playable sandwich loop with placeholder art
+
+**Follow-up:** Sandwich loop EditMode test now cooks via `RecipeCook.TapCooker` (Play Mode bridge) instead of `Recipes.PrepareRecipe` directly.
