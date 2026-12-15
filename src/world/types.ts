@@ -2,7 +2,7 @@ export const buildingIds = ['apartment', 'market', 'salon', 'post', 'school', 'c
 export type BuildingId = typeof buildingIds[number];
 
 /** Scenes registered for play in the current wave; known save IDs may be wider. */
-export const playableBuildingIds = ['apartment', 'market', 'salon', 'post'] as const satisfies readonly BuildingId[];
+export const playableBuildingIds = ['apartment', 'market', 'salon', 'post', 'school', 'care'] as const satisfies readonly BuildingId[];
 export type PlayableBuildingId = typeof playableBuildingIds[number];
 
 export const screens = ['title', 'map', 'creator', ...buildingIds] as const;

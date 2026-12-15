@@ -61,6 +61,7 @@ describe('cooking', () => {
     ['coffee-machine', ['mug'], 'foamy-coffee'],
     ['chocolate-machine', ['mug'], 'hot-chocolate'],
     ['washer', ['clothes', 'soap'], 'clean-clothes'],
+    ['foam-mixer', ['foam-blue', 'foam-yellow'], 'foam-green'],
   ] as const;
   it.each(cases)('%s with %j makes %s', (appliance, ingredients, output) => {
     const world = loaded(appliance, [...ingredients].reverse());

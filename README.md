@@ -1,16 +1,18 @@
 # Drugas Life World
 
-[Jogue Drugas Life World no navegador](https://guilheeeeeeerme.github.io/drugas-life-world/). Toque em **Jogar** para abrir o mapa. Você pode jogar em retrato ou paisagem no celular ou usar o mouse no computador, sem instalar nada nem criar conta.
+[Jogue Drugas Life World no navegador](https://guilheeeeeeerme.github.io/drugas-life-world/). Toque no ícone de **Jogar** para abrir o mapa. Você pode jogar em retrato ou paisagem no celular ou usar o mouse no computador, sem instalar nada nem criar conta.
 
-O bairro tem quatro lugares. Busque ingredientes no **Mercadinho**, cozinhe e decore no **Apartamento**, experimente penteados e roupas no **Salão** e abra presentes no **Correio**. Use o **Criador** no mapa para fazer seu próprio personagem.
+O **City pack** tem seis lugares. **Home** (`apartment` no save) tem seis cômodos em dois andares — sala, cozinha e jardim embaixo; quarto principal, quarto infantil e banheiro em cima — ligados por um elevador. Visite também o **Mercadinho**, **Salão**, **Correio**, **Escola** e **Cuidados**. Coast e Countryside não fazem parte desta versão.
 
-Explore o apartamento e o mercadinho (visual pensado para meninas e meninos 12+). Abra a gaveta de personagens para escolher um dos seis moradores e montar uma cena. O jogo salva automaticamente neste navegador. O botão **Som** controla todos os efeitos e guarda sua preferência. Em um prédio, toque no ícone de câmera para esconder os controles e use **Sair do modo foto** para voltar. **Restaurar** pede confirmação e mantém seus personagens criados, presentes resgatados e a preferência de som.
+Invente histórias arrastando personagens, roupas, alimentos e objetos. Cozinhe, decore, misture espuma na escola, cuide de pessoas e de um mascote, encontre as quatro descobertas do mural e abra presentes no correio. Não há pontuação, energia ou tela de derrota. O jogo salva automaticamente neste navegador.
+
+Os controles usam ícones, com nomes acessíveis para tecnologias assistivas. Instruções e status falados ficam fora da superfície visual de jogo. A **área dos pais** pede um desafio com palavras numéricas e reúne avanço de dia, diagnóstico local e apagamento de fábrica com dupla confirmação. **Restaurar** é diferente: mantém decoração, personagens criados, objetos movidos/equipados, presentes, descobertas e preferência de som, enquanto devolve os objetos nativos aos seus lugares. O apagamento de fábrica limpa a criação, mas mantém a preferência de som.
 
 ## Primeiro passeio
 
-1. No **Mercadinho**, abra a **Gaveta de personagens** e escolha **Lia**. Arraste o pão e o queijo para as mãos dela.
-2. Volte ao mapa e entre no **Apartamento**. Traga Lia pela gaveta para a cozinha com os ingredientes.
-3. Arraste o pão e o queijo para a panela e toque no botão dela para fazer um sanduíche quente.
+1. No **Mercadinho**, abra a gaveta de personagens e escolha **Lia**. Arraste o pão e o queijo para as mãos dela.
+2. Volte ao mapa e entre em **Home**. Traga Lia pela gaveta para a cozinha com os ingredientes.
+3. Arraste o pão e o queijo para a sanduicheira e toque no botão dela para fazer um sanduíche quente.
 4. Recarregue a página para retomar a cena. Arraste o sanduíche até Lia para servir.
 
 Os testes emulados usam toque e tamanhos de tela de celular em Chromium e WebKit. A síntese Web Audio foi exercitada em Chromium. A validação em Safari de iPhone e Chrome de Android físicos está pendente.
@@ -29,9 +31,10 @@ Abra o caminho `/drugas-life-world/` no endereço exibido pelo Vite. Para valida
 ```sh
 npm run typecheck
 npm run test:unit
-npm run build
-npx playwright install chromium webkit
 npm run test:e2e
+npm run build
+npm run dump-fixtures
+npx playwright install chromium webkit
 npm run preview
 ```
 
@@ -43,6 +46,7 @@ Para rodar os testes de lançamento sobre `dist/` na porta 4181, execute `PLAYWR
 
 - **Vibe lab:** this Vite + Phaser app — fast HMR, Playwright (`npm run test:e2e`).
 - **Ship:** `unity/DrugasLifeWorld` — native iOS/Android/PC.
-- Shared contracts live in `shared/` (tokens, fixtures, geometry). Promote lab → Unity only after tests on the lab side pass.
+- Shared contracts live in `shared/` (packs, tokens, fixtures, geometry). Promote lab → Unity only after tests on the lab side pass.
+- Current content wave is **City only**. Unity consumes the same golden fixtures and domain contracts before presentation is promoted.
 
-Agent workflow: [AGENTS.md](AGENTS.md).
+Agent workflow: [AGENTS.md](AGENTS.md). Design of record: [`docs/designs/dollhouse-pack-fusion.md`](docs/designs/dollhouse-pack-fusion.md).

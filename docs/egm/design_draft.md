@@ -1,361 +1,322 @@
-# Procedural style refactor (characters, rooms, current map)
+# Three-PRD fusion — dollhouse packs (City → Coast → Countryside)
 
-*   **Author:** Guilheeeeeeerme
-*   **Status:** Proposed
-*   **Date:** 2026-12-14
+* **Author:** Guilheeeeeeerme
+* **Status:** Proposed — published to `docs/designs/dollhouse-pack-fusion.md`
+* **Date:** 2026-12-15
 
 --------------------------------------------------------------------------------
 
 ## Overview
 
-Drugas Life World is a browser life-play game whose characters, rooms, items, and neighborhood map are drawn in code (Vite + Phaser Graphics, plus HTML/CSS map tiles). This design covers one visual cutover: restyle those surfaces for girls and boys 12+ (“mocinhas” / young teens), chasing the locked bedroom mood mockup while keeping avatars inside an animatable procedural kit, and keeping the first-test gameplay loop working. No new image art pipeline for avatars; no spinning globe; outfit customization is future work.
+This design covers the product direction for Drugas Life World after aligning three white-label product specs: two side-view dollhouse / life-play documents and one farm–craft–mine community document. The outcome is **one dollhouse operating system** — side-view 2.5D rooms, drag-first play, no score, no permanent fail — that can host **City**, **Coast**, and **Countryside** fantasies as **content packs** over time.
+
+Wave 1 ships a City pack that proves the grammar (extend the current four-building lab; add care and school next). Coast and Countryside packs follow under the same contracts. Farm seasons, community deliveries, mine toys, and friendship hearts appear as stage changes, prop density, and keepsakes — not as energy bars or gold-loss pass-out.
+
+The Phaser lab may stay as a disposable harness for grammar and fixtures. Unity ship work continues only after shared world-state contracts exist for the pack model.
 
 ## The Problem
 
-Players meet a soft, muted “stationery card” look that reads preschool: bean bodies, dot eyes, nursery rooms. The intended player is 12+, and the approved north-star bedroom mood is jewel-tone teen life-play—but the engine only animates via Graphics redraw, expression swaps, and pose height. If art goes full webtoon fidelity, expressions/poses break; if only characters change, they clash with rooms, items, and the map; if geometry moves carelessly, drag/equip/eat breaks. The cutover must raise age-band read and coherence under those constraints.
+Today the repo ships a playable four-building dollhouse subset. Separately, three “MVP” specs describe a much larger world and, in one case, a different genre (top-down farm RPG with meters). Treating any of those specs as a single greenfield MVP, or averaging all three rulebooks into one binary, produces an unshippable content mountain and a broken play contract (textless zero-fail drag versus day clock, energy, and gold fail).
+
+Without a written cut, the team will either:
+
+* rewrite toward a farm RPG and throw away the tactile dollhouse loop players already have, or
+* expand City, Coast, and Countryside at once and never finish Unity parity or a coherent save model.
+
+The proposed solution is pack staging under one spine: finish City as the proof of the dollhouse OS, then add Coast and Countryside as packs that densify props and optional long-arc shelves without locking map doors or introducing fail meters.
 
 ## Goals
 
-*   Ship one cutover where characters, apartment interiors, market interior, movable items, and the current HTML/CSS map (including title neighborhood tiles that share that art) share one stroke/palette language.
-*   Raise the age-band read from toddler stationery to girls 12+ / “mocinha,” matching the locked north-star mockup `docs/designs/mockups/audience-12plus-after-bedroom.jpg` (original art—not a franchise copy).
-*   Keep the first-test loop playable: map → market/apartment, character drawer, drag items, fridge/cabinet/sandwich flow, equip/eat where already supported.
-*   Keep in-scene avatars and drawer portraits visually aligned through one shared face/body drawing contract.
-*   Stay 100% code-drawn for characters and scenes (no PNG/SVG art assets for this refactor).
+* **G1 — Session pretend:** A child can dress a character, move the cast, cook or rearrange a room, and leave/resume later using icons only, with no fail screen.
+* **G2 — One drag grammar:** Side-view rooms use the same verbs everywhere planned packs will land (drag, open container, equip, eat, tap-to-toggle, radial expression/action), including future farm plots and mine lanes as rooms.
+* **G3 — Pack identity:** Product identity can host City, then Coast, then Countryside under that grammar; Wave 1 is shippable without Coast or Countryside content.
+* **G4 — Soft long-arc without gates:** Post gifts and a small discovery mural exist in City; community delivery shelf arrives with Countryside. Progress densifies props / under-construction sets; it does not lock adjacency.
+* **G5 — Restore contract:** Restore keeps player-placed decor, claimed gifts, and mural/shelf progress; resets native clutter.
+* **G6 — Zero-fail economy:** No energy/health bars, gold-loss pass-out, or skill sheets as load-bearing play. Player-fired day/season stamps only.
+* **G7 — Parental text boundary:** Written UI only behind parental lock; play surface stays icon-first.
+* **G8 — Contract-first dual-track:** Numeric budgets and a versioned world-state model exist before full dual-track content authoring; Unity promotion waits on shared fixtures/contracts.
+* **G9 — Debuggable saves:** COPPA-safe diagnostics for save outcomes, drop rejects, and unlock bitsets — not score SLIs.
 
 ## Non-Goals
 
-*   Spinning globe / planet navigation into a city.
-*   Character customization UI or expanding appearance schema for a creator.
-*   PNG/SVG atlases or external art downloads for characters/scenes.
-*   Unlocking or building out salon/post gameplay beyond map-tile visual coherence.
-*   A full Toca-density city or rewriting every decorative prop before kitchen + one other room + market + map prove the look.
-*   A large observability platform (only lightweight style-version / redraw-budget / hit checks as needed for the cutover).
+* Shipping 100% of all three PRD rulebooks, cameras, and fail models in one release.
+* Top-down grid + hotbar as the primary control scheme.
+* Day-one full crop tables, 120 mine floors, full catalog unions, 20–28 NPCs, or multitouch-5 as Wave 1 requirements.
+* Pedestal or secret progress that hard-gates map travel.
+* Accounts, multiplayer, PvP, ad-driven live ops.
+* Nuking the current City substrate as Wave 0 default (extend until schema proof forces a break).
+* Parallel full-content authoring on Phaser and Unity before shared contracts exist.
+* Optional “soft energy” meters for farm feel in Wave 1–2.
 
 ## Open Questions
 
-*   **Hit overlay automation:** Debug overlay + manual checklist is the baseline; automated silhouette↔hit asserts in e2e remain optional follow-up (not required to ship the cutover).
-
-## Reconciliation with `concepts_brief.md`
-
-Author decided the draft wins on all brief contradictions (2026-12-14):
-
-1. **Visual target:** North-star bedroom mockup + animatable girl/boy kit supersede Toca + Avatar World chibi as the primary cue set.
-2. **Geometry:** New ~4.5–5 head silhouette with paired hit/equip updates (not freeze of the old bean envelope).
-3. **Age band:** Girls and boys 12+ / “mocinha,” not a vague preschool-adjacent preteen read.
-
-**Additions kept:** CSS variable injection at boot from TS tokens; mockup paths as acceptance references; `artStyleVersion` + lightweight redraw warn.
-
-## Critical User Journeys (CUJs)
-
-### CUJ 1: First-test sandwich loop still works
-
-*   **Given**: Fresh or restored save; game loads title → map → market and apartment as today.
-*   **When**: Player opens the character drawer, places Lia, takes bread and cheese from the market, cooks in the apartment kitchen, and serves as in the README first test.
-*   **Then**: All drag, drop, open-furniture, and cook steps succeed; no interaction target is unreachable because of the new art.
-
-### CUJ 2: Age-band and coherence on first glance
-
-*   **Given**: Title screen, map, apartment kitchen, and market with at least one character visible (scene + drawer portrait).
-*   **When**: A reviewer looks at those surfaces without playing deep mechanics.
-*   **Then**: The set reads 12+ / “mocinha” in the same family as `docs/designs/mockups/audience-12plus-after-bedroom.jpg` (jewel tones, teen room, age-readable figure)—not toddler stationery; portrait and in-scene face match.
-
-### CUJ 3: Restore and continue after restyle
-
-*   **Given**: An existing `SCHEMA_VERSION = 1` save with characters and placements.
-*   **When**: Player loads after the art cutover and optionally uses Restaurar.
-*   **Then**: World loads without schema migration; appearance hex keys still tint; gameplay anchors still work; no wipe required for draw-only changes.
-
-## Technical Plan (Architecture)
-
-### Visual language card (locked by author)
-
-**Mood / room north star:** `docs/designs/mockups/audience-12plus-after-bedroom.jpg`
-
-**Animatable character ceiling (girls and boys):** `docs/designs/mockups/closest-animatable-girl-boy.jpg`
-
-**Delivery (author-approved):** Procedural approximation — 100% code-drawn Phaser Graphics + shared Canvas portrait path. Same modular kit for girls and boys (head / torso / limb sausages / shoes) so expression swaps and pose rise keep working. Rooms chase jewel-tone dusk mood and teen furniture of the bedroom north star with flat fills + limited highlight ellipses—not cinematic multi-light. Characters stay ~4.5–5 heads (teen-readable, not preschool bean, not 7-head fashion render).
-
-**Age read:** Girls and boys 12+ / young teens. Not toddlers.
-
-**Must-have traits**
-
-*   Almond eyes with iris + one highlight; expression mouths; hair as chunk shapes; connected short arms/legs; no floating hand-only discs as the default body language.
-*   Rooms: emerald/plum/dark wood family, dusk or city window cues, age-appropriate beds/desks/vanity-as-set-dressing (wardrobe play = future).
-*   Shared stroke/palette token roles across character, prop, architecture, items, map.
-*   Girl/boy variants via appearance + hair/clothes colors on one skeleton recipe.
-
-**Forbid traits**
-
-*   Toddler/nursery default language.
-*   Copying franchise IP (Harry Potter, Huntrix, Avatar World, Toca, etc.).
-*   Outfit customization UI or full redecorating in this cutover.
-*   Shipping non-animatable full webtoon fidelity as the in-game avatar.
-
-**Earlier Toca + Avatar World chibi card:** superseded. Keep shared tokens + playable loop only where they serve this lock.
-
-### Style token sheet
-
-Add a small procedural style module (consumed by Phaser drawers and, via the chosen bridge, by map CSS):
-
-| Role | Purpose |
-| --- | --- |
-| `figureInk` / `figureStroke` | Character (and portrait) outer edges; scale-aware width |
-| `propInk` / `propStroke` | Furniture, held items, interactive props |
-| `archInk` / `archStroke` | Walls, floor lines, window frames, map facade edges |
-| Palette tokens | Wall, trim, floor, accent, cream/light fill, skin fallbacks |
-
-`artStyleVersion` string constant ships with the token sheet for debug/bug reports.
-
-Shared `rect` / `oval` / `line` helpers take stroke **role** (or explicit width/color from tokens), not a hard-coded width `2` + single `INK`.
-
-Technique tier: flat fills + role outlines + limited alpha/highlight ellipses under budget. No new renderer.
-
-### Draw path and dual surfaces
-
-```text
-styleTokens (version, palette, stroke roles)
-        |
-        +-- layout helpers (rect/oval/line + interior/windowArt/plant)
-        |         |
-        |         +-- apartment.ts / market.ts (backdrop + prop draw)
-        |         +-- itemArt.ts
-        |
-        +-- character recipes (head/body shared)
-                  |
-                  +-- drawAvatar (Phaser Graphics)
-                  +-- paintPortrait (Canvas 2D Brush)
-```
-
-Foreground redraw in `createGame` stays clear-and-rebuild for props/items/actors. Static room backdrop may stay on the existing backdrop Graphics layer; do not move heavy decoration into the per-frame props path without caching. Optional bake of room backdrops to texture is a later optimization, not required for first cutover.
-
-### Geometry lock
-
-Adopt a new ~4.5–5 head silhouette for the animatable teen kit. Update `avatarRise`, actor bounds, hand offsets, wear/consume radii **in the same change set** as character drawing. Prefer keeping apartment/market `zones` / prop `bounds` / `handle`s stable; if a prop silhouette must move, pair the hit update. Verification: first-test CUJ + optional debug overlay of hit bounds vs silhouette.
-
-### Map / title CSS
-
-`shell.ts` `buildingArt` + `.building--*` in `styles.css` consume `--dlw-*` CSS variables **injected at boot** from `styleTokens.cssVariableMap()`. Locked salon/post tiles get the same visual language even if gameplay stays “Em breve.”
-
-### Primitive / performance budget
-
-*   Target: playable drag on mid/low mobile without thermal meltdown; treat sustained &lt; 16 ms frame as ideal, warn in dev if a dirty foreground redraw sample exceeds ~8 ms.
-*   Soft cap: avoid growing a single avatar draw beyond roughly 2× today’s command count without profiling; prefer recipe reuse over per-frame oval soup.
-*   No formal metrics platform—dev warning / debug flag only.
-
-### Staging (implementation order)
-
-Follow the Detailed Implementation Plan order: tokens + layout → CSS inject + map vars → characterArt + sceneCharacters together → kitchen prove → other rooms + market → items → defaults → docs → full verification.
-
-### Non-functional notes (cutover)
-
-*   **Rollout:** Single deploy cutover; rollback = revert deploy. No save wipe for draw-only changes (`SCHEMA_VERSION` stays 1 if appearance keys unchanged).  
-*   **Compat:** Keep tint fallbacks for invalid hex; do not require new appearance fields.  
-*   **Phaser↔CSS bridge:** Locked — inject CSS variables at boot from the TS token sheet.
-*   **North-star delivery:** Locked — procedural approximation (option 1); mood from bedroom JPG; avatar fidelity capped by animatable girl/boy kit.
-
-## Alternatives Considered
-
-### Alternative A: Spinning globe / planet map this pass
-
-*   **Pros**: Matches Toca-style world fantasy; strong marketing beat.
-*   **Cons**: New navigation system unrelated to the style cutover; large scope.
-*   **Reason for Rejection**: Rejected by author: this leva is characters + rooms + current map only.
-
-### Alternative B: PNG/SVG or hybrid baked art for north-star fidelity
-
-*   **Pros**: Closer match to `audience-12plus-after-bedroom.jpg`; richer lighting.
-*   **Cons**: Breaks 100% code-drawn constraint; dual pipeline; expression/pose kit harder unless faces stay procedural.
-*   **Reason for Rejection**: Rejected by author earlier (code-drawn only); later author approved procedural approximation over hybrid / exact-fidelity paths so girl/boy expression and pose animation stay on the current Graphics kit.
-
-### Alternative C: Characters-only restyle
-
-*   **Pros**: Smaller diff; faster face upgrade.
-*   **Cons**: Toddler rooms/items/map clash with 12+ avatars.
-*   **Reason for Rejection**: Rejected by author: rooms, map, and light item pass ship in the same cutover.
-
-### Alternative D: Full webtoon / 7-head fashion avatars in-game
-
-*   **Pros**: Closest to Korean teen fashion stills.
-*   **Cons**: Not animatable with expression/pose Graphics redraw; cloth and light detail explode primitive cost.
-*   **Reason for Rejection**: Rejected by author after animation constraint: lock animatable ceiling at `closest-animatable-girl-boy.jpg` (~4.5–5 heads, modular kit).
-
-### Alternative E: Outfit customization in this MVP
-
-*   **Pros**: Matches 12+ “trocar roupa” desire; wardrobe in north-star mockup.
-*   **Cons**: New UI/data; not required to prove style cutover.
-*   **Reason for Rejection**: Rejected by author: customization is a future step; MVP keeps basic appearance keys.
-
-### Alternative F: New renderer / shaders / multi-pass lighting
-
-*   **Pros**: Atmosphere closer to the bedroom JPG.
-*   **Cons**: Premature for a first-test Vite+Phaser toy; high maintenance.
-*   **Reason for Rejection**: Rejected during Goldfish zoom-out: tokens + existing Graphics helpers (+ optional later backdrop bake) instead.
-
-### Alternative G: Separate character stroke API apart from `layout.ts`
-
-*   **Pros**: Easy to thicken figure outlines in isolation.
-*   **Cons**: Forks the shared draw path; drift between scene and figure.
-*   **Reason for Rejection**: Rejected: extend shared helpers with stroke **roles**, do not fork pipelines.
-
-### Alternative H: Leave items on old muted style
-
-*   **Pros**: Less work in `itemArt.ts`.
-*   **Cons**: Bread/cheese/hands fight the new 12+ language.
-*   **Reason for Rejection**: Rejected by author: light item pass on the same tokens is in scope.
-
-### Alternative I: Phaser interiors without HTML map/title restyle
-
-*   **Pros**: Skip CSS `buildingArt` work.
-*   **Cons**: Entry path stays toddler while apartments look 12+.
-*   **Reason for Rejection**: Rejected by author: map and title neighborhood tiles ship in the same cutover.
-
-### Alternative J: Skip geometry lock
-
-*   **Pros**: Freer silhouette redesign.
-*   **Cons**: Breaks first-test drag/equip/eat under an “art-only” label.
-*   **Reason for Rejection**: Rejected by author: silhouette/hit contract is mandatory.
-
-### Alternative K: Only retune global `INK` / 2px
-
-*   **Pros**: Tiny change.
-*   **Cons**: Cannot separate figure vs furniture edges; fails clash and age-band goals.
-*   **Reason for Rejection**: Rejected: insufficient without role-based stroke/palette tokens.
-
-### Alternative L: Primary target stays Toca + Avatar World chibi
-
-*   **Pros**: Closer to original brief language.
-*   **Cons**: Still reads too young vs author 12+ / mocinha direction.
-*   **Reason for Rejection**: Rejected by author: superseded by bedroom north star + animatable teen kit.
-
-### Alternative M: Duplicate CSS by hand or keep CSS fully independent
-
-*   **Pros**: No boot coupling (duplicate) or less code (independent).
-*   **Cons**: Drift risk vs single source of truth.
-*   **Reason for Rejection**: Rejected by author: inject CSS variables at boot from the TS token sheet.
+* **City home footprint:** **Resolved by author (2026-12-15) — Option A:** six-room two-floor home with garden (living, kitchen/dining, garden/balcony, main bedroom, kids/gamer room, bath + elevator).
+* **Mural size after dedupe:** **Resolved by author (2026-12-15) — Option A:** Wave 1 mural = current four discoveries (safe/key, market sequence, salon gala, controller+pizza). Larger board deferred to later packs.
+* **Pack registry shape:** **Resolved by author (2026-12-15) — Option A:** `shared/packs/*.json` manifests + schema.
+* **Multitouch:** Wave 1 requirement or later pack/perf gate? *(still open — Wave 1 keeps single-primary)*.
+* **Existing saves:** Hard-cut wipe vs migrate when schema bumps for packs / restore keep-set? *(still open — block schema bump until decided)*.
+* **Care hub topology:** Exact room graph for human clinic + vet/pet wings as one building (Wave 1 add) *(still open — block care hub layout until decided)*.
 
 --------------------------------------------------------------------------------
 
-## Detailed Implementation Plan
+## Critical User Journeys (CUJs)
 
-Implement the locked procedural approximation: tokens + stroke roles, animatable girl/boy teen kit, jewel-tone rooms/map/items, geometry lock updates, CSS var injection at boot. No outfit UI. No PNGs for characters/scenes. No code blocks below—APIs and file duties only.
+### CUJ 1: First pretend session (City)
 
-### Target Files to Create/Modify
+* **Given:** Fresh or restored City save; sound preference known; no parental panel open.
+* **When:** Player opens map, enters apartment (or home), pulls a character from the drawer, drags food or clothes, cooks or equips, leaves to map and returns later.
+* **Then:** Icons alone suffice; world positions and worn items persist; no fail screen; no text wall required to finish the loop.
 
-#### 1. `src/game/styleTokens.ts` (Create)
+### CUJ 2: Soft discovery without lockout
 
-*   **Type / Scope**: TypeScript style module
-*   **Proposed Changes**: Export `artStyleVersion` string; palette tokens (wall, trim, floor, accent, cream, skin fallbacks, jewel room colors aligned to bedroom north star); stroke roles `figure` | `prop` | `arch` with ink color + base width; helpers `strokeFor(role, scale?)` and `cssVariableMap()` returning `--dlw-*` names to hex/rgb strings for boot injection. This is the only place new brand hexes are introduced.
+* **Given:** City pack with mural silhouettes and at least one discoverable secret wired like today’s safe/sequence/salon patterns.
+* **When:** Player finds a secret through object play (not a text quest log).
+* **Then:** Mural silhouette fills; reward props appear in-world; every City building remains enterable whether or not the secret is found.
 
-#### 2. `src/game/scenes/layout.ts` (Modify)
+### CUJ 3: Post gift claim
 
-*   **Type / Scope**: Shared Phaser draw primitives
-*   **Proposed Changes**: Keep `INK`/`CREAM` as deprecated aliases re-exported from tokens for one migration pass, or replace call sites. Change `rect` / `oval` / `line` to accept stroke role or explicit width/color from tokens (scale-aware width). Restyle `interior`, `windowArt`, `plant` to jewel/dusk-friendly fills using tokens—no nursery default.
+* **Given:** A gift is available (calendar or parental advance-day).
+* **When:** Player uses the post lever/box flow and claims the item.
+* **Then:** Gift is held in save as claimed; restore keeps claimed gifts; map gift cue clears for that gift.
 
-#### 3. `src/characters/characterArt.ts` (Modify)
+### CUJ 4: Restore keeps creative work
 
-*   **Type / Scope**: Avatar + portrait drawing
-*   **Proposed Changes**: Rebuild `head` / `drawAvatar` toward `closest-animatable-girl-boy.jpg`: ~4.5–5 heads, almond eyes + iris + highlight, chunk hair, connected limb sausages, figure stroke role. Keep `Brush` so `paintPortrait` shares face recipes. Keep existing `appearance` keys (`skin`, `hair`, `shirt`, `accent`, `cut`) and expression set. Adjust `avatarRise` if standing height changes; document new silhouette numbers next to rise helpers.
+* **Given:** Player-placed decor, custom characters, claimed gifts, and at least one mural unlock exist.
+* **When:** Player confirms Restore.
+* **Then:** Native clutter resets; custom characters, player decor, claimed gifts, and mural/shelf progress remain; confirmation is understandable with icons (text only if behind parental).
 
-#### 4. `src/characters/sceneCharacters.ts` (Modify)
+### CUJ 5: Parental settings only
 
-*   **Type / Scope**: Hit targets / equipment anchors
-*   **Proposed Changes**: Update bounds, hand offsets, wear/consume radii to match new silhouette **in the same change** as characterArt. Keep one kit for all characters (girl/boy via appearance only). Optional debug draw of bounds behind a flag if cheap.
+* **Given:** Child play surface is icon-first.
+* **When:** Adult opens parental lock (number-words challenge) and changes audio, advance-day, or factory wipe.
+* **Then:** Play HUD never requires reading those screens; factory wipe is double-confirmed and distinct from Restore.
 
-#### 5. `src/game/itemArt.ts` (Modify)
+### CUJ 6: Pack boundary (Wave 1 ship)
 
-*   **Type / Scope**: Movable item drawing
-*   **Proposed Changes**: Light pass—prop stroke role + more vivid fills; keep item footprints so drop/grab radii stay valid unless paired with drop hit tweaks.
+* **Given:** City pack content only is enabled in the build under test.
+* **When:** Player explores the hub map.
+* **Then:** City buildings play; Coast/Countryside are absent or clearly not required; no broken deep links to unshipped packs.
 
-#### 6. `src/game/scenes/apartment.ts` (Modify)
+### CUJ 7 (later pack): Countryside shelf densifies, does not lock
 
-*   **Type / Scope**: Apartment backdrop + props
-*   **Proposed Changes**: Restyle kitchen/bedroom/bathroom toward 12+ jewel/dusk mood (north star). Prefer changing fills/outlines inside existing prop `bounds` / `zones` / `handle`s. Prove kitchen first, then bedroom/bathroom. Vanity/wardrobe shapes may appear as set dressing only—no new customization interactions.
+* **Given:** Countryside pack installed; community shelf incomplete.
+* **When:** Player delivers items to shelf slots or ignores them.
+* **Then:** Rooms stay reachable; completed slots only add props / finish under-construction sets; no bridge/mine hard-gate.
 
-#### 7. `src/game/scenes/market.ts` (Modify)
+## Technical Plan (Architecture)
 
-*   **Type / Scope**: Market scene layout
-*   **Proposed Changes**: Same token language as apartment; keep interaction geometry stable or pair updates.
+### Spine and packs
 
-#### 8. `src/game/createGame.ts` (Modify)
+The runtime is a **dollhouse OS**: one world-state document, one drag/drop/container/equip/cook pipeline, side-view rooms. **Content packs** register buildings, rooms, catalogs, secrets, and gifts. Pack IDs for this design:
 
-*   **Type / Scope**: Scene runtime
-*   **Proposed Changes**: Optional: sample redraw duration when `dirty`/`bounce` and `console.warn` if over ~8 ms in dev. Do not move static room art into per-frame props path. Expose or log `artStyleVersion` once at boot if useful for bugs.
+| Pack ID | Wave | Buildings / stages (intent) |
+| --- | --- | --- |
+| `city` | 1 | Home (six-room + garden + elevator, author-locked), market, salon, school, care hub, post + mural |
+| `coast` | 2 | Beach house, water park / pier |
+| `countryside` | 3 | Farm, village + community shelf, cave room (mine floors later) |
 
-#### 9. `src/main.ts` (Modify)
+Wave 1 enables only `city`. Hub map lists only enabled packs’ buildings. Deep links from rewards never point at disabled packs.
 
-*   **Type / Scope**: App bootstrap
-*   **Proposed Changes**: After DOM ready, call token `cssVariableMap()` and set properties on `document.documentElement` (or `#app`) before/with shell mount so title/map tiles see vars.
+### Extend current City substrate (Wave 0–1)
 
-#### 10. `src/ui/styles.css` (Modify)
+Keep today’s lab verbs and four buildings as the seed of `city`:
 
-*   **Type / Scope**: Shell / map / title CSS
-*   **Proposed Changes**: Replace hard-coded `.building--*` facade/roof/door (and related neighborhood) colors with `var(--dlw-...)`. Tune typography/chrome only if it fights 12+ read; do not redesign whole UI system.
+* Domain today: `src/world/*`, `src/characters/*`, `src/content/*`, Phaser scenes, HTML shell.
+* Shared today: `shared/fixtures`, `shared/geometry.json`, `shared/style-tokens.json`.
+* Gaps vs Goals: restore does not keep decor/mural; `BuildingId` is a closed four-value union; gesture is single primary pointer; almost no save/drop diagnostics.
 
-#### 11. `src/ui/shell.ts` (Modify)
+Wave 0 work is contract work, not Coast art:
 
-*   **Type / Scope**: HTML shell
-*   **Proposed Changes**: Keep `buildingArt` structure; ensure classes remain the hooks for CSS vars. No gameplay changes.
+1. Freeze **verb inventory** (name → gesture → feedback → never-fail rule).
+2. Versioned **world-state envelope** with explicit save outcomes (`ok`, `schema_reject`, `validation_fail`, …).
+3. **Restore policy** matching G5 (keep decor, gifts, mural/shelf; reset native clutter).
+4. **Pack registry (author-locked, 2026-12-15 — Option A):** `shared/packs/pack.schema.json` plus per-pack manifests (`city.json`, disabled `coast.json` / `countryside.json`) listing building IDs, room IDs, and fixture pack refs. Lab and Unity both consume these files.
+5. Widen domain types so buildings are pack-scoped (validated against enabled manifests; not a permanent hard-coded four-only union).
+6. City building/room **ID freeze:** home six-room ids are author-locked; **care hub graph still blocks** full City ID freeze until that Open Question closes.
+7. Budgets: max interactive props per loaded room, max concurrent drags (Wave 1 may remain single-primary with a documented degrade path), save size cap, unload rule for off-screen buildings.
 
-#### 12. `src/world/initial.ts` (Modify)
+Nuke of schema is allowed when the widened model cannot migrate; default path is **extend then bump `schemaVersion`**, not delete the lab.
 
-*   **Type / Scope**: Default characters/items
-*   **Proposed Changes**: Retune default appearance hexes toward teen palette if needed so first load matches 12+ without schema bump. Do not add wardrobe fields.
+### Dual-track
 
-#### 13. `ASSETS.md` (Modify)
+```text
+  [Author content / packs in lab]
+           |
+           v
+  shared/  pack manifests + golden fixtures + tokens/geometry
+           |
+     +-----+------+
+     v            v
+  Phaser lab   Unity ship
+  (prove CUJs) (consume contracts only after fixtures green)
+```
 
-*   **Type / Scope**: Art docs
-*   **Proposed Changes**: Document artStyleVersion, token roles, north-star mockup paths, animatable girl/boy ceiling, and “customization later.”
+* Lab first for grammar and City CUJs (`typecheck`, unit, e2e).
+* Unity mirrors domain 1:1 from shared fixtures; do not author Countryside in Unity before `city` contracts and fixtures exist.
+* Per AGENTS.md: do not delete the Phaser lab while Unity ship is incomplete.
 
-#### 14. `README.md` (Modify)
+### Progression modules (decoupled)
 
-*   **Type / Scope**: Player-facing overview
-*   **Proposed Changes**: Age-band wording 12+; keep first-test steps accurate after visual changes.
+Two optional surfaces, one verb (drag-to-slot / discover-in-play):
 
-#### 15. `tests/unit/styleTokens.test.ts` (Create)
+* **Mural** — lateral secrets; Wave 1 = four existing discoveries (author-locked); more silhouettes in later packs.
+* **Community shelf** — structured deliveries; Wave 3. Mutates room inventories / under-construction props only. **Never** removes map adjacency.
 
-*   **Type / Scope**: Unit tests
-*   **Proposed Changes**: Assert version string present; each stroke role has positive width; `cssVariableMap` keys use `--dlw-` prefix and values are usable color strings.
+Post gifts remain a third soft cadence (already in City). No mastery/XP sheet.
 
-#### 16. `tests/unit/characters.test.ts` (Modify)
+### Time and social
 
-*   **Type / Scope**: Unit tests
-*   **Proposed Changes**: Update any assertions tied to old rise/bounds/offsets after silhouette change.
+* **Time:** Default session is non-consuming stage lighting (day/night look). Season/crop/NPC schedule changes fire only from toys (sleep, morning TV, parental advance-day, festival ticket).
+* **Social:** In-play = reaction theater on gifts/proximity. Names and taste lists only behind parental lock.
 
-#### 17. `tests/e2e/first-playable.spec.ts` (Modify if needed)
+### Data flow (session)
 
-*   **Type / Scope**: E2E
-*   **Proposed Changes**: Keep sandwich loop green; adjust selectors/coords only if UI copy/layout shifts.
+```mermaid
+flowchart LR
+  input[Pointer / touch] --> gesture[Gesture layer]
+  gesture --> drop[Drop / equip / cook rules]
+  drop --> world[WorldState]
+  world --> persist[Versioned save envelope]
+  world --> view[Phaser or Unity view]
+  packs[Enabled pack manifests] --> world
+  mural[Mural / shelf / gifts] --> world
+```
 
-#### 18. `tests/e2e/drag.spec.ts` / `tests/e2e/characters.spec.ts` / `tests/e2e/navigation.spec.ts` (Modify if needed)
+### Explicit non-architecture
 
-*   **Type / Scope**: E2E
-*   **Proposed Changes**: Fix breakages from hitbox or map tile color-only changes; no new product flows.
+* No top-down farm grid as primary space.
+* No energy/gold fail simulation loop.
+* No remote live-ops requirement for Wave 1 (local calendar + parental advance is enough).
+* Multitouch-5 is not assumed in Wave 1 architecture until the Open Question is closed; single-primary remains the baseline.
 
-#### 19. Files explicitly unchanged this pass
+## Alternatives Considered
 
-*   `src/world/persistence.ts` / schema version — no bump unless appearance keys added (they must not be).
-*   Outfit/wardrobe UI — none.
-*   Salon/post gameplay unlock — map tile restyle only.
-*   `vite.config.ts` / `playwright.config.ts` — unchanged unless a test path requires it.
+### Alternative A: Literal sum of all three PRD rulebooks (dual spines)
 
-### Verification Plan
+* **Pros:** Appears to “respect” every line of A, B, and C; one marketing sentence covers farm RPG and dollhouse.
+* **Cons:** Two cameras and two fail models; textless play fights gold/skill HUD; content and QA unbounded.
+* **Reason for Rejection:** Rejected by author-directed inference and Goldfish review: not one shippable game.
 
-*   **Compilation/Build**: `npm run typecheck` and `npm run build`
-*   **Unit Tests**: `npm run test:unit` (include new styleTokens tests; characters tests updated)
-*   **E2E**: `npm run test:e2e` — first-playable sandwich loop mandatory; drag/characters/navigation must pass
-*   **Manual checklist**: Title + map tiles use injected vars; apartment kitchen/bedroom/bathroom + market read 12+ jewel mood; drawer portrait matches in-scene face; girl and boy (or two appearance variants) share kit; first-test loop completable; compare mood to `audience-12plus-after-bedroom.jpg` and avatar ceiling to `closest-animatable-girl-boy.jpg` without claiming pixel match
-*   **Performance**: Spot-check drag on a phone or throttled CPU; address if redraw warnings fire continuously
+### Alternative B: Farm-RPG spine with dollhouse cosmetics
 
-### Implementation order (must follow)
+* **Pros:** Matches PRD C’s meters, seasons, and community center power fantasy directly.
+* **Cons:** Discards A/B zero-fail drag contract and most of the current Phaser/Unity dollhouse leverage.
+* **Reason for Rejection:** Rejected as default spine. Reopen only if author overturns the dollhouse spine decision.
 
-1. `styleTokens.ts` + layout helper API + unit test  
-2. CSS var injection in `main.ts` + `styles.css` building tokens  
-3. `characterArt` + `sceneCharacters` silhouette together  
-4. Kitchen prove in `apartment.ts`  
-5. Other apartment rooms + `market.ts`  
-6. `itemArt` light pass  
-7. Defaults in `initial.ts` if needed  
-8. Docs (`ASSETS.md`, `README.md`)  
-9. Full typecheck / unit / e2e / manual checklist  
+### Alternative C: Ignore the farm-RPG PRD
 
-*Drafted with EGM*
+* **Pros:** Smaller scope; stay in pure dollhouse family.
+* **Cons:** Violates author requirement to combine all three fantasy families.
+* **Reason for Rejection:** Rejected by author: fusion must include Countryside fantasies (as packs/toys, not as a second OS).
+
+### Alternative D: Keep the four-building map forever; only patch
+
+* **Pros:** Least schema churn; fastest short-term shipping.
+* **Cons:** No room for Coast/Countryside packs or care/school without a pack model.
+* **Reason for Rejection:** Rejected by author: nuke/schema break allowed when needed; three fantasy families need pack room.
+
+### Alternative E: Continuous three-district day-one ship
+
+* **Pros:** Map looks “complete” in one release.
+* **Cons:** Unbounded props, dual-track rewrite, undebuggable saves; City grammar never finishes.
+* **Reason for Rejection:** Rejected by Goldfish; **Rejected by author (2026-12-15): pack staging** — City proves the OS; Coast and Countryside follow as packs.
+
+### Alternative F: Optional soft energy / day-pressure meters on dollhouse
+
+* **Pros:** May feel more “farm-like” to PRD C readers.
+* **Cons:** Meter creep; fake-farm risk; fights G6 zero-fail.
+* **Reason for Rejection:** Rejected for Wave 1–2. Prefer player-fired stamps and prop density. Reopen only with a hard “never gates drag” policy and a dedicated playtest.
+
+### Alternative G: Two apps (dollhouse + farm)
+
+* **Pros:** Honest genre split; no spine fight inside one binary.
+* **Cons:** Splits the “one final game” goal; doubles live surface.
+* **Reason for Rejection:** Rejected by author wording of one combined game. Remains a fallback if pack composition fails product-wise.
+
+### Alternative H: Nuke current substrate as Wave 0 default
+
+* **Pros:** Clean types for packs from day one.
+* **Cons:** Throws away a working drag loop and e2e harness before City proof.
+* **Reason for Rejection:** Rejected by zoom-out lens and brief: extend City until schema proof forces a break; nuke when required, not as the first move.
+
+## Detailed Implementation
+
+Ordered work. No production code in this document — schemas and file lists only. **Do not start care-hub room art or schema bump until the remaining Open Questions marked “block” are decided.** Wave 2–3 packs are listed as later file cohorts so contracts anticipate them; they are not Wave 1 build scope.
+
+### Wave 0 — Contracts (lab first)
+
+1. **Document verb inventory** in this design’s sibling note or `docs/designs/` appendix when published: each verb → gesture → feedback → never-fail rule. No new runtime file until inventory is accepted in review.
+2. **Pack manifest schema** under `shared/packs/` (create):
+   * `shared/packs/pack.schema.json` *(create)* — validates pack id, building ids, room ids, enabled flag.
+   * `shared/packs/city.json` *(create)* — Wave 1 buildings/rooms including six home rooms + elevator linkage.
+   * `shared/packs/coast.json` *(create, disabled)* — stub building ids only.
+   * `shared/packs/countryside.json` *(create, disabled)* — stub building ids only.
+3. **Widen world types** — `./src/world/types.ts`: replace closed four-building-only assumptions with pack-scoped building ids loaded from manifests (keep string union generated or validated against enabled packs). Add fields for mural progress, shelf progress (empty until Wave 3), restore keep-set version, optional season stamp.
+4. **Persistence** — `./src/world/persistence.ts`: bump `schemaVersion` only after save-migration Open Question is closed; add save outcome enum; validate pack-enabled buildings.
+5. **Restore** — `./src/world/restore.ts`: keep player decor, custom characters, claimed gifts, mural (and later shelf) progress; reset native clutter/items/props per G5.
+6. **Store / fixtures bridge** — `./src/world/store.ts`, `./src/world/fixtures.ts`, `./src/world/initial.ts`: initial world built from `city` pack rooms; six-room home layout ids frozen.
+7. **Diagnostics (minimal)** — `./src/main.ts` (and parental panel hooks in `./src/ui/shell.ts`): emit/log save outcome + screen + schemaVersion into a parental-locked diagnostic payload (no score metrics).
+8. **Golden fixtures** — `./shared/fixtures/initial-world.json`, `./shared/fixtures/after-sandwich.json`: regenerate for six-room home + restore keep-set; add `./shared/fixtures/after-restore-keeps-decor.json` *(create)*.
+9. **Geometry / tokens** — `./shared/geometry.json`, `./shared/style-tokens.json`, `./src/style/tokens.ts`: room widths/heights for six home rooms + elevator hit targets; no Coast/Countryside geometry required in Wave 0.
+10. **Tests (Wave 0)** — `./tests/unit/persistence.test.ts`, `./tests/unit/fixtures.test.ts`, `./tests/unit/decor.test.ts` *(extend)*, `./tests/tools/dump-fixtures.test.ts`: schema outcomes, restore keep-set, pack-disabled buildings rejected.
+
+### Wave 1a — Six-room home (extend apartment → home)
+
+11. **Rename/map building id** — Prefer keep runtime id `apartment` as City home **or** alias `home` in pack manifest pointing at same building; pick one id string in `city.json` and use it everywhere (mechanical: keep `apartment` to reduce churn unless author prefers `home` at schema bump).
+12. **Home rooms** — `./src/decor/editor.ts` (`apartmentRooms`): replace three rooms with `living`, `kitchen`, `garden`, `bedroom_main`, `bedroom_kids`, `bathroom` + elevator as navigation prop between floor bands.
+13. **Home scene** — `./src/game/scenes/apartment.ts`: paint six rooms, elevator zones, garden plant props; update surfaces/drop zones.
+14. **Home activities / secrets** — `./src/content/activities.ts`, `./src/world/secrets.ts`, `./src/world/initial.ts`: relocate safe/key/pot to new room ids; garden plant secret hooks only if in Wave 1 mural set.
+15. **Decor** — `./src/decor/panel.ts`, `./src/content/decorCatalog.ts`, `./src/game/scenes/decorArt.ts`: room picker lists six rooms; catalog can stay sized near current until later inflation.
+16. **Art helpers** — `./src/game/scenes/layout.ts`, `./src/game/scenes/activityArt.ts`, `./src/game/itemArt.ts`: elevator, garden, multi-floor scroll bounds.
+17. **Camera** — `./src/game/camera.ts`, `./src/game/createGame.ts`: horizontal scroll across six rooms / two floor bands per elevator state.
+18. **Map / shell chrome** — `./src/ui/shell.ts`, `./src/ui/styles.css`: map tile still City home; title neighborhood art for home building.
+19. **E2E / unit** — `./tests/e2e/apartment.spec.ts`, `./tests/e2e/drag.spec.ts`, `./tests/e2e/first-playable.spec.ts`, `./tests/e2e/discovery.spec.ts`, `./tests/unit/secrets.test.ts`, `./tests/unit/drop.test.ts`: update selectors/room ids; sandwich loop still passes via kitchen.
+
+### Wave 1b — City pack completion (existing buildings + school + care)
+
+20. **Market / salon / post** — `./src/game/scenes/market.ts`, `./src/game/scenes/salon.ts`, `./src/game/scenes/post.ts`, `./src/content/recipes.ts`, `./src/world/recipes.ts`, `./src/content/gifts.ts`, `./src/world/gifts.ts`, `./src/content/avatarCatalog.ts`: keep playable; wire mural fill on existing discoveries; no Coast content.
+21. **School** *(create cohort)*:
+   * `./src/game/scenes/school.ts` *(create)*
+   * `./src/content/schoolActivities.ts` *(create)* — board draw surface, lockers, lab foam mixes as recipes/props
+   * Register in `./src/game/createGame.ts`, `./src/world/types.ts` / pack manifest, `./src/ui/shell.ts`, `./src/main.ts`
+   * Tests: `./tests/e2e/school.spec.ts` *(create)*, unit hooks in recipes/secrets as needed
+22. **Care hub** *(create cohort — layout blocked on Open Question)*:
+   * `./src/game/scenes/care.ts` *(create)*
+   * `./src/content/careActivities.ts` *(create)* — clinic + pet wing props once topology decided
+   * Same registration path as school
+   * Tests: `./tests/e2e/care.spec.ts` *(create)*
+23. **Characters / drawer / creator** — `./src/characters/characters.ts`, `./src/characters/creator.ts`, `./src/characters/drawer.ts`, `./src/characters/characterArt.ts`, `./src/characters/sceneCharacters.ts`, `./src/game/drop.ts`, `./src/game/gesture.ts`, `./src/world/interactions.ts`: ensure drawer travel across new buildings; single-primary gesture unless multitouch Open Question flips.
+24. **Parental** — `./src/ui/shell.ts`, `./src/ui/styles.css`, `./src/ui/touchAction.ts`: number-words lock; advance-day; factory wipe ≠ restore; diagnostic payload entry.
+25. **Mural UI** — extend `./src/game/scenes/post.ts` or `./src/ui/shell.ts` + small module `./src/world/mural.ts` *(create)* for silhouette state; tests `./tests/unit/mural.test.ts` *(create)*, e2e discovery updated.
+26. **Docs** — `./README.md`, `./ASSETS.md`, `./AGENTS.md` (pack wave note only), `./docs/superpowers/specs/2026-12-14-drugas-life-world-design.md` *(supersede or point to published design when finalized)*: player-facing City pack description.
+27. **Release e2e** — `./tests/e2e/navigation.spec.ts`, `./tests/e2e/release.spec.ts`, `./tests/e2e/post.spec.ts`, `./tests/e2e/creator.spec.ts`, `./tests/e2e/characters.spec.ts`: map includes school/care when enabled; Coast absent.
+
+### Wave 1c — Unity consume City contracts (after lab green)
+
+28. **Domain mirror** — `./unity/DrugasLifeWorld/Assets/Scripts/Domain/WorldState.cs`, `Placement.cs`, `Persistence.cs`, `Interactions.cs`, `DropRules.cs`, `Recipes.cs`, `Characters.cs`, `WorldJson.cs`, `WorldFixtures.cs`, `WorldStore.cs`: pack-aware building ids; restore keep-set; mural flags.
+29. **Fixtures resources** — `./unity/DrugasLifeWorld/Assets/Resources/Fixtures/*.json`, `Geometry.json`, `StyleTokens.json`: copy from `shared/` after lab gates.
+30. **Presentation** — `ApartmentSceneBuilder.cs` (six rooms), `MarketSceneBuilder.cs`, `ShellController.cs`, `ShellUi.cs`, `MapView.cs`, `PlayableSceneController.cs`, `BuildingSceneView.cs`, `GestureController.cs`, `DropController.cs`, plus new `SchoolSceneBuilder.cs` / `CareSceneBuilder.cs` *(create)* when lab scenes exist.
+31. **EditMode tests** — extend existing EditMode domain tests under `./unity/DrugasLifeWorld/Assets/Tests/`; add restore/mural fixture cases.
+32. **Scaffold note** — `./unity/DrugasLifeWorld/SCAFFOLD.md`: City pack only until Wave 2.
+
+### Wave 2 — Coast pack (later; contract stubs only in Wave 0)
+
+33. Enable `shared/packs/coast.json`; create `./src/game/scenes/beach.ts`, `./src/game/scenes/waterpark.ts`, content modules, shell map tiles, Unity builders, fixtures, e2e — **after** Wave 1 CUJs green.
+
+### Wave 3 — Countryside pack (later)
+
+34. Enable `shared/packs/countryside.json`; farm/village/cave scenes; `./src/world/shelf.ts` *(create)* community shelf densify-only; Unity mirrors; **no adjacency gates**.
+
+### Explicitly untouched in Wave 0–1
+
+* Coast/Countryside full catalogs, mine floors beyond stub ids, multitouch-5 rewrite (`gesture.ts` / `GestureController.cs`) until Open Question says so.
+* Farm energy/gold systems (non-goals).
+* Deleting the Phaser lab.
+
+### Implementation order gate
+
+| Step | Depends on author decision |
+| --- | --- |
+| Schema bump + fixture regen | Existing saves: hard-cut vs migrate |
+| Care hub scene | Care hub topology |
+| Gesture multitouch | Multitouch wave |

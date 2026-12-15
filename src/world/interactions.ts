@@ -58,6 +58,13 @@ export function activateProp(world: WorldState, propId: string, now = Date.now()
   if (!prop) return world;
   if (isDiscoveryProp(propId)) return applyDiscovery(world, { kind: 'prop-tapped', propId, now });
 
+  if (prop.kind === 'care-bell') return updateProp(world, propId, { ...prop, mode: prop.mode === 1 ? 0 : 1 });
+  if (prop.kind === 'vet-bowl') return prop.mode === 1 ? updateProp(world, propId, { ...prop, mode: 0 }) : world;
+  if (prop.kind === 'school-board') return updateProp(world, propId, { ...prop, mode: ((prop.mode ?? 0) + 1) % 4 });
+  if (prop.kind === 'foam-mixer') {
+    const next = prepareRecipe(world, propId);
+    return next === world ? world : updateProp(next, propId, { ...next.props[propId], mode: 1 });
+  }
   if (prop.kind === 'elevator') return updateProp(world, propId, { ...prop, mode: prop.mode === 1 ? 0 : 1 });
   if (prop.kind === 'microwave' || prop.kind === 'flush') {
     if (prop.until !== undefined && now < prop.until) return world;

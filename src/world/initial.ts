@@ -1,6 +1,8 @@
 import { createResidents } from '../characters/characters';
 import { activityItems, ELEVATOR_ID, initialActivityProps, shelfStock } from '../content/activities';
 import { SALON_CHAIR_IDS, SALON_FITTING_ID, SALON_WASH_ID, salonClothes, salonDyes, salonTools } from '../content/avatarCatalog';
+import { careItems, initialCareProps } from '../content/careActivities';
+import { initialSchoolProps, schoolItems } from '../content/schoolActivities';
 import { initialDiscoveryProps } from './secrets';
 import type { BuildingId, WorldItem, WorldState } from './types';
 
@@ -28,7 +30,7 @@ export function createInitialWorld(): WorldState {
       'apartment-apple': { id: 'apartment-apple', kind: 'apple', placement: { kind: 'container', containerId: FRIDGE_ID, x: 31, y: 68 } },
       'apartment-mug': { id: 'apartment-mug', kind: 'mug', placement: { kind: 'container', containerId: CABINET_ID, x: 28, y: 58 } },
       'market-mug': looseItem('market-mug', 'mug', 'market', 'shop', 'lower-shelf', 139),
-      ...Object.fromEntries([...shelfStock, ...activityItems].map((item) => [item.id, item])),
+      ...Object.fromEntries([...shelfStock, ...activityItems, ...schoolItems, ...careItems].map((item) => [item.id, item])),
       ...Object.fromEntries([
         ...salonDyes.map(({ id }, index) => looseItem('salon-dye-' + id, 'dye-' + id, 'salon', 'style', 'dyes', 27 + 54 * index)),
         ...salonTools.map(({ id }, index) => looseItem('salon-' + id, id, 'salon', 'style', 'tools', 31 + 60 * index)),
@@ -39,6 +41,8 @@ export function createInitialWorld(): WorldState {
     props: {
       ...initialActivityProps(),
       ...initialDiscoveryProps(),
+      ...initialSchoolProps(),
+      ...initialCareProps(),
       [CABINET_ID]: { kind: 'cabinet', open: false },
       [FRIDGE_ID]: { kind: 'fridge', open: false },
       [COOKER_ID]: { kind: 'cooker' },

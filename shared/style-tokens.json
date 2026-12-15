@@ -40,6 +40,8 @@
     "default": { "facade": "#c9a0dc", "roof": "#6b3fa0", "door": "#2d5a4a" },
     "market": { "facade": "#e8b86d", "roof": "#8b4a6b", "door": "#2d5a4a" },
     "salon": { "facade": "#d4a0c8", "roof": "#5c3d6e", "door": "#3d2a55" },
-    "post": { "facade": "#9a8fbf", "roof": "#4a4568", "door": "#2a2540" }
+    "post": { "facade": "#9a8fbf", "roof": "#4a4568", "door": "#2a2540" },
+    "school": { "facade": "#9db7d9", "roof": "#536b9c", "door": "#334565" },
+    "care": { "facade": "#b8d8c8", "roof": "#4f806f", "door": "#315b50" }
   }
 }

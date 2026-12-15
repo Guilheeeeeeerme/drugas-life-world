@@ -48,7 +48,6 @@ export function mountDrawer(host: HTMLElement, store: WorldStore, game: GameCont
   const drawer = document.createElement('section');
   drawer.className = 'character-drawer';
   const toggle = action('Gaveta de personagens', '👥');
-  toggle.append(' Personagens');
   toggle.setAttribute('aria-controls', 'resident-portraits');
   toggle.setAttribute('aria-expanded', 'false');
   const roster = document.createElement('div');
@@ -64,6 +63,7 @@ export function mountDrawer(host: HTMLElement, store: WorldStore, game: GameCont
   wheel.setAttribute('role', 'group');
   const wheelHeader = document.createElement('header');
   const wheelName = document.createElement('strong');
+  wheelName.className = 'sr-only';
   const putAway = action('Guardar na gaveta', '↓');
   const close = action('Fechar expressões', '×');
   wheelHeader.append(wheelName, putAway, close);
@@ -129,6 +129,7 @@ export function mountDrawer(host: HTMLElement, store: WorldStore, game: GameCont
     const button = document.createElement('button');
     button.type = 'button';
     button.setAttribute('aria-label', avatar.name);
+    button.className = 'portrait-button';
     button.dataset.portraitId = avatar.id;
     const image = portrait(avatar);
     button.append(image, avatar.name);

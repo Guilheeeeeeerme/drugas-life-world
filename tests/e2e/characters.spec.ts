@@ -71,7 +71,21 @@ test('portrait touch transfers one resident with worn gear, held food and packed
   expect(Object.values(after.characters).filter(({ id }) => id === 'lia')).toHaveLength(1);
   expect(after.items).toEqual(before.items);
 
-  await drag(await project(167, 396), await project(295, 434));
+  for (const [building, id] of [['Escola', 'school'], ['Cuidados', 'care']] as const) {
+    await button('Voltar ao mapa').tap();
+    await button(building).tap();
+    await button('Gaveta de personagens').tap();
+    await button('Lia').tap();
+    expect((await readWorld()).characters.lia.placement).toMatchObject({ kind: 'room', building: id });
+    expect((await readWorld()).characters.lia.expression).toBe('love');
+    expect((await readWorld()).items).toEqual(before.items);
+  }
+  await button('Voltar ao mapa').tap();
+  await button('Mercadinho').tap();
+  await button('Gaveta de personagens').tap();
+  await button('Lia').tap();
+
+  await drag(await project(139, 397), await project(295, 434));
   expect((await readWorld()).items['apartment-cheese'].placement).toMatchObject({
     kind: 'surface', building: 'market', roomId: 'shop', surfaceId: 'floor',
   });

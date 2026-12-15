@@ -42,15 +42,23 @@ export function mountDecor(host: HTMLElement, game: GameController, store: World
     store.update((world) => editRoom(world, roomId, edit));
   }
 
-  const roomButtons = apartmentRooms.map((room) => button(room.name, () => {
-    roomId = room.id;
-    selected = undefined;
-    game.focusRoom(room.id);
-    game.refresh();
-    renderSelection();
-  }));
+  const roomButtons = apartmentRooms.map((room) => {
+    const action = button(room.icon, () => {
+      roomId = room.id;
+      selected = undefined;
+      game.focusRoom(room.id);
+      game.refresh();
+      renderSelection();
+    });
+    action.setAttribute('aria-label', room.name);
+    action.title = room.name;
+    return action;
+  });
   const tabButtons = decorTabs.map(({ id, name }) => {
     const element = button(name, () => { tab = id; renderCatalog(); });
+    element.className = 'icon-choice';
+    element.dataset.icon = ({ walls: '▨', floors: '▧', seats: '🛋️', tables: '▤', storage: '🚪', electronics: '📺', accents: '✦' } as const)[id];
+    element.setAttribute('aria-label', name);
     element.id = 'decor-tab-' + id;
     element.setAttribute('role', 'tab');
     element.setAttribute('aria-controls', options.id);
@@ -63,16 +71,20 @@ export function mountDecor(host: HTMLElement, game: GameController, store: World
     renderSelection();
     game.refresh();
   });
-  const mirror = button('Espelhar móvel', () => {
+  const mirror = button('⇋', () => {
     if (selected) apply({ kind: 'mirror', id: selected });
   });
-  const remove = button('Remover móvel', () => {
+  mirror.setAttribute('aria-label', 'Espelhar móvel');
+  const remove = button('🗑', () => {
     const id = selected;
     selected = undefined;
     if (id) apply({ kind: 'remove', id });
   });
-  const exit = button('Concluir decoração', () => setActive(false));
-  const enter = button('Decorar', () => setActive(true));
+  remove.setAttribute('aria-label', 'Remover móvel');
+  const exit = button('✓', () => setActive(false));
+  exit.setAttribute('aria-label', 'Concluir decoração');
+  const enter = button('🛋️', () => setActive(true));
+  enter.setAttribute('aria-label', 'Decorar');
   enter.className = 'decor-enter';
   enter.setAttribute('aria-expanded', 'false');
   panel.hidden = true;
@@ -120,6 +132,9 @@ export function mountDecor(host: HTMLElement, game: GameController, store: World
           apply({ kind: 'add', id, catalogId: entry.id });
         }
       });
+      action.className = 'icon-choice';
+      action.dataset.icon = decorShapes[entry.shape][2];
+      action.setAttribute('aria-label', entry.name);
       const icon = document.createElement('span');
       icon.setAttribute('aria-hidden', 'true');
       icon.textContent = decorShapes[entry.shape][2];

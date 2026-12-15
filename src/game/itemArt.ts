@@ -407,6 +407,33 @@ export function drawItem(g: Phaser.GameObjects.Graphics, kind: string, point: Po
       o(12, -6, 6, 7, 0xf8bad4);
       break;
     }
+    case 'bandage':
+      r(-17, -19, 34, 16, CREAM, 7, INK);
+      r(-3, -18, 6, 14, 0xe59aa9, 1, INK);
+      r(-8, -13, 16, 5, 0xe59aa9, 1, INK);
+      break;
+    case 'pet-treat':
+      r(-12, -15, 24, 9, 0xd6a173, 4, INK);
+      for (const [a, b] of [[-14, -19], [14, -19], [-14, -7], [14, -7]] as const) o(a, b, 10, 10, 0xd6a173, INK);
+      break;
+    case 'chalk':
+      r(-4, -28, 8, 27, CREAM, 2, INK);
+      r(-4, -6, 8, 5, 0xe9a7b8, 2, INK);
+      break;
+    case 'foam-blue':
+    case 'foam-yellow':
+    case 'foam-green': {
+      const colors: Record<string, number> = { 'foam-blue': 0x84bde4, 'foam-yellow': 0xf2d379, 'foam-green': 0x86d3a4 };
+      r(-11, -27, 22, 27, colors[kind], 6, INK);
+      r(-6, -35, 12, 10, CREAM, 2, INK);
+      o(-4, -17, 5, 5, CREAM);
+      o(5, -11, 4, 4, CREAM);
+      if (kind === 'foam-green') {
+        o(-9, -30, 8, 8, colors[kind], INK);
+        o(7, -32, 10, 10, colors[kind], INK);
+      }
+      break;
+    }
     default:
       r(-17, -30, 34, 30, 0xe9b695, 7, INK);
       r(-10, -22, 20, 10, CREAM, 3);

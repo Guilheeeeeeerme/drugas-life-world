@@ -9,10 +9,12 @@ import { contains, resolveDropWithDiagnostics, targetBelowPointer, type Bounds, 
 import { bindGesture } from './gesture';
 import { drawItem } from './itemArt';
 import { apartment } from './scenes/apartment';
+import { care } from './scenes/care';
 import { roomFurniture } from './scenes/decorArt';
 import { market } from './scenes/market';
 import { post } from './scenes/post';
 import { salon } from './scenes/salon';
+import { school } from './scenes/school';
 import { oval, type Room, type SceneLayout, type SceneProp } from './scenes/layout';
 
 export interface SceneActor {
@@ -53,7 +55,7 @@ export interface GameController {
   setDecorating(controls?: DecorControls): void;
 }
 
-const layouts: Partial<Record<BuildingId, SceneLayout>> = { apartment, market, salon, post };
+const layouts: Partial<Record<BuildingId, SceneLayout>> = { apartment, market, salon, post, school, care };
 type VisibleItem = { item: WorldItem; position: Point };
 type Pick =
   | { kind: 'item'; id: string; offset: Point }
@@ -500,10 +502,11 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
       rejectReason = null;
       store.update((world) => {
         const prop = sceneProps().find((entry) => entry.dropItem && entry.visible?.(world) !== false
-          && world.props[entry.id]?.open === false && contains(entry.bounds, point));
+          && world.props[entry.id]?.open !== true && contains(entry.bounds, point));
         if (prop?.dropItem) {
           const next = prop.dropItem(world, id);
           if (next === world) rejectReason = 'incompatible-target';
+          else if (prop.reactionItemId && !reduceMotion.matches) bounce = { id: prop.reactionItemId, at: performance.now(), pet: true };
           return next;
         }
         const custom = hooks.dropItem?.(world, id, point, activeBuilding, layout?.rooms ?? []);

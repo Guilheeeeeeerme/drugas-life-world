@@ -9,6 +9,11 @@ export type AvatarDraft = Record<AvatarField, string> & { id?: string };
 const LIMIT = 4;
 const fields = Object.keys(avatarCatalog) as AvatarField[];
 
+const fieldIcons: Partial<Record<AvatarField, string>> = {
+  body: '🧍', skin: '🎨', cut: '✂', fringe: '✂', hair: '🎨', eye: '👁', iris: '🎨', brow: '〰', mouth: '☺', nose: '•',
+  shirt: '👕', shoes: '👟', freckles: '•', blush: '●', bandage: '🩹', hearingAid: '🦻', glasses: '👓', accessory: '🎀',
+};
+
 const categories: { label: string; icon: string; sections: [AvatarField, string][] }[] = [
   { label: 'Corpo', icon: '✦', sections: [['body', 'Idade'], ['skin', 'Pele']] },
   { label: 'Cabelo', icon: '✂', sections: [['cut', 'Corte'], ['fringe', 'Franja'], ['hair', 'Cor do cabelo']] },
@@ -81,7 +86,7 @@ export function mountCreator(host: HTMLElement, store: WorldStore): void {
   roster.className = 'creator-roster';
   const slots = document.createElement('div');
   slots.className = 'creator-slots';
-  const add = button('Novo personagem');
+  const add = iconButton('Novo personagem', '＋');
   roster.append(slots, add);
 
   const editor = document.createElement('section');
@@ -114,8 +119,8 @@ export function mountCreator(host: HTMLElement, store: WorldStore): void {
   catalog.tabIndex = 0;
   const commit = document.createElement('div');
   commit.className = 'creator-actions';
-  const cancel = button('Cancelar');
-  const save = button('Concluir');
+  const cancel = iconButton('Cancelar', '×');
+  const save = iconButton('Concluir', '✓');
   commit.append(cancel, save);
   controls.append(tabs, catalog, commit);
   editor.append(preview, controls);
@@ -137,6 +142,8 @@ export function mountCreator(host: HTMLElement, store: WorldStore): void {
     slots.replaceChildren();
     for (const avatar of avatars) {
       const entry = button('');
+      entry.className = 'portrait-button';
+      entry.setAttribute('aria-label', avatar.name);
       const portrait = document.createElement('canvas');
       portrait.width = 130;
       portrait.height = 140;
@@ -162,12 +169,16 @@ export function mountCreator(host: HTMLElement, store: WorldStore): void {
     for (const [field, title] of categories[index].sections) {
       const group = document.createElement('fieldset');
       const heading = document.createElement('legend');
+      heading.className = 'sr-only';
       heading.textContent = title;
       const options = document.createElement('div');
       options.className = 'creator-options';
       group.append(heading, options);
       for (const option of avatarCatalog[field]) {
         const choice = button(option.label);
+        choice.className = 'icon-choice';
+        choice.dataset.icon = fieldIcons[field] ?? '✦';
+        choice.setAttribute('aria-label', option.label);
         choice.setAttribute('aria-pressed', String(draft[field] === option.id));
         if (option.swatch) {
           const swatch = document.createElement('span');
@@ -191,6 +202,7 @@ export function mountCreator(host: HTMLElement, store: WorldStore): void {
 
   const tabButtons = categories.map(({ label, icon }, index) => {
     const tab = button(label);
+    tab.setAttribute('aria-label', label);
     const symbol = document.createElement('span');
     symbol.textContent = icon;
     symbol.setAttribute('aria-hidden', 'true');

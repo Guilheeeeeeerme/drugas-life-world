@@ -29,6 +29,10 @@ function cloneCharacter(character: Character): Character {
   };
 }
 
+export function factoryWipeWorld(world: WorldState): WorldState {
+  return { ...createInitialWorld(), soundEnabled: world.soundEnabled };
+}
+
 export function restoreWorld(world: WorldState): WorldState {
   const initial = createInitialWorld();
   const items = { ...initial.items };

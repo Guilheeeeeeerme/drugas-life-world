@@ -5,7 +5,7 @@ import fixture from '../fixtures/first-playtest-cooked.json' with { type: 'json'
 
 test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
-const buildings = ['Home', 'Mercadinho', 'Salão', 'Correio'];
+const buildings = ['Home', 'Mercadinho', 'Salão', 'Correio', 'Escola', 'Cuidados'];
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 
 async function trackAudio(page: Page, resumeDelay = 0) {
@@ -138,7 +138,7 @@ test('photo_mode_can_always_exit', async ({ page }) => {
   await expect(enter).toBeVisible();
 });
 
-test('all_four_buildings_open_without_missing_assets', async ({ page }) => {
+test('all_city_buildings_open_without_missing_assets', async ({ page }) => {
   const failures: string[] = [];
   page.on('response', (response) => {
     if (response.status() >= 400) failures.push(`${response.status()} ${response.url()}`);
@@ -165,6 +165,10 @@ test('all_four_buildings_open_without_missing_assets', async ({ page }) => {
     }
   }
   expect(failures).toEqual([]);
+  await button(page, 'Voltar ao início').tap();
+  await button(page, 'Jogar').tap();
+  await expect(page.locator('.map-tile')).toHaveCount(6);
+  await expect(page.locator('[data-screen="coast"], [data-screen="countryside"]')).toHaveCount(0);
 });
 
 test('loads_first_playtest_save_in_full_mvp', async ({ page }) => {

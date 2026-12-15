@@ -14,7 +14,8 @@ export function contains(bounds: Bounds, point: Point): boolean {
 }
 
 function containerRejectReason(world: WorldState, itemId: string, containerId: string): DropRejectReason | null {
-  const capacity = world.props[containerId]?.kind === 'fridge' ? 8 : undefined;
+  const kind = world.props[containerId]?.kind;
+  const capacity = kind === 'fridge' ? 8 : kind === 'school-locker' ? 3 : kind === 'foam-mixer' ? 2 : undefined;
   if (capacity !== undefined && Object.values(world.items).filter(({ id, placement }) =>
     id !== itemId && placement.kind === 'container' && placement.containerId === containerId).length >= capacity) return 'container-full';
 

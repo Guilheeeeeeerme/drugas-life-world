@@ -22,6 +22,7 @@ export interface SceneProp {
   handle?: Bounds;
   openHandle?: Bounds;
   prioritizeHandle?: boolean;
+  reactionItemId?: string;
   visible?(world: WorldState): boolean;
   animated?(world: WorldState): boolean;
   dropItem?(world: WorldState, itemId: string): WorldState;

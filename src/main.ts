@@ -12,11 +12,12 @@ import { createGame, type GameController } from './game/createGame';
 import { POST_LEVER, POST_PACKAGE } from './game/scenes/post';
 import { mountShell } from './ui/shell';
 import './ui/styles.css';
-import { claimGift, giftAvailable, localDay, pendingGiftPackage, reconcileGiftItems, tapGift } from './world/gifts';
+import { advanceGiftDay, claimGift, giftAvailable, localDay, pendingGiftPackage, reconcileGiftItems, tapGift } from './world/gifts';
 import { COOKER_ID, createInitialWorld } from './world/initial';
 import { activateProp, blowDry, completeTimedProps, slicePizza, useSalonStation } from './world/interactions';
-import { loadWorldWithOutcome, saveWorldWithOutcome } from './world/persistence';
-import { restoreWorld } from './world/restore';
+import { projectDiscoveries } from './world/diagnostics';
+import { loadWorldWithOutcome, saveWorldWithOutcome, WORLD_BACKUP_KEY, WORLD_QUARANTINE_KEY } from './world/persistence';
+import { factoryWipeWorld, restoreWorld } from './world/restore';
 import { BALLOON_BUTTON_ID, DISCOVERIES, isMascot } from './world/secrets';
 import { createWorldStore } from './world/store';
 import { isPlayableBuilding, type Screen, type WorldState } from './world/types';
@@ -71,9 +72,21 @@ const shell = mountShell(root, navigate, {
     });
   },
   restore: () => store.update(restoreWorld),
+  advanceDay: () => store.update((world) => advanceGiftDay(world)),
+  factoryWipe: () => {
+    store.update(factoryWipeWorld);
+    if (!storage) return;
+    try {
+      storage.removeItem(WORLD_BACKUP_KEY);
+      storage.removeItem(WORLD_QUARANTINE_KEY);
+      store.recordSaveOutcome(saveWorldWithOutcome(storage, store.read()));
+    } catch {
+      store.recordSaveOutcome('write_failed');
+    }
+  },
 });
 const sceneMessage = document.createElement('p');
-sceneMessage.className = 'scene-message';
+sceneMessage.className = 'scene-message sr-only';
 sceneMessage.setAttribute('role', 'status');
 shell.sceneHost.append(sceneMessage);
 let dirty = false;
@@ -138,6 +151,8 @@ function persist(): void {
 
 function render(screen: Screen): void {
   shell.render(screen);
+  shell.setUnlockProjection(projectDiscoveries(store.read()));
+  shell.setDiagnostics(store.diagnostics());
   updateGiftIndicator();
   if (screen !== lastScreen) {
     lastScreen = screen;

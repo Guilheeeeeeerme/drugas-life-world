@@ -11,7 +11,9 @@ Dual-track: experiment look/loop in the Vite+Phaser app (`npm run dev`) with Pla
 
 ## Promotion rule
 
-Shared contracts live in `shared/` (`style-tokens.json`, `geometry.json`, `fixtures/`). Change lab first; run `npm run typecheck`, `npm run test:unit`, and `npm run test:e2e` before copying numbers or draw recipes into Unity.
+Shared contracts live in `shared/` (`packs/`, `style-tokens.json`, `geometry.json`, `fixtures/`). Change lab first; run `npm run typecheck`, `npm run test:unit`, and `npm run test:e2e` before copying numbers or draw recipes into Unity.
+
+Current content wave is **City only**. Do not author Coast/Countryside content without a separate approved design review.
 
 ## Domain
 

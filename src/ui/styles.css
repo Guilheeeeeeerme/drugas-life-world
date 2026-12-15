@@ -12,7 +12,31 @@
 
 * { box-sizing: border-box; }
 
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
 body { margin: 0; }
+
+.icon-choice,
+.portrait-button { font-size: 0; }
+
+.icon-choice::before {
+  content: attr(data-icon);
+  font-size: 1.15rem;
+}
+
+.creator-tabs button { font-size: 0; }
+.creator-tabs span { font-size: 1.15rem; }
+.decor-panel select { max-width: 48px; font-size: 0; }
 
 button {
   min-width: 44px;
@@ -134,6 +158,52 @@ h1:focus { outline: none; }
 .restore-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .restore-actions button[value="restore"] { background: #ffc6a2; }
 
+.discovery-mural {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin: 4px auto 12px;
+}
+
+.discovery-mural [data-discovery] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  min-height: 48px;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: #fff9e8;
+  box-shadow: 0 3px var(--ink);
+  font-size: 1.35rem;
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+
+.discovery-mural [data-unlocked="true"] {
+  filter: none;
+  opacity: 1;
+  background: #e0efcf;
+}
+
+.parental-dialog {
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+}
+
+.parental-dialog form,
+.parental-dialog section {
+  display: grid;
+  gap: 12px;
+}
+
+.parental-dialog [hidden] { display: none !important; }
+.parental-dialog input { min-height: 44px; font: inherit; }
+.parental-error { color: #9b3d52; }
+.parental-diagnostics { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; }
+.parental-diagnostics dt { font-weight: 800; }
+.parental-diagnostics dd { margin: 0; overflow-wrap: anywhere; }
+
 .play-icon {
   width: 13px;
   height: 17px;
@@ -226,6 +296,8 @@ h1:focus { outline: none; }
 .building--market { --facade: var(--market-facade, #e8b86d); --roof: var(--market-roof, #8b4a6b); --door: var(--market-door, #2d5a4a); }
 .building--salon { --facade: var(--salon-facade, #d4a0c8); --roof: var(--salon-roof, #5c3d6e); --door: var(--salon-door, #3d2a55); }
 .building--post { --facade: var(--post-facade, #9a8fbf); --roof: var(--post-roof, #4a4568); --door: var(--post-door, #2a2540); }
+.building--school { --facade: var(--school-facade, #9db7d9); --roof: var(--school-roof, #536b9c); --door: var(--school-door, #334565); }
+.building--care { --facade: var(--care-facade, #b8d8c8); --roof: var(--care-roof, #4f806f); --door: var(--care-door, #315b50); }
 
 .building-roof {
   position: absolute;

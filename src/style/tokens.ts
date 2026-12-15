@@ -62,7 +62,7 @@ export function cssVariableMap(): Record<string, string> {
     '--roof': b.default?.roof ?? p.accent,
     '--door': b.default?.door ?? p.emerald ?? '#2d5a4a',
   };
-  for (const id of ['market', 'salon', 'post'] as const) {
+  for (const id of ['market', 'salon', 'post', 'school', 'care'] as const) {
     const colors = b[id];
     if (!colors) continue;
     root[`--${id}-facade`] = colors.facade;

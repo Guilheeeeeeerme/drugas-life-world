@@ -22,6 +22,7 @@ export const recipes: readonly Recipe[] = [
   { appliances: ['coffee-machine'], ingredients: ['mug'], output: 'foamy-coffee' },
   { appliances: ['chocolate-machine'], ingredients: ['mug'], output: 'hot-chocolate' },
   { appliances: ['washer'], ingredients: ['clothes', 'soap'], output: 'clean-clothes' },
+  { appliances: ['foam-mixer'], ingredients: ['foam-blue', 'foam-yellow'], output: 'foam-green' },
 ];
 
 export const dishNames: Readonly<Record<string, string>> = {

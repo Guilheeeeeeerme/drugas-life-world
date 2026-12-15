@@ -502,6 +502,78 @@
         "y": 98
       }
     },
+    "school-chalk": {
+      "id": "school-chalk",
+      "kind": "chalk",
+      "placement": {
+        "kind": "surface",
+        "building": "school",
+        "roomId": "classroom",
+        "surfaceId": "floor",
+        "x": 100,
+        "y": 70
+      }
+    },
+    "school-foam-blue": {
+      "id": "school-foam-blue",
+      "kind": "foam-blue",
+      "placement": {
+        "kind": "surface",
+        "building": "school",
+        "roomId": "lab",
+        "surfaceId": "lab-shelf",
+        "x": 40,
+        "y": 0
+      }
+    },
+    "school-foam-yellow": {
+      "id": "school-foam-yellow",
+      "kind": "foam-yellow",
+      "placement": {
+        "kind": "surface",
+        "building": "school",
+        "roomId": "lab",
+        "surfaceId": "lab-shelf",
+        "x": 120,
+        "y": 0
+      }
+    },
+    "care-bandage": {
+      "id": "care-bandage",
+      "kind": "bandage",
+      "placement": {
+        "kind": "surface",
+        "building": "care",
+        "roomId": "clinic",
+        "surfaceId": "care-tray",
+        "x": 60,
+        "y": 0
+      }
+    },
+    "care-pet-treat": {
+      "id": "care-pet-treat",
+      "kind": "pet-treat",
+      "placement": {
+        "kind": "surface",
+        "building": "care",
+        "roomId": "vet",
+        "surfaceId": "care-tray",
+        "x": 60,
+        "y": 0
+      }
+    },
+    "care-pet": {
+      "id": "care-pet",
+      "kind": "mascot",
+      "placement": {
+        "kind": "surface",
+        "building": "care",
+        "roomId": "vet",
+        "surfaceId": "floor",
+        "x": 220,
+        "y": 80
+      }
+    },
     "salon-dye-peach": {
       "id": "salon-dye-peach",
       "kind": "dye-peach",
@@ -972,6 +1044,27 @@
     "market-secret-compartment": {
       "kind": "secret-compartment",
       "open": false
+    },
+    "school-classroom-board": {
+      "kind": "school-board"
+    },
+    "school-lockers-locker": {
+      "kind": "school-locker",
+      "open": false
+    },
+    "school-lab-mixer": {
+      "kind": "foam-mixer"
+    },
+    "care-lobby-bell": {
+      "kind": "care-bell",
+      "mode": 0
+    },
+    "care-clinic-bed": {
+      "kind": "clinic-bed"
+    },
+    "care-vet-bowl": {
+      "kind": "vet-bowl",
+      "mode": 0
     },
     "apartment-kitchen-cabinet": {
       "kind": "cabinet",

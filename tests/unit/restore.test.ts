@@ -5,7 +5,7 @@ import { resolveDrop } from '../../src/game/drop';
 import { claimGift, tapGift } from '../../src/world/gifts';
 import { createInitialWorld } from '../../src/world/initial';
 import { activateProp, consumeItem, equipItem } from '../../src/world/interactions';
-import { restoreWorld } from '../../src/world/restore';
+import { factoryWipeWorld, restoreWorld } from '../../src/world/restore';
 import { DISCOVERIES } from '../../src/world/secrets';
 import type { Character, WorldState } from '../../src/world/types';
 
@@ -16,6 +16,16 @@ function openFirstGift(world: WorldState): WorldState {
 }
 
 describe('restore matrix', () => {
+  it('factory wipe resets creative state but keeps the audio preference', () => {
+    const initial = createInitialWorld();
+    const wiped = factoryWipeWorld({
+      ...initial,
+      soundEnabled: false,
+      secrets: { [DISCOVERIES.safe]: true },
+      gifts: { ...initial.gifts, dayOffset: 3, claimedGiftIds: ['crown'] },
+    });
+    expect(wiped).toEqual({ ...initial, soundEnabled: false });
+  });
   it('resets native props and inventories, including consumed native items', () => {
     const initial = createInitialWorld();
     let world = placeCharacter(initial, 'lia', { kind: 'room', building: 'apartment', roomId: 'kitchen', x: 180, y: 410 });
