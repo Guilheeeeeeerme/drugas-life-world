@@ -48,6 +48,36 @@ test('fridge_has_exactly_eight_slots', () => {
   expect(resolveDrop(world, 'apartment-bread', { ...point, x: 21 }).items['apartment-bread'].placement).toMatchObject({ x: 21 });
 });
 
+test('pizza_at_a_room_edge_leaves_two_reachable_slices_in_that_room', () => {
+  const world = createInitialWorld();
+  const floor = { kind: 'surface', building: 'apartment', roomId: 'bathroom', surfaceId: 'floor', x: 355, y: 58 } as const;
+  world.items.pizza = { id: 'pizza', kind: 'pizza', placement: floor };
+  const { items } = slicePizza(world, 'pizza');
+  const slices = Object.values(items).filter(({ kind }) => kind === 'pizza-slice');
+  expect(slices).toHaveLength(2);
+  for (const { placement } of slices) {
+    expect(placement).toMatchObject({ ...floor, x: expect.any(Number) });
+    if (placement.kind !== 'surface') throw new Error('Slice did not stay on the bathroom floor');
+    expect(placement.x).toBeGreaterThanOrEqual(18);
+    expect(placement.x).toBeLessThanOrEqual(342);
+  }
+  expect(slices[0].placement).not.toEqual(slices[1].placement);
+});
+
+test('cutting_a_pizza_in_a_full_fridge_puts_the_extra_slice_on_the_same_room_floor', () => {
+  let world = activateProp(createInitialWorld(), FRIDGE_ID);
+  const fridge = { kind: 'container', containerId: FRIDGE_ID, x: 29, y: 68 } as const;
+  world.items.pizza = { id: 'pizza', kind: 'pizza', placement: fridge };
+  for (const id of ['apartment-bread', 'apartment-cheese', 'apartment-mug', 'market-bread', 'market-cheese', 'market-egg']) {
+    world = resolveDrop(world, id, fridge);
+  }
+  world = slicePizza(world, 'pizza');
+  const loaded = Object.values(world.items).filter(({ placement }) => placement.kind === 'container' && placement.containerId === FRIDGE_ID);
+  expect(loaded).toHaveLength(8);
+  expect(world.items.pizza.kind).toBe('pizza-slice');
+  expect(world.items['pizza-slice'].placement).toMatchObject({ kind: 'surface', building: 'apartment', roomId: 'kitchen', surfaceId: 'floor' });
+});
+
 test('microwave_finishes_after_three_seconds', () => {
   const id = 'apartment-kitchen-microwave';
   const start = activateProp(createInitialWorld(), id, 10_000);
@@ -90,6 +120,15 @@ test('checkout_advances_products_and_restock_only_replaces_marked_shelf_stock', 
   expect(world.items['market-mug-stock-1']).toBeUndefined();
   expect(world.items['market-money-stock-1']).toBeUndefined();
   expect(activateProp(world, 'market-restock')).toBe(world);
+});
+
+test('restock_replaces_consumed_stock_even_when_the_byproduct_is_back_on_its_shelf', () => {
+  const world = createInitialWorld();
+  const banana = world.items['market-banana'];
+  world.items[banana.id] = { ...banana, kind: 'banana-peel' };
+  const next = activateProp(world, 'market-restock');
+  expect(next.items[banana.id]).toEqual(world.items[banana.id]);
+  expect(next.items['market-banana-stock-1']).toMatchObject({ kind: 'banana', placement: banana.placement });
 });
 
 test('the new world supplies real ingredients_and_working_recipe_stations', () => {

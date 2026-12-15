@@ -27,11 +27,12 @@ export interface SceneHooks {
   actors?(world: WorldState, building: BuildingId, rooms: readonly Room[]): SceneActor[];
   dropItem?(world: WorldState, itemId: string, point: Point, building: BuildingId, rooms: readonly Room[]): WorldState | undefined;
   tapProp?(world: WorldState, propId: string): WorldState;
-  tapItem?(world: WorldState, itemId: string): WorldState;
+  tapItem?(world: WorldState, itemId: string, supportWidth?: number): WorldState;
 }
 
 export interface DecorControls {
   selected(): string | undefined;
+  panTo(roomId: string): void;
   select(roomId: string, furnitureId: string): void;
   move(roomId: string, furnitureId: string, point: Point): void;
 }
@@ -120,7 +121,7 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
     foreground = this.add.graphics();
     game.canvas.setAttribute('role', 'img');
     game.canvas.setAttribute('aria-label', 'Cena interativa');
-    gesture = bindGesture(game.canvas, { start, move, end, cancel: clearPick });
+    gesture = bindGesture(game.canvas, { start, move, end, cancel: cancelPick });
     redrawBackdrop();
     resize();
   }
@@ -389,6 +390,11 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
     const selection = pick;
     clearPick();
     if (!selection || !layout || !building) return;
+    if (decorating && selection.kind === 'pan' && dragged) {
+      const room = currentRoom();
+      if (room && selection.scroll !== cameraX) decorating.panTo(room.id);
+      return;
+    }
     const activeBuilding = building;
     const point = toScene(screenPoint);
     const room = roomAt(point);
@@ -413,7 +419,14 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
         ? selection.actor.move(world, { x: point.x + selection.offset.x, y: point.y + selection.offset.y }, room)
         : selection.actor.tap?.(world) ?? world);
     }
-    if (!dragged && selection.kind === 'item') store.update((world) => hooks.tapItem?.(world, selection.id) ?? world);
+    if (!dragged && selection.kind === 'item') store.update((world) => {
+      const placement = world.items[selection.id]?.placement;
+      const support = currentZones().find((zone) =>
+        (zone.kind === 'container' && placement?.kind === 'container' && zone.containerId === placement.containerId)
+        || (zone.kind === 'surface' && placement?.kind === 'surface' && zone.building === placement.building
+          && zone.roomId === placement.roomId && zone.surfaceId === placement.surfaceId));
+      return hooks.tapItem?.(world, selection.id, support?.width) ?? world;
+    });
     if (dragged && selection.kind === 'item') {
       const zones = currentZones();
       const id = selection.id;
@@ -439,6 +452,11 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
     pick = undefined;
     dragPosition = undefined;
     dirty = true;
+  }
+
+  function cancelPick(): void {
+    if (decorating && pick?.kind === 'pan') pan(pick.scroll);
+    clearPick();
   }
 
   function updateNavigation(): void {

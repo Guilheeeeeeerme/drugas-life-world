@@ -1,9 +1,11 @@
 import { avatarCatalog, SALON_WASH_ID, salonClothes, salonDyes, salonStations } from '../content/avatarCatalog';
-import { shelfStock } from '../content/activities';
+import { apartmentActivities, marketActivities, shelfStock } from '../content/activities';
 import { floorHeight, placeCharacter } from '../characters/characters';
+import { ROOM_WIDTH } from '../game/camera';
 import { resolveDrop } from '../game/drop';
 import { drinks, foods } from '../content/recipes';
 import { availableId, prepareRecipe } from './recipes';
+import { FRIDGE_ID } from './initial';
 import type { Character, EquipmentSlot, Placement, WearSlot, WorldItem, WorldState } from './types';
 
 function updateProp(world: WorldState, id: string, prop: WorldState['props'][string]): WorldState {
@@ -16,8 +18,8 @@ function restockShelves(world: WorldState): WorldState {
   for (const stock of shelfStock) {
     const { placement } = stock;
     if (placement.kind !== 'surface') continue;
-    const present = Object.values(items).some(({ id, placement: location }) =>
-      (id === stock.id || id.startsWith(stock.id + '-stock-')) && location.kind === 'surface'
+    const present = Object.values(items).some(({ id, kind, placement: location }) =>
+      kind === stock.kind && (id === stock.id || id.startsWith(stock.id + '-stock-')) && location.kind === 'surface'
       && location.building === placement.building && location.roomId === placement.roomId
       && location.surfaceId === placement.surfaceId && Math.abs(location.x - placement.x) < 12);
     if (present) continue;
@@ -87,25 +89,51 @@ export function activateProp(world: WorldState, propId: string, now = Date.now()
   return prepareRecipe(world, propId);
 }
 
-export function slicePizza(world: WorldState, itemId: string): WorldState {
+function slicePositions(x: number, width: number, origin = 0): [number, number] {
+  const inset = Math.min(18, width / 4);
+  const left = origin + inset;
+  const right = origin + width - inset;
+  const gap = Math.min(28, right - left);
+  const first = Math.min(right, Math.max(left, x));
+  return [first, first + gap <= right ? first + gap : Math.max(left, first - gap)];
+}
+
+export function slicePizza(world: WorldState, itemId: string, supportWidth?: number): WorldState {
   const item = world.items[itemId];
   if (item?.kind !== 'pizza' || item.placement.kind === 'removed' || item.placement.kind === 'worn') return world;
-  const items = { ...world.items, [itemId]: { ...item, kind: 'pizza-slice' } };
   const placement = item.placement;
+  const items = { ...world.items, [itemId]: { ...item, kind: 'pizza-slice' } };
+  const id = availableId(items, itemId + '-slice');
   if (placement.kind === 'hand') {
     const avatar = world.characters[placement.characterId];
     if (avatar?.placement.kind !== 'room') return world;
     const { building, roomId, x, y } = avatar.placement;
-    const id = availableId(items, itemId + '-slice');
     items[id] = { id, kind: 'pizza-slice', placement: {
-      kind: 'surface', building, roomId, surfaceId: 'floor', x: Math.min(335, x + 32), y: Math.max(16, y - floorHeight(building, roomId)),
+      kind: 'surface', building, roomId, surfaceId: 'floor', x: slicePositions(x, ROOM_WIDTH)[1],
+      y: Math.max(16, y - floorHeight(building, roomId)),
     } };
-  } else {
-    const id = availableId(items, itemId + '-slice');
-    const x = placement.kind === 'container' && placement.x > 42 ? placement.x - 28 : placement.x + 28;
-    items[id] = { id, kind: 'pizza-slice', placement: { ...placement, x } };
+    return { ...world, items };
   }
-  return { ...world, items };
+  const fixed = placement.kind === 'container';
+  const portable = fixed && Object.hasOwn(world.items, placement.containerId);
+  const marketFridge = marketActivities.find(({ kind }) => kind === 'fridge');
+  const width = supportWidth ?? (portable ? 56 : fixed
+    ? [...apartmentActivities, ...marketActivities].find(({ id }) => id === placement.containerId)?.tray?.width ?? 58
+    : ROOM_WIDTH);
+  const [first, second] = slicePositions(placement.x, width, portable ? -28 : 0);
+  items[itemId].placement = { ...placement, x: first };
+  items[id] = { id, kind: 'pizza-slice', placement: { kind: 'removed' } };
+  const split = { ...world, items };
+  const placed = resolveDrop(split, id, { ...placement, x: second });
+  if (placed !== split) return placed;
+  if (!fixed) return world;
+  const apartmentFridge = placement.containerId === FRIDGE_ID;
+  if (!apartmentFridge && placement.containerId !== marketFridge?.id) return world;
+  return resolveDrop(split, id, {
+    kind: 'surface', building: apartmentFridge ? 'apartment' : 'market',
+    roomId: apartmentFridge ? 'kitchen' : 'shop', surfaceId: 'floor',
+    x: apartmentFridge ? 311 : 32, y: 28,
+  });
 }
 
 export function blowDry(world: WorldState, characterId: string): WorldState {

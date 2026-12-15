@@ -4,6 +4,30 @@ import type { WorldState } from '../../src/world/types';
 
 test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
+test('pan_changes_which_room_receives_catalog_edits', async ({ page }) => {
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  await page.goto('./');
+  await button('Jogar').tap();
+  await button('Apartamento').tap();
+  await button('Decorar').tap();
+  const canvas = page.locator('.scene-stage canvas');
+  await expect(canvas).toBeVisible();
+  const box = (await canvas.boundingBox())!;
+  const scale = Math.min(box.width / 360, box.height / 500);
+  const y = Math.round(box.y + (box.height - 500 * scale) / 2 + 100 * scale);
+  const right = Math.round(box.x + 330 * scale);
+  const left = Math.round(box.x + 30 * scale);
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: right, y }] });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: left, y }] });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await button('Rosa listrada').tap();
+  const { decor }: WorldState = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!).world, WORLD_SAVE_KEY);
+  expect(decor.bedroom?.wallId).toBe('pink-stripe');
+  expect(decor.kitchen).toBeUndefined();
+  await expect(button('Quarto')).toHaveAttribute('aria-pressed', 'true');
+});
+
 test('decoration_exit_restores_actor_visibility', async ({ page }) => {
   const button = (name: string) => page.getByRole('button', { name, exact: true });
   const world = (): Promise<WorldState> =>

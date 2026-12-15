@@ -134,6 +134,13 @@ export function mountDecor(host: HTMLElement, game: GameController, store: World
     onEdit(editing);
     game.setDecorating(editing ? {
       selected: () => selected,
+      panTo(room) {
+        if (room === roomId) return;
+        roomId = room;
+        selected = undefined;
+        renderSelection();
+        game.refresh();
+      },
       select(room, id) {
         roomId = room;
         selected = id;

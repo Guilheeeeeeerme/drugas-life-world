@@ -180,9 +180,9 @@ function render(screen: Screen): void {
           }
           return next;
         },
-        tapItem(world, id) {
+        tapItem(world, id, supportWidth) {
           const item = world.items[id];
-          if (item?.kind === 'pizza') return slicePizza(world, id);
+          if (item?.kind === 'pizza') return slicePizza(world, id, supportWidth);
           if (item?.kind === 'toy-camera') {
             shell.sceneHost.animate([{ filter: 'brightness(2.4)' }, { filter: 'brightness(1)' }], 230);
             showMessage('Clique!');
