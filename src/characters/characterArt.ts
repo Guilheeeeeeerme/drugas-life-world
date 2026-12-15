@@ -1,7 +1,13 @@
 import type Phaser from 'phaser';
 import type { Character, Expression } from '../world/types';
 import type { Point } from '../game/drop';
-import { CREAM, INK, line, oval, rect } from '../game/scenes/layout';
+import { hexToPhaserColor, loadStyleTokens, paletteColor } from '../style/tokens';
+import { CREAM, line, oval, rect } from '../game/scenes/layout';
+
+const tokens = loadStyleTokens();
+const FIGURE = hexToPhaserColor(tokens.figureInk);
+const SKIN_FB = hexToPhaserColor(paletteColor('skinFallback'));
+const IRIS = hexToPhaserColor(paletteColor('iris'));
 
 interface Brush {
   shape(x: number, y: number, w: number, h: number, color: number, edge?: number): void;
@@ -13,61 +19,74 @@ const openMouth: Partial<Record<Expression, [number, number]>> = {
   laugh: [15, 10], surprise: [8, 10], scared: [13, 7], cry: [11, 7],
 };
 
-function head({ shape: o, stroke }: Brush, appearance: Character['appearance'], expression: Expression, y: number): void {
-  const skin = tint(appearance.skin, 0xf2ad8b);
+function almondEye(
+  { shape: o, stroke: l }: Brush,
+  x: number,
+  y: number,
+  expression: Expression,
+): void {
+  if (closedEyes.includes(expression)) {
+    l(FIGURE, 2, { x: x - 5, y: y + 3 }, { x, y: y + 5 }, { x: x + 5, y: y + 3 });
+    return;
+  }
+  if (expression === 'love') {
+    o(x - 1.8, y + 2, 5, 5, 0xce5070, FIGURE);
+    o(x + 1.8, y + 2, 5, 5, 0xce5070, FIGURE);
+    l(0xce5070, 2.5, { x: x - 2, y: y + 4 }, { x, y: y + 6 }, { x: x + 2, y: y + 4 });
+    return;
+  }
+  o(x, y + 3, 10, 6, CREAM, FIGURE);
+  const irisH = expression === 'surprise' ? 7 : 5.5;
+  o(x, y + 3, 6, irisH, IRIS);
+  o(x, y + 3, 3, 4, FIGURE);
+  o(x + 1.5, y + 1, 2.2, 2.2, 0xffffff);
+  if (expression === 'angry' || expression === 'scared') {
+    const tilt = x < 0 ? 3 : -3;
+    l(FIGURE, 2, { x: x - 5, y: y - 4 - tilt }, { x: x + 5, y: y - 4 + tilt });
+  }
+  if (expression === 'cry') o(x, y + 11, 4, 8, 0x83c5e2);
+}
+
+function head({ shape: o, stroke: l }: Brush, appearance: Character['appearance'], expression: Expression, y: number): void {
+  const skin = tint(appearance.skin, SKIN_FB);
   const hair = tint(appearance.hair, 0x53314a);
   const { cut } = appearance;
-  const l = (color: number, width: number, ...points: number[][]) =>
-    stroke(color, width, ...points.map(([x, dy]) => ({ x, y: y + dy })));
+  const strokeLine = (color: number, width: number, ...points: number[][]) =>
+    l(color, width, ...points.map(([x, dy]) => ({ x, y: y + dy })));
 
-  if (cut === 'bob') o(0, y + 5, 66, 58, hair, INK);
+  if (cut === 'bob') o(0, y + 4, 68, 60, hair, FIGURE);
   if (cut === 'buns' || cut === 'puffs') {
-    const width = cut === 'buns' ? 19 : 24;
-    o(-27, y - 20, width, width, hair, INK);
-    o(27, y - 20, width, width, hair, INK);
+    const width = cut === 'buns' ? 20 : 25;
+    o(-28, y - 22, width, width, hair, FIGURE);
+    o(28, y - 22, width, width, hair, FIGURE);
   }
-  o(-28, y + 4, 12, 14, skin, INK);
-  o(28, y + 4, 12, 14, skin, INK);
-  o(0, y, 57, 51, hair, INK);
-  o(0, y + 5, 53, 41, skin);
-  const fringe = cut === 'bob' ? [0, -15, 51, 14] : [-9, -17, 35, 15];
+  o(-29, y + 3, 13, 15, skin, FIGURE);
+  o(29, y + 3, 13, 15, skin, FIGURE);
+  o(0, y - 2, 58, 54, hair, FIGURE);
+  o(0, y + 4, 54, 44, skin);
+  const fringe = cut === 'bob' ? [0, -16, 52, 15] : [-10, -18, 36, 16];
   o(fringe[0], y + fringe[1], fringe[2], fringe[3], hair);
   if (cut === 'curls' || cut === 'crop') {
-    for (const x of [-18, -6, 7, 18]) o(x, y - 16, 17, cut === 'curls' ? 16 : 8, hair);
+    for (const x of [-19, -6, 7, 19]) o(x, y - 17, 18, cut === 'curls' ? 17 : 9, hair);
   } else if (cut === 'sweep') {
-    o(10, y - 19, 29, 13, hair);
-    l(0xa8829c, 1.5, [-13, -17], [0, -21], [13, -22]);
+    o(11, y - 20, 30, 14, hair);
+    strokeLine(0xa8829c, 1.5, [-14, -18], [0, -22], [14, -23]);
   } else {
-    o(cut === 'puffs' ? 17 : 20, y - 14, 11, 6, tint(appearance.accent, CREAM));
+    o(cut === 'puffs' ? 18 : 21, y - 15, 12, 7, tint(appearance.accent, CREAM));
   }
-  for (const x of [-17, 17]) o(x, y + 12, 8, 4, 0xe58f8c);
-  for (const x of [-10, 10]) {
-    if (closedEyes.includes(expression)) {
-      l(INK, 2, [x - 4, 3], [x, 5], [x + 4, 3]);
-    } else if (expression === 'love') {
-      o(x - 1.8, y + 2, 5, 5, 0xce5070);
-      o(x + 1.8, y + 2, 5, 5, 0xce5070);
-      l(0xce5070, 2.5, [x - 2, 4], [x, 6], [x + 2, 4]);
-    } else {
-      o(x, y + 3, 4.8, expression === 'surprise' ? 8 : 6, INK);
-    }
-    if (expression === 'angry' || expression === 'scared') {
-      const tilt = x < 0 ? 3 : -3;
-      l(INK, 2, [x - 4, -5 - tilt], [x + 4, -5 + tilt]);
-    }
-    if (expression === 'cry') o(x, y + 11, 4, 8, 0x83c5e2);
-  }
+  for (const x of [-18, 18]) o(x, y + 13, 8, 4, 0xe58f8c);
+  for (const x of [-11, 11]) almondEye({ shape: o, stroke: l }, x, y, expression);
 
   const mouth = openMouth[expression];
   if (mouth) {
-    o(0, y + 14, ...mouth, INK);
-    if (expression === 'laugh') o(0, y + 12, 9, 2.5, CREAM);
+    o(0, y + 15, ...mouth, FIGURE);
+    if (expression === 'laugh') o(0, y + 13, 9, 2.5, CREAM);
   } else if (expression === 'sleep') {
-    o(0, y + 14, 5, 4, INK);
+    o(0, y + 15, 5, 4, FIGURE);
   } else if (expression === 'angry') {
-    l(INK, 2, [-5, 16], [0, 13], [5, 16]);
+    l(FIGURE, 2, { x: -5, y: y + 17 }, { x: 0, y: y + 14 }, { x: 5, y: y + 17 });
   } else {
-    l(INK, 2, [-5, 12], [0, 15], [5, 12]);
+    l(FIGURE, 2, { x: -5, y: y + 13 }, { x: 0, y: y + 16 }, { x: 5, y: y + 13 });
   }
 }
 
@@ -84,28 +103,34 @@ export function avatarRise(pose: string | undefined): number {
 export function drawAvatar(g: Phaser.GameObjects.Graphics, avatar: Character, position: Point, scale: number): void {
   const { x, y } = position;
   const { appearance, pose, expression } = avatar;
-  const skin = tint(appearance.skin, 0xf2ad8b);
+  const skin = tint(appearance.skin, SKIN_FB);
   const shirt = tint(appearance.shirt, 0xb880bd);
   const accent = tint(appearance.accent, CREAM);
+  const shoe = 0x4a4568;
   const rise = avatarRise(pose);
+  const edge = FIGURE;
   const r = (a: number, b: number, w: number, h: number, color: number, radius: number) =>
-    rect(g, x + a * scale, y + b * scale, w * scale, h * scale, color, radius * scale, INK);
-  const o = (a: number, b: number, w: number, h: number, color: number, edge?: number) =>
-    oval(g, x + a * scale, y + b * scale, w * scale, h * scale, color, edge);
+    rect(g, x + a * scale, y + b * scale, w * scale, h * scale, color, radius * scale, edge, scale);
+  const o = (a: number, b: number, w: number, h: number, color: number, e?: number) =>
+    oval(g, x + a * scale, y + b * scale, w * scale, h * scale, color, e ?? edge, scale);
   const stroke: Brush['stroke'] = (color, width, ...points) =>
     line(g, color, width, ...points.map((p) => ({ x: x + p.x * scale, y: y + p.y * scale })));
 
-  g.fillStyle(INK, 0.19).fillEllipse(x, y + 1, 66 * scale, 10 * scale);
-  const torso = 32 - rise;
-  const low = pose === 'seated' ? 3 : 0;
+  g.fillStyle(FIGURE, 0.19).fillEllipse(x, y + 1, 68 * scale, 10 * scale);
+  const torso = 34 - rise;
+  const low = pose === 'seated' ? 4 : 0;
+  const legDrop = pose === 'seated' ? 8 : 0;
   for (const side of [-1, 1]) {
-    const footX = side * (11 + low);
-    o(footX, -5, 18, 11, 0x646486, INK);
-    o(side * 25, torso + 13, 16, 17, skin, INK);
+    const footX = side * (12 + low);
+    o(footX, -6 + legDrop, 20, 12, shoe, edge);
+    o(side * 12, -18 + legDrop, 17, 24, skin, edge);
+    o(side * 13, -36 + legDrop, 18, 22, skin, edge);
+    o(side * 42, torso + 6, 13, 13, skin, edge);
+    o(side * 30, torso - 4, 15, 28, skin, edge);
   }
-  r(-23, torso - 7, 46, Math.max(13, -torso), shirt, 12);
-  o(0, torso + 9, 12, 12, accent, INK);
-  o(0, torso + 9, 4, 4, shirt);
+  r(-24, torso - 10, 48, Math.max(16, -torso + 8), shirt, 14);
+  o(0, torso + 11, 13, 13, accent, edge);
+  o(0, torso + 11, 4, 4, shirt);
   if (pose === 'bathing') {
     for (const side of [-1, 1]) o(side * 18, -7, 22, 13, 0xfffded, 0x94c2cd);
     o(0, -4, 29, 11, 0xfffded, 0x94c2cd);
@@ -129,7 +154,7 @@ export function paintPortrait(canvas: HTMLCanvasElement, avatar: Character): voi
       ctx.fillStyle = css(color);
       ctx.fill();
       if (edge !== undefined) {
-        ctx.lineWidth = 2;
+        ctx.lineWidth = tokens.figureStroke;
         ctx.strokeStyle = css(edge);
         ctx.stroke();
       }
@@ -142,7 +167,7 @@ export function paintPortrait(canvas: HTMLCanvasElement, avatar: Character): voi
       ctx.stroke();
     },
   };
-  brush.shape(0, 29, 48, 25, tint(avatar.appearance.shirt, 0xb880bd), INK);
+  brush.shape(0, 31, 50, 26, tint(avatar.appearance.shirt, 0xb880bd), FIGURE);
   head(brush, avatar.appearance, avatar.expression, 0);
   ctx.restore();
 }

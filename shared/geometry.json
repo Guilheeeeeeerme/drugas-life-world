@@ -13,7 +13,7 @@
   "handGrabRadius": 19,
   "wearHitRadius": { "x": 28, "y": 27 },
   "consumeHit": { "xTolerance": 17, "yAnchorFromRise": 14, "yTolerance": 10 },
-  "avatarSilhouette": { "width": 66, "headClearance": 28, "footClearance": 32 },
+  "avatarSilhouette": { "width": 68, "headClearance": 30, "footClearance": 34 },
   "handItemHit": { "width": 30, "height": 30 },
   "floorHeight": {
     "market": 319,

@@ -2,7 +2,8 @@ import type { SceneActor, SceneHooks } from '../game/createGame';
 import { ROOM_WIDTH } from '../game/camera';
 import { contains, resolveDrop, type Point } from '../game/drop';
 import { drawItem } from '../game/itemArt';
-import { CREAM, INK, oval } from '../game/scenes/layout';
+import { hexToPhaserColor, paletteColor } from '../style/tokens';
+import { oval } from '../game/scenes/layout';
 import { consumeItem, equipment, equipItem, giveItem, wearSlotFor } from '../world/interactions';
 import type { CharacterPlacement, EquipmentSlot } from '../world/types';
 import { placeCharacter } from './characters';
@@ -60,7 +61,7 @@ export function characterSceneHooks(
         id: character.id,
         name: character.name,
         position,
-        bounds: { x: position.x - 33, y: position.y - rise - 28, width: 66, height: rise + 32 },
+        bounds: { x: position.x - 34, y: position.y - rise - 30, width: 68, height: rise + 34 },
         move: (state, point, room) => placeCharacter(state, character.id, inRoom(building, room, point)),
         tap: (state) => { openExpressions(character.id); return state; },
         items: items.map(({ item, position, hand, slot }) => ({
@@ -72,10 +73,13 @@ export function characterSceneHooks(
         })),
         draw(g, origin, scale, hiddenItem) {
           drawAvatar(g, character, origin, scale);
+          const skin = hexToPhaserColor(paletteColor('skinFallback'));
+          const palm = hexToPhaserColor(paletteColor('cream'));
           for (const slot of ['left', 'right'] as const) {
+            if (slots[slot]) continue;
             const hand = offsets[slot];
-            oval(g, origin.x + hand.x * scale, origin.y + hand.y * scale, 18 * scale, 18 * scale,
-              slots[slot] ? 0xffdc9d : CREAM, INK);
+            oval(g, origin.x + hand.x * scale, origin.y + hand.y * scale, 14 * scale, 14 * scale, palm, 'figure', scale);
+            oval(g, origin.x + hand.x * scale, origin.y + hand.y * scale, 10 * scale, 10 * scale, skin);
           }
           for (const { item, offset, hand } of items) {
             if (item.id === hiddenItem) continue;
