@@ -7,6 +7,7 @@ namespace Drugas.Presentation
   public sealed class CharacterView : MonoBehaviour
   {
     RectTransform _rect;
+    RawImage _bodyImage;
     Text _label;
 
     public string CharacterId { get; private set; }
@@ -19,15 +20,15 @@ namespace Drugas.Presentation
       transform.SetParent(parent, false);
       _rect.sizeDelta = new Vector2(66, 90);
 
-      var body = new GameObject("Body", typeof(RectTransform), typeof(Image));
+      var body = new GameObject("Body", typeof(RectTransform), typeof(RawImage));
       body.transform.SetParent(transform, false);
       var bodyRect = body.GetComponent<RectTransform>();
       bodyRect.anchorMin = new Vector2(0.5f, 0f);
       bodyRect.anchorMax = new Vector2(0.5f, 0f);
       bodyRect.pivot = new Vector2(0.5f, 0f);
       bodyRect.anchoredPosition = Vector2.zero;
-      bodyRect.sizeDelta = new Vector2(52, 78);
-      body.GetComponent<Image>().color = new Color(0.95f, 0.68f, 0.55f);
+      bodyRect.sizeDelta = new Vector2(66, 108);
+      _bodyImage = body.GetComponent<RawImage>();
 
       var nameGo = new GameObject("Name", typeof(RectTransform), typeof(Text));
       nameGo.transform.SetParent(transform, false);
@@ -57,6 +58,10 @@ namespace Drugas.Presentation
       gameObject.SetActive(true);
       var position = new Vector2(roomOffsetX + character.Placement.X, character.Placement.Y);
       SceneCoordinates.SceneToLocal(_rect, position);
+      var geometry = GeometryData.Load();
+      var bounds = geometry.ComputeAvatarBounds(character.Pose);
+      _bodyImage.rectTransform.sizeDelta = new Vector2(bounds.width, bounds.height);
+      ProceduralSpriteUtil.Apply(_bodyImage, ProceduralAvatarDrawer.Draw(character));
     }
   }
 }

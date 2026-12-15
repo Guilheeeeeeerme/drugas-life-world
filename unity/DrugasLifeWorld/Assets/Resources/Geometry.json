@@ -1,0 +1,28 @@
+{
+  "sceneWidth": 360,
+  "sceneHeight": 500,
+  "avatarRise": {
+    "standing": 76,
+    "resting": 47,
+    "seated": 59,
+    "bathing": 59
+  },
+  "handX": 41,
+  "handYOffsetBase": 52,
+  "handHeldDropYOffset": 9,
+  "handGrabRadius": 19,
+  "wearHitRadius": { "x": 28, "y": 27 },
+  "consumeHit": { "xTolerance": 17, "yAnchorFromRise": 14, "yTolerance": 10 },
+  "avatarSilhouette": { "width": 66, "headClearance": 28, "footClearance": 32 },
+  "handItemHit": { "width": 30, "height": 30 },
+  "floorHeight": {
+    "market": 319,
+    "apartmentKitchen": 318,
+    "apartmentBedroom": 340,
+    "apartmentBathroom": 328,
+    "defaultOffsetAboveFloor": 18,
+    "maxY": 490
+  },
+  "cookerTapBounds": { "x": 220, "y": 205, "width": 56, "height": 60 },
+  "characterDefaultSummon": { "x": 180, "y": 410 }
+}
