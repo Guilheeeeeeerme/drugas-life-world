@@ -38,4 +38,17 @@ public class DomainFixtureTests
         Assert.AreEqual("kitchen", lia.Placement.RoomId);
         Assert.AreEqual(180, lia.Placement.X);
     }
+
+    [Test]
+    public void PlaceCharacter_ToDrawer_ClearsPose()
+    {
+        var world = WorldJson.Parse(Resources.Load<TextAsset>("Fixtures/initial-world").text);
+        var seatedKitchen = CharacterPlacement.Room("apartment", "kitchen", 63, 419);
+        world = Characters.PlaceCharacter(world, "lia", seatedKitchen);
+        Assert.AreEqual("seated", world.Characters["lia"].Pose);
+
+        world = Characters.PlaceCharacter(world, "lia", CharacterPlacement.Drawer());
+        Assert.That(world.Characters["lia"].Pose, Is.Null.Or.Empty);
+        Assert.AreEqual("drawer", world.Characters["lia"].Placement.Kind);
+    }
 }

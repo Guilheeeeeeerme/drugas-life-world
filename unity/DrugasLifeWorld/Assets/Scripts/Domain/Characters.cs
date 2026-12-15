@@ -75,18 +75,15 @@ namespace Drugas.Domain
             if (destination.Kind == "room" && (!float.IsFinite(destination.X) || !float.IsFinite(destination.Y)))
                 return world;
 
-            CharacterPlacement placement = destination;
-            string pose = character.Pose;
             var rest = destination.Kind == "room" ? RestingSpot(destination) : null;
-            if (rest != null)
-            {
-                placement = CharacterPlacement.Room(
+            CharacterPlacement placement = rest != null
+                ? CharacterPlacement.Room(
                     destination.Building,
                     destination.RoomId,
                     System.Math.Min(320, System.Math.Max(40, destination.X)),
-                    rest.Value.y);
-                pose = rest.Value.pose;
-            }
+                    rest.Value.y)
+                : destination;
+            string pose = rest?.pose;
 
             var characters = new Dictionary<string, Character>(world.Characters)
             {
