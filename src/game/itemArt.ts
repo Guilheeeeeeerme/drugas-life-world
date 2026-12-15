@@ -10,6 +10,8 @@ export function drawItem(g: Phaser.GameObjects.Graphics, kind: string, point: Po
     rect(g, x + a * scale, y + b * scale, w * scale, h * scale, color, radius * scale, edge);
   const o = (a: number, b: number, w: number, h: number, color: number, edge?: number) =>
     oval(g, x + a * scale, y + b * scale, w * scale, h * scale, color, edge);
+  const trace = (color: number, width: number, points: number[][]) =>
+    g.lineStyle(width * scale, color).strokePoints(points.map(([a, b]) => ({ x: x + a * scale, y: y + b * scale })));
   const dye = kind.startsWith('dye-') ? salonDyes.find(({ id }) => id === kind.slice(4)) : undefined;
   const tool = salonTools.find(({ id }) => id === kind);
   const garment = salonClothes.find(({ id }) => id === kind);
@@ -20,8 +22,6 @@ export function drawItem(g: Phaser.GameObjects.Graphics, kind: string, point: Po
     return;
   }
   if (tool) {
-    const trace = (color: number, width: number, points: number[][]) =>
-      g.lineStyle(width * scale, color).strokePoints(points.map(([a, b]) => ({ x: x + a * scale, y: y + b * scale })));
     switch (tool.id) {
       case 'scissors':
         trace(INK, 4, [[-7, -13], [0, -23], [12, -35]]);
@@ -115,10 +115,114 @@ export function drawItem(g: Phaser.GameObjects.Graphics, kind: string, point: Po
       o(5, -8, 10, 6, 0xdc9756);
       o(-8, -22, 9, 4, 0xe2aa60);
       break;
+    case 'tomato':
     case 'apple':
       o(-1, -29, 17, 8, 0x7aa67e, INK);
-      o(0, -14, 31, 28, 0xe98586, INK);
+      o(0, -14, kind === 'tomato' ? 37 : 31, 28, kind === 'tomato' ? 0xe8766f : 0xe98586, INK);
       o(-7, -19, 6, 7, 0xf7b2a6);
+      break;
+    case 'strawberry':
+      o(0, -25, 20, 9, 0x8bb78a, INK);
+      o(0, -13, 28, 25, 0xe98291, INK);
+      for (const [a, b] of [[-7, -17], [6, -18], [0, -8], [8, -10]]) o(a, b, 3, 3, CREAM);
+      break;
+    case 'banana':
+    case 'banana-peel':
+      trace(INK, 13, [[-17, -23], [-14, -13], [-4, -7], [7, -8], [16, -14]]);
+      trace(kind === 'banana' ? 0xf6cd70 : 0xcfad67, 10, [[-17, -23], [-14, -13], [-4, -7], [7, -8], [16, -14]]);
+      break;
+    case 'pasta':
+    case 'flour':
+    case 'milk':
+    case 'soap': {
+      const colors = { pasta: 0xe2a65d, flour: 0xc19ccb, milk: 0x91b9d8, soap: 0x92bf9d };
+      r(-13, -31, 26, 31, colors[kind], 4, INK);
+      r(-8, -23, 16, 15, CREAM, 3, INK);
+      r(-9, -34, 18, 5, kind === 'milk' ? CREAM : colors[kind], 2, INK);
+      if (kind === 'pasta') for (const v of [-4, 0, 4]) r(v, -21, 2, 10, 0xe5aa62, 1);
+      else o(0, -16, 8, 9, colors[kind]);
+      break;
+    }
+    case 'meat':
+      o(1, -13, 36, 25, 0xd98f8e, INK);
+      o(-5, -13, 15, 11, 0xf7b7b5, INK);
+      o(3, -15, 7, 5, CREAM);
+      break;
+    case 'sausage':
+      trace(INK, 13, [[-17, -18], [-9, -13], [2, -11], [12, -15], [17, -20]]);
+      trace(0xc57d70, 10, [[-17, -18], [-9, -13], [2, -11], [12, -15], [17, -20]]);
+      break;
+    case 'hamburger':
+    case 'hot-dog':
+      r(-21, -12, 42, 11, 0xe1a369, 6, INK);
+      r(-20, -18, 40, 10, 0xbc7966, 5, INK);
+      r(-20, kind === 'hamburger' ? -31 : -22, 40, 13, 0xf4c38b, 7, INK);
+      for (const a of [-10, 0, 9]) o(a, kind === 'hamburger' ? -25 : -16, 4, 3, CREAM);
+      break;
+    case 'cooked-pasta':
+      o(0, -9, 43, 17, CREAM, INK);
+      o(0, -13, 31, 17, 0xf3be68, INK);
+      for (const a of [-8, 0, 9]) o(a, -14, 6, 6, 0xe18771);
+      break;
+    case 'pizza':
+    case 'pizza-slice':
+      if (kind === 'pizza') {
+        o(0, -13, 42, 25, 0xe7a569, INK);
+        o(0, -14, 33, 19, 0xf9d77d);
+      } else {
+        trace(INK, 3, [[-18, -22], [17, -25], [1, 0], [-18, -22]]);
+        g.fillStyle(0xe7a569).fillTriangle(x - 18 * scale, y - 22 * scale, x + 17 * scale, y - 25 * scale, x + scale, y);
+        g.fillStyle(0xf9d77d).fillTriangle(x - 12 * scale, y - 19 * scale, x + 11 * scale, y - 20 * scale, x + scale, y - 5 * scale);
+      }
+      for (const [a, b] of [[-7, -17], [7, -17], [1, -11]]) o(a, b, 6, 5, 0xdc856e);
+      break;
+    case 'decorated-cake':
+    case 'strawberry-cake':
+      r(-19, -22, 38, 20, kind === 'strawberry-cake' ? 0xe99caa : 0xe3af82, 5, INK);
+      r(-18, -12, 36, 5, CREAM, 2);
+      o(0, -23, 38, 13, 0xffd6dd, INK);
+      for (const a of [-10, 0, 10]) o(a, -25, 6, 9, 0xe68393, INK);
+      break;
+    case 'clothes':
+    case 'clean-clothes':
+      r(-19, -25, 12, 15, 0xa2bad9, 3, INK);
+      r(7, -25, 12, 15, 0xa2bad9, 3, INK);
+      r(-11, -26, 22, 25, kind === 'clean-clothes' ? 0xd1e3f1 : 0x9faed2, 4, INK);
+      o(0, -23, 10, 5, CREAM, INK);
+      if (kind === 'clean-clothes') {
+        trace(0xffd073, 2, [[13, -10], [13, -1]]);
+        trace(0xffd073, 2, [[8, -5], [18, -5]]);
+      }
+      break;
+    case 'cart':
+      r(-28, -30, 56, 24, 0xc6a1cf, 6, INK);
+      r(-22, -26, 44, 11, 0xf3d5eb, 3, INK);
+      for (const a of [-17, 17]) o(a, -4, 10, 9, 0x67536e, INK);
+      trace(INK, 3, [[-25, -29], [-29, -38], [-37, -38]]);
+      break;
+    case 'play-money':
+      r(-19, -19, 38, 17, 0x9ccda6, 3, INK);
+      o(0, -10, 13, 12, 0xd9ecd3, INK);
+      break;
+    case 'guitar':
+      o(-8, -15, 24, 26, 0xdb9b71, INK);
+      o(-8, -15, 8, 8, 0x725163, INK);
+      trace(INK, 7, [[-6, -15], [13, -38]]);
+      trace(0xf8d39a, 3, [[-7, -10], [13, -38]]);
+      r(8, -40, 12, 6, 0xdb9b71, 3, INK);
+      break;
+    case 'hair-dryer':
+      r(-19, -30, 34, 15, 0xdd9bb4, 7, INK);
+      r(-9, -16, 10, 15, 0xbc83b2, 3, INK);
+      r(12, -30, 9, 15, 0x9e83ac, 3, INK);
+      trace(INK, 2, [[-4, -1], [-8, 3], [-15, 3]]);
+      break;
+    case 'game-controller':
+      r(-22, -23, 44, 22, 0x9e93ca, 9, INK);
+      r(-17, -17, 12, 4, CREAM, 2);
+      r(-13, -21, 4, 12, CREAM, 2);
+      o(10, -16, 6, 6, 0xffd78d);
+      o(16, -11, 6, 6, 0xdf8bac);
       break;
     case 'backpack':
       r(-7, -38, 14, 14, 0xbb89b2, 5, INK);
@@ -174,11 +278,15 @@ export function drawItem(g: Phaser.GameObjects.Graphics, kind: string, point: Po
       ], true);
       break;
     case 'mug':
+    case 'foamy-coffee':
+    case 'hot-chocolate':
+    case 'smoothie':
       o(10, -16, 20, 18, 0xbaa1d2, INK);
       o(12, -16, 8, 8, CREAM, INK);
       r(-13, -27, 26, 27, 0xc6abd8, 6, INK);
-      o(0, -27, 26, 7, 0xe5cce4, INK);
+      o(0, -27, 26, 7, kind === 'foamy-coffee' ? CREAM : kind === 'hot-chocolate' ? 0x936464 : kind === 'smoothie' ? 0xf1abac : 0xe5cce4, INK);
       o(0, -14, 9, 7, 0xf9def0);
+      if (kind === 'smoothie') trace(INK, 2, [[7, -26], [11, -38]]);
       break;
     case 'handheld-console':
       r(-24, -25, 48, 24, 0x9d86bb, 7, INK);

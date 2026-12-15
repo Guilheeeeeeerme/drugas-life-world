@@ -1,4 +1,5 @@
 import type { BuildingId, Screen } from '../world/types';
+import { bindTouchAction } from './touchAction';
 
 export interface Shell {
   readonly sceneHost: HTMLElement;
@@ -90,30 +91,6 @@ function sceneScreen(name: string): string {
   `;
 }
 
-function bindTouchBack(button: HTMLButtonElement, navigate: (screen: Screen) => void): void {
-  let start: Touch | undefined;
-  const moved = (touch: Touch) =>
-    start && Math.hypot(touch.clientX - start.clientX, touch.clientY - start.clientY) >= 7;
-
-  button.addEventListener('touchstart', (event) => {
-    start = event.touches.length === 1 ? event.changedTouches[0] : undefined;
-  }, { passive: true });
-  button.addEventListener('touchmove', (event) => {
-    const touch = [...event.changedTouches].find(({ identifier }) => identifier === start?.identifier);
-    if (touch && moved(touch)) start = undefined;
-  }, { passive: true });
-  button.addEventListener('touchcancel', () => { start = undefined; }, { passive: true });
-  button.addEventListener('touchend', (event) => {
-    // Chromium can omit the click after a canvas drag. Own the touch tap before the browser sends mouse events.
-    event.preventDefault();
-    const touch = [...event.changedTouches].find(({ identifier }) => identifier === start?.identifier);
-    const isTap = !event.touches.length && touch && !moved(touch)
-      && button.contains(document.elementFromPoint(touch.clientX, touch.clientY));
-    start = undefined;
-    if (isTap) navigate('map');
-  }, { passive: false });
-}
-
 export function mountShell(root: HTMLElement, navigate: (screen: Screen) => void, actions: ShellActions): Shell {
   const screenElement = document.createElement('main');
   const restoreDialog = document.createElement('dialog');
@@ -189,7 +166,7 @@ export function mountShell(root: HTMLElement, navigate: (screen: Screen) => void
         screenElement.innerHTML = sceneScreen(buildings[screen]);
         screenElement.append(sceneHost);
         const back = screenElement.querySelector<HTMLButtonElement>('.back-button');
-        if (back) bindTouchBack(back, navigate);
+        if (back) bindTouchAction(back, () => navigate('map'));
       }
 
       if (previousScreen) screenElement.querySelector('h1')?.focus({ preventScroll: true });

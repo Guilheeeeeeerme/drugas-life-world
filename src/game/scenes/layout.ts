@@ -15,15 +15,17 @@ export interface SceneProp {
   bounds: Bounds;
   handle?: Bounds;
   openHandle?: Bounds;
+  prioritizeHandle?: boolean;
   visible?(world: WorldState): boolean;
-  draw(g: Phaser.GameObjects.Graphics, world: WorldState): void;
+  animated?(world: WorldState): boolean;
+  draw(g: Phaser.GameObjects.Graphics, world: WorldState, time: number): void;
 }
 
 export interface SceneLayout {
   rooms: Room[];
   zones: DropZone[];
   props: SceneProp[];
-  draw(g: Phaser.GameObjects.Graphics): void;
+  draw(g: Phaser.GameObjects.Graphics, world: WorldState): void;
 }
 
 export const INK = 0x53374d;
@@ -65,13 +67,18 @@ export function interior(g: Phaser.GameObjects.Graphics, x: number, wall: number
   }
 }
 
-export function windowArt(g: Phaser.GameObjects.Graphics, x: number, y: number, width: number, height: number): void {
+export function windowArt(g: Phaser.GameObjects.Graphics, x: number, y: number, width: number, height: number, night = false): void {
   rect(g, x + 3, y + 4, width, height, 0xaa8e91, 9);
   rect(g, x, y, width, height, CREAM, 11, INK);
-  rect(g, x + 6, y + 7, width - 12, height - 14, 0xc2dfdd, 7);
+  rect(g, x + 6, y + 7, width - 12, height - 14, night ? 0x686994 : 0xc2dfdd, 7);
   oval(g, x + width * 0.7, y + 24, 21, 21, 0xffe0a3);
-  oval(g, x + width * 0.38, y + 37, 27, 9, 0xfff5e7);
-  oval(g, x + width * 0.28, y + 35, 15, 12, 0xfff5e7);
+  if (night) {
+    oval(g, x + width * 0.73, y + 20, 17, 17, 0x686994);
+    for (const [a, b] of [[0.26, 0.32], [0.33, 0.68], [0.69, 0.72]]) oval(g, x + a * width, y + b * height, 4, 4, CREAM);
+  } else {
+    oval(g, x + width * 0.38, y + 37, 27, 9, 0xfff5e7);
+    oval(g, x + width * 0.28, y + 35, 15, 12, 0xfff5e7);
+  }
   rect(g, x + width / 2 - 2, y + 6, 4, height - 10, CREAM);
   rect(g, x + 5, y + height / 2, width - 10, 4, CREAM);
   rect(g, x - 4, y + height - 4, width + 8, 8, 0xffe9c5, 3, INK);

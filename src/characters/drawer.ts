@@ -250,6 +250,12 @@ export function mountDrawer(host: HTMLElement, store: WorldStore, game: GameCont
   store.subscribe(render);
   render(store.read());
   return {
+    setEditing(editing: boolean): void {
+      drawer.hidden = editing;
+      cancelDrag();
+      setDrawer(false);
+      closeWheel(false);
+    },
     openExpressions(id: string): void {
       if (selected === id) {
         closeWheel();

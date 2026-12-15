@@ -42,6 +42,8 @@ export interface Character {
 export interface PropState {
   kind: string;
   open?: boolean;
+  mode?: number;
+  until?: number;
 }
 
 export interface Furniture {

@@ -6,6 +6,7 @@ import { contains, resolveDrop, targetBelowPointer, type Bounds, type DropTarget
 import { bindGesture } from './gesture';
 import { drawItem } from './itemArt';
 import { apartment } from './scenes/apartment';
+import { roomFurniture } from './scenes/decorArt';
 import { market } from './scenes/market';
 import { post } from './scenes/post';
 import { salon } from './scenes/salon';
@@ -26,6 +27,13 @@ export interface SceneHooks {
   actors?(world: WorldState, building: BuildingId, rooms: readonly Room[]): SceneActor[];
   dropItem?(world: WorldState, itemId: string, point: Point, building: BuildingId, rooms: readonly Room[]): WorldState | undefined;
   tapProp?(world: WorldState, propId: string): WorldState;
+  tapItem?(world: WorldState, itemId: string): WorldState;
+}
+
+export interface DecorControls {
+  selected(): string | undefined;
+  select(roomId: string, furnitureId: string): void;
+  move(roomId: string, furnitureId: string, point: Point): void;
 }
 
 export interface GameController {
@@ -36,6 +44,9 @@ export interface GameController {
   toWorld(clientX: number, clientY: number): Point;
   roomAt(point: Point): Room | undefined;
   summonPoint(): Point;
+  currentRoom(): Room | undefined;
+  focusRoom(id: string): void;
+  setDecorating(controls?: DecorControls): void;
 }
 
 const layouts: Record<BuildingId, SceneLayout> = { apartment, market, salon, post };
@@ -44,21 +55,22 @@ type Pick =
   | { kind: 'item'; id: string; offset: Point }
   | { kind: 'actor'; actor: SceneActor; offset: Point }
   | { kind: 'prop'; id: string }
+  | { kind: 'furniture'; id: string; roomId: string; offset: Point }
   | { kind: 'pan'; scroll: number };
 
-function itemPosition(world: WorldState, layout: SceneLayout, building: BuildingId, item: WorldItem, visited = new Set<string>()): Point | undefined {
+function itemPosition(world: WorldState, zones: SceneLayout['zones'], building: BuildingId, item: WorldItem, visited = new Set<string>()): Point | undefined {
   if (visited.has(item.id)) return;
   visited.add(item.id);
   const place = item.placement;
   if (place.kind === 'surface' && place.building === building) {
-    const zone = layout.zones.find((entry) => entry.kind === 'surface'
+    const zone = zones.find((entry) => entry.kind === 'surface'
       && entry.roomId === place.roomId && entry.surfaceId === place.surfaceId);
     if (zone) return { x: zone.x + place.x, y: zone.y + place.y };
   }
   if (place.kind === 'container' && world.props[place.containerId]?.open !== false) {
-    const zone = layout.zones.find((entry) => entry.kind === 'container' && entry.containerId === place.containerId);
+    const zone = zones.find((entry) => entry.kind === 'container' && entry.containerId === place.containerId);
     const parent = world.items[place.containerId];
-    const origin = zone ?? (parent && itemPosition(world, layout, building, parent, visited));
+    const origin = zone ?? (parent && itemPosition(world, zones, building, parent, visited));
     if (origin) return { x: origin.x + place.x, y: origin.y + place.y };
   }
 }
@@ -86,6 +98,9 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
   let dragPosition: Point | undefined;
   let bounce: { id: string; at: number } | undefined;
   let dirty = true;
+  let decorating: DecorControls | undefined;
+  let decor: WorldState['decor'] | undefined;
+  let furniture: ReturnType<typeof roomFurniture> = [];
   const propButtons = new Map<SceneProp, HTMLButtonElement>();
   const actorButtons = new Map<string, HTMLButtonElement>();
 
@@ -114,7 +129,7 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
     if (!foreground || !layout) return;
     const worldWidth = layout.rooms.length * ROOM_WIDTH;
     const fullViewport = sceneViewport(parent.clientWidth, parent.clientHeight, worldWidth);
-    nav.hidden = layout.rooms.length < 2 || fullViewport.maxScroll < 1;
+    nav.hidden = Boolean(decorating) || layout.rooms.length < 2 || fullViewport.maxScroll < 1;
     const width = stage.clientWidth;
     const height = stage.clientHeight;
     if (!width || !height) return;
@@ -141,7 +156,24 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
   }
 
   function sceneActors(world: WorldState): SceneActor[] {
-    return layout && building ? hooks.actors?.(world, building, layout.rooms) ?? [] : [];
+    return layout && building && !decorating ? hooks.actors?.(world, building, layout.rooms) ?? [] : [];
+  }
+
+  function currentRoom(): Room | undefined {
+    const rooms = layout?.rooms;
+    if (!rooms) return;
+    const index = viewport.maxScroll ? Math.round(cameraX / viewport.maxScroll * (rooms.length - 1)) : 0;
+    return rooms[index];
+  }
+
+  function focusRoom(id: string): void {
+    const rooms = layout?.rooms;
+    if (!rooms) return;
+    const index = rooms.findIndex((room) => room.id === id);
+    if (index >= 0) {
+      gesture?.cancel();
+      pan(index * viewport.maxScroll / Math.max(1, rooms.length - 1));
+    }
   }
 
   function positionActorControls(world: WorldState): void {
@@ -178,10 +210,13 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
       const bounds = (open && prop.openHandle) || prop.handle || prop.bounds;
       const centerX = (bounds.x + bounds.width / 2 - cameraX) * viewport.scale + viewport.offsetX;
       const top = (bounds.y + bounds.height / 2) * viewport.scale + viewport.offsetY;
-      button.hidden = prop.visible?.(world) === false || centerX < 0 || centerX > stage.clientWidth;
+      button.hidden = Boolean(decorating) || prop.visible?.(world) === false || centerX < 0 || centerX > stage.clientWidth;
       button.style.left = `${Phaser.Math.Clamp(centerX, 22, stage.clientWidth - 22)}px`;
       button.style.top = `${top}px`;
       if (open !== undefined) button.setAttribute('aria-expanded', String(open));
+      if (world.props[prop.id]?.kind === 'microwave') {
+        button.setAttribute('aria-description', ['Pronto para ligar', 'Aquecendo', 'Aquecimento concluído'][world.props[prop.id]?.mode ?? 0]);
+      }
     }
   }
 
@@ -200,28 +235,61 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
   function visibleItems(world: WorldState): VisibleItem[] {
     if (!layout || !building) return [];
     const items: VisibleItem[] = [];
+    const zones = currentZones();
     for (const item of Object.values(world.items)) {
-      const position = itemPosition(world, layout, building, item);
+      const position = itemPosition(world, zones, building, item);
       if (position) items.push({ item, position });
     }
     return items.sort((a, b) => a.position.y - b.position.y);
   }
 
+  function currentZones(): SceneLayout['zones'] {
+    return [...layout?.zones ?? [], ...furniture.flatMap(({ zone }) => zone ? [zone] : [])];
+  }
+
+  function sceneProps(): SceneProp[] {
+    return [...layout?.props ?? [], ...furniture.filter((view) => view.interactive).map((view) => view.prop)];
+  }
+
+  function syncFurniture(world: WorldState): void {
+    if (decor === world.decor) return;
+    decor = world.decor;
+    furniture = building === 'apartment' ? roomFurniture(world) : [];
+    updatePropControls();
+    redrawBackdrop();
+  }
+
   function redrawBackdrop(): void {
     if (!backdrop) return;
     backdrop.clear();
-    layout?.draw(backdrop);
+    layout?.draw(backdrop, store.read());
     dirty = true;
   }
 
   function update(): void {
-    if (!foreground || !layout || !building || (!dirty && !bounce)) return;
+    if (!foreground || !layout || !building) return;
+    const world = store.read();
+    const animated = layout.props.some((prop) => prop.animated?.(world));
+    if (!dirty && !bounce && !animated) return;
     dirty = false;
     const g = foreground;
-    const world = store.read();
+    const time = performance.now();
     g.clear();
-    for (const prop of layout.props) prop.draw(g, world);
-    const t = bounce ? (performance.now() - bounce.at) / 220 : 1;
+    for (const prop of layout.props) prop.draw(g, world, time);
+    for (const view of furniture) {
+      const draft = decorating && dragPosition && pick?.kind === 'furniture' && pick.id === view.id ? dragPosition : undefined;
+      if (draft) {
+        g.save();
+        g.translateCanvas(draft.x - view.point.x, draft.y - view.point.y);
+      }
+      view.prop.draw(g, world, time);
+      if (decorating?.selected() === view.id) {
+        const { x, y, width, height } = view.bounds;
+        g.lineStyle(3, 0x76486f).strokeRoundedRect(x - 3, y - 3, width + 6, height + 6, 7);
+      }
+      if (draft) g.restore();
+    }
+    const t = bounce ? (time - bounce.at) / 220 : 1;
     for (const { item, position } of visibleItems(world)) {
       if (dragPosition && pick?.kind === 'item' && item.id === pick.id) continue;
       const hop = bounce?.id === item.id && t < 1 ? Math.sin(Math.PI * t) * 10 : 0;
@@ -242,7 +310,14 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
   function start(screenPoint: Point): void {
     const point = toScene(screenPoint);
     const world = store.read();
-    const props = layout?.props.filter((prop) => prop.visible?.(world) !== false);
+    if (decorating) {
+      const selected = [...furniture].reverse().find((view) => contains(view.bounds, point));
+      pick = selected
+        ? { kind: 'furniture', id: selected.id, roomId: selected.room.id, offset: offset(selected.point, point) }
+        : { kind: 'pan', scroll: cameraX };
+      return;
+    }
+    const props = sceneProps().filter((prop) => prop.visible?.(world) !== false);
     const minimumHitSize = 44 / viewport.scale;
     const touchSize = Math.max(minimumHitSize, 40);
     const actors = sceneActors(world).reverse();
@@ -273,8 +348,8 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
     if (!onItem) {
       const openLeaf = props?.find(({ id, openHandle }) =>
         openHandle && world.props[id]?.open && contains(padHitBounds(openHandle, minimumHitSize), point));
-      const action = openLeaf ?? props?.find(({ id, handle }) =>
-        handle && world.props[id]?.open === undefined && contains(padHitBounds(handle, minimumHitSize), point));
+      const action = openLeaf ?? props.find(({ id, handle, prioritizeHandle }) =>
+        handle && (prioritizeHandle || world.props[id]?.open === undefined) && contains(padHitBounds(handle, minimumHitSize), point));
       if (action) {
         pick = { kind: 'prop', id: action.id };
         return;
@@ -289,7 +364,7 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
       pick = { kind: 'actor', actor, offset: offset(actor.position, point) };
       return;
     }
-    const prop = props?.find((prop) => {
+    const prop = props.reverse().find((prop) => {
       const bounds = (world.props[prop.id]?.open && prop.openHandle) || prop.bounds;
       return contains(padHitBounds(bounds, minimumHitSize), point);
     });
@@ -299,7 +374,7 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
   function move(screenPoint: Point, origin: Point): void {
     if (pick?.kind === 'pan') {
       pan(pick.scroll - (screenPoint.x - origin.x) / viewport.scale);
-    } else if (pick?.kind === 'item' || pick?.kind === 'actor') {
+    } else if (pick?.kind === 'item' || pick?.kind === 'actor' || pick?.kind === 'furniture') {
       const point = toScene(screenPoint);
       dragPosition = { x: point.x + pick.offset.x, y: point.y + pick.offset.y };
       dirty = true;
@@ -307,13 +382,7 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
   }
 
   function toggleProp(id: string): void {
-    store.update((world) => {
-      const prop = world.props[id];
-      if (prop?.open !== undefined) {
-        return { ...world, props: { ...world.props, [id]: { ...prop, open: !prop.open } } };
-      }
-      return hooks.tapProp?.(world, id) ?? world;
-    });
+    if (!decorating) store.update((world) => hooks.tapProp?.(world, id) ?? world);
   }
 
   function end(screenPoint: Point, dragged: boolean): void {
@@ -324,18 +393,39 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
     const point = toScene(screenPoint);
     const room = roomAt(point);
     if (!room) return;
+    if (decorating) {
+      if (selection.kind === 'furniture') {
+        decorating.select(selection.roomId, selection.id);
+        if (dragged && room.id === selection.roomId) {
+          decorating.move(room.id, selection.id, { x: point.x - room.x + selection.offset.x, y: point.y + selection.offset.y });
+        }
+      } else if (!dragged && selection.kind === 'pan') {
+        const id = decorating.selected();
+        if (id && furniture.some((view) => view.id === id && view.room.id === room.id)) {
+          decorating.move(room.id, id, { x: point.x - room.x, y: point.y });
+        }
+      }
+      return;
+    }
     if (!dragged && selection.kind === 'prop') toggleProp(selection.id);
     if (selection.kind === 'actor') {
       store.update((world) => dragged
         ? selection.actor.move(world, { x: point.x + selection.offset.x, y: point.y + selection.offset.y }, room)
         : selection.actor.tap?.(world) ?? world);
     }
+    if (!dragged && selection.kind === 'item') store.update((world) => hooks.tapItem?.(world, selection.id) ?? world);
     if (dragged && selection.kind === 'item') {
-      const { zones } = layout;
+      const zones = currentZones();
       const id = selection.id;
       store.update((world) => {
         const custom = hooks.dropItem?.(world, id, point, activeBuilding, layout?.rooms ?? []);
         if (custom !== undefined) return custom;
+        const cart = visibleItems(world).find(({ item, position }) => item.kind === 'cart' && item.id !== id
+          && Math.abs(position.x - point.x) <= 29 && position.y - point.y >= 5 && position.y - point.y <= 34);
+        if (cart) {
+          const next = resolveDrop(world, id, { kind: 'container', containerId: cart.item.id, x: point.x - cart.position.x, y: -16 });
+          if (next !== world) return next;
+        }
         const target = targetBelowPointer(world, id, zones, point);
         if (!target) return world;
         const next = resolveDrop(world, id, alignItem(target, selection.offset, zones));
@@ -356,7 +446,7 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
     const rooms = layout?.rooms ?? [];
     nav.hidden = rooms.length < 2;
     if (rooms.length < 2) return;
-    for (const [index, room] of rooms.entries()) {
+    for (const room of rooms) {
       const button = document.createElement('button');
       button.type = 'button';
       if (room.icon) {
@@ -366,10 +456,7 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
         button.append(icon);
       }
       button.append(room.name);
-      button.addEventListener('click', () => {
-        gesture?.cancel();
-        pan(index * viewport.maxScroll / (rooms.length - 1));
-      });
+      button.addEventListener('click', () => focusRoom(room.id));
       nav.append(button);
     }
   }
@@ -377,7 +464,7 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
   function updatePropControls(): void {
     propControls.replaceChildren();
     propButtons.clear();
-    for (const prop of layout?.props ?? []) {
+    for (const prop of sceneProps()) {
       const button = document.createElement('button');
       button.type = 'button';
       button.setAttribute('aria-label', prop.name);
@@ -392,6 +479,7 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
   observer.observe(parent);
   const unsubscribe = store.subscribe((world) => {
     dirty = true;
+    syncFurniture(world);
     positionPropControls(world);
     positionActorControls(world);
   });
@@ -406,8 +494,8 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
       cameraX = 0;
       bounce = undefined;
       updateNavigation();
-      updatePropControls();
-      redrawBackdrop();
+      decor = undefined;
+      syncFurniture(store.read());
       resize();
     },
     hide() {
@@ -433,6 +521,16 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
       return toScene({ x: clientX - left, y: clientY - top });
     },
     roomAt,
+    currentRoom,
+    focusRoom,
+    setDecorating(controls) {
+      gesture?.cancel();
+      decorating = controls;
+      dirty = true;
+      resize();
+      positionActorControls(store.read());
+      positionPropControls(store.read());
+    },
     summonPoint() {
       const midpoint = cameraX + ROOM_WIDTH / 2;
       const x = Math.min((layout?.rooms.length ?? 1) * ROOM_WIDTH - 40, midpoint);

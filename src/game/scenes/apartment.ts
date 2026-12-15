@@ -1,22 +1,21 @@
 import type Phaser from 'phaser';
+import { apartmentActivities } from '../../content/activities';
+import { apartmentRooms } from '../../decor/editor';
 import { CABINET_ID, COOKER_ID, FRIDGE_ID } from '../../world/initial';
-import { CREAM, INK, container, interior, line, oval, plant, rect, surface, windowArt, type SceneLayout } from './layout';
+import type { WorldState } from '../../world/types';
+import { activityProps, activityZones } from './activityArt';
+import { decorateInterior } from './decorArt';
+import { CREAM, INK, container, line, oval, plant, rect, surface, windowArt, type SceneLayout } from './layout';
 
 type Graphics = Phaser.GameObjects.Graphics;
 
-function kitchen(g: Graphics): void {
-  interior(g, 0, 0xf4d2e0, 0xc696a5, 0xe6b998);
-  for (let x = 15; x < 359; x += 24) {
-    for (let y = 25; y < 290; y += 25) oval(g, x, y, 2.5, 2.5, 0xe5afc7);
+function kitchen(g: Graphics, world: WorldState): void {
+  decorateInterior(g, 0, [0xf4d2e0, 0xc696a5, 0xe6b998], world.decor.kitchen);
+  if (!world.decor.kitchen?.wallId) {
+    for (let x = 15; x < 359; x += 24) {
+      for (let y = 25; y < 290; y += 25) oval(g, x, y, 2.5, 2.5, 0xe5afc7);
+    }
   }
-  windowArt(g, 121, 94, 85, 79);
-  line(g, INK, 2, { x: 165, y: 14 }, { x: 165, y: 43 });
-  rect(g, 145, 42, 40, 18, 0xf7b58d, 8, INK);
-  oval(g, 165, 61, 22, 6, 0xffeb9f, INK);
-  rect(g, 219, 88, 46, 57, 0xffeccd, 4, INK);
-  rect(g, 226, 95, 32, 43, 0xf1a791, 3);
-  oval(g, 242, 115, 16, 17, 0xffe0a5);
-  oval(g, 242, 115, 8, 8, 0xed9779);
   oval(g, 170, 391, 272, 114, 0xce927d);
   oval(g, 170, 381, 272, 101, 0xf6ceaf, 0xca8e80);
   oval(g, 170, 381, 244, 81, 0xf9dbc0, 0xe2a897);
@@ -30,13 +29,16 @@ function kitchen(g: Graphics): void {
   plant(g, 329, 341);
   rect(g, 27, 418, 72, 35, 0xe8a2a2, 13, INK);
   rect(g, 25, 412, 76, 16, 0xf5bcc0, 6, INK);
+  rect(g, 17, 393, 84, 25, 0xe8a2a2, 11, INK);
+  rect(g, 29, 397, 25, 21, 0xffd8ae, 6, INK);
+  oval(g, 73, 346, 82, 16, 0xf6d3a1, INK);
+  rect(g, 68, 351, 10, 29, 0xba8376, 3, INK);
   oval(g, 295, 457, 55, 17, 0xe2aa98);
   oval(g, 295, 449, 47, 14, 0xf9d3b1, 0xcf9a88);
 }
 
-function bedroom(g: Graphics): void {
-  interior(g, 360, 0xd9d0ed, 0xb9a2cd, 0xe6c4a5);
-  windowArt(g, 435, 81, 103, 90);
+function bedroom(g: Graphics, world: WorldState): void {
+  decorateInterior(g, 360, [0xd9d0ed, 0xb9a2cd, 0xe6c4a5], world.decor.bedroom);
   rect(g, 573, 83, 81, 107, 0xf2d6b2, 7, INK);
   rect(g, 580, 90, 67, 93, 0xa7a1d2, 4);
   oval(g, 612, 118, 24, 29, 0xf9dd9b);
@@ -56,23 +58,15 @@ function bedroom(g: Graphics): void {
   rect(g, 615, 272, 65, 55, 0xf1be9e, 7, INK);
   rect(g, 621, 277, 53, 19, 0xf7d1ac, 4, INK);
   rect(g, 642, 283, 13, 4, 0xc78e7c, 2, INK);
-  line(g, INK, 3, { x: 648, y: 229 }, { x: 648, y: 271 });
-  rect(g, 635, 267, 26, 5, 0xedb284, 3, INK);
-  rect(g, 628, 212, 40, 24, 0xf8c898, 9, INK);
-  plant(g, 685, 357);
 }
 
-function bathroom(g: Graphics): void {
-  interior(g, 720, 0xc6e3da, 0x97b9ae, 0xdfceaa);
-  for (let x = 736; x < 1080; x += 30) line(g, 0xaed0c6, 1, { x, y: 15 }, { x, y: 299 });
-  for (let y = 35; y < 299; y += 27) line(g, 0xaed0c6, 1, { x: 720, y }, { x: 1080, y });
-  windowArt(g, 766, 108, 70, 69);
-  rect(g, 895, 88, 106, 181, 0xb8d4e3, 9, INK);
-  line(g, INK, 3, { x: 895, y: 107 }, { x: 1000, y: 107 });
-  for (let x = 899; x < 983; x += 14) {
-    oval(g, x + 7, 111, 7, 10, CREAM, INK);
-    rect(g, x, 116, 14, 143, x % 4 ? 0xc7a9d9 : 0xd6bde6, 3);
+function bathroom(g: Graphics, world: WorldState): void {
+  decorateInterior(g, 720, [0xc6e3da, 0x97b9ae, 0xdfceaa], world.decor.bathroom);
+  if (!world.decor.bathroom?.wallId) {
+    for (let x = 736; x < 1080; x += 30) line(g, 0xaed0c6, 1, { x, y: 15 }, { x, y: 299 });
+    for (let y = 35; y < 299; y += 27) line(g, 0xaed0c6, 1, { x: 720, y }, { x: 1080, y });
   }
+  windowArt(g, 766, 108, 70, 69);
   oval(g, 919, 385, 247, 99, 0x9dbeb5);
   oval(g, 919, 379, 247, 91, 0xa8d0c1, 0x8ab9a7);
   oval(g, 919, 379, 216, 66, 0xc7e7d5, 0x8ab9a7);
@@ -83,19 +77,16 @@ function bathroom(g: Graphics): void {
   rect(g, 755, 269, 81, 62, 0xedb5aa, 7, INK);
   oval(g, 796, 265, 95, 22, 0xffe9d7, INK);
   oval(g, 797, 265, 60, 9, 0xd8c6cb);
-  line(g, INK, 3, { x: 799, y: 261 }, { x: 799, y: 249 }, { x: 792, y: 249 });
-  plant(g, 1052, 343);
+  rect(g, 933, 403, 106, 36, 0x9abb9c, 9, INK);
+  rect(g, 940, 409, 91, 23, 0xb1d1af, 6);
 }
 
 export const apartment: SceneLayout = {
-  rooms: [
-    { id: 'kitchen', name: 'Cozinha', icon: '🍳', x: 0 },
-    { id: 'bedroom', name: 'Quarto', icon: '🛏️', x: 360 },
-    { id: 'bathroom', name: 'Banheiro', icon: '🛁', x: 720 },
-  ],
+  rooms: apartmentRooms,
   zones: [
     surface('apartment', 'kitchen', 'floor', 0, 318, 360, 180),
     surface('apartment', 'kitchen', 'counter', 98, 270, 173, 10),
+    surface('apartment', 'kitchen', 'table', 35, 345, 72, 10),
     surface('apartment', 'bedroom', 'floor', 360, 340, 360, 158),
     surface('apartment', 'bedroom', 'bed', 412, 282, 173, 28),
     surface('apartment', 'bathroom', 'floor', 720, 328, 360, 170),
@@ -103,8 +94,10 @@ export const apartment: SceneLayout = {
     container(CABINET_ID, 30, 179, 57, 64),
     container(FRIDGE_ID, 283, 154, 58, 137),
     container(COOKER_ID, 223, 219, 49, 25),
+    ...activityZones(apartmentActivities),
   ],
   props: [
+    ...activityProps(apartmentActivities),
     {
       id: CABINET_ID, name: 'Armário',
       bounds: { x: 25, y: 175, width: 66, height: 72 },
@@ -160,10 +153,10 @@ export const apartment: SceneLayout = {
       },
     },
   ],
-  draw(g) {
-    kitchen(g);
-    bedroom(g);
-    bathroom(g);
+  draw(g, world) {
+    kitchen(g, world);
+    bedroom(g, world);
+    bathroom(g, world);
     for (const x of [357, 717]) rect(g, x, 0, 6, 500, 0xc3959e);
   },
 };

@@ -4,7 +4,7 @@ import { ROOM_WIDTH } from '../game/camera';
 import { contains, resolveDrop, type Point } from '../game/drop';
 import { drawItem } from '../game/itemArt';
 import { CREAM, INK, oval } from '../game/scenes/layout';
-import { applySalonItem, consumeItem, equipment, equipItem, giveItem, wearSlotFor } from '../world/interactions';
+import { applySalonItem, blowDry, consumeItem, equipment, equipItem, giveItem, wearSlotFor } from '../world/interactions';
 import type { CharacterPlacement, EquipmentSlot } from '../world/types';
 import { placeCharacter } from './characters';
 import { avatarRise, drawAvatar } from './characterArt';
@@ -111,6 +111,9 @@ export function characterSceneHooks(
         if (building === 'salon' && contains(actor.bounds, point) && relative.y < 27 - avatarRise(avatar.pose)) {
           const styled = applySalonItem(world, avatar.id, item.id);
           if (styled !== undefined) return styled;
+        }
+        if (item.kind === 'hair-dryer' && contains(actor.bounds, point) && relative.y < 27 - avatarRise(avatar.pose)) {
+          return blowDry(world, avatar.id);
         }
         const wear = wearSlotFor(item.kind);
         if (wear && Math.abs(relative.x - offsets[wear].x) <= 28 && Math.abs(relative.y - offsets[wear].y) <= 27) {

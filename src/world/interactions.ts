@@ -1,12 +1,125 @@
 import { avatarCatalog, SALON_WASH_ID, salonClothes, salonDyes, salonStations } from '../content/avatarCatalog';
+import { shelfStock } from '../content/activities';
 import { floorHeight, placeCharacter } from '../characters/characters';
 import { resolveDrop } from '../game/drop';
 import { drinks, foods } from '../content/recipes';
+import { availableId, prepareRecipe } from './recipes';
 import type { Character, EquipmentSlot, Placement, WearSlot, WorldItem, WorldState } from './types';
+
+function updateProp(world: WorldState, id: string, prop: WorldState['props'][string]): WorldState {
+  return { ...world, props: { ...world.props, [id]: prop } };
+}
+
+function restockShelves(world: WorldState): WorldState {
+  const items = { ...world.items };
+  let changed = false;
+  for (const stock of shelfStock) {
+    const { placement } = stock;
+    if (placement.kind !== 'surface') continue;
+    const present = Object.values(items).some(({ id, placement: location }) =>
+      (id === stock.id || id.startsWith(stock.id + '-stock-')) && location.kind === 'surface'
+      && location.building === placement.building && location.roomId === placement.roomId
+      && location.surfaceId === placement.surfaceId && Math.abs(location.x - placement.x) < 12);
+    if (present) continue;
+    const id = availableId(items, stock.id + '-stock-1');
+    items[id] = { ...stock, id };
+    changed = true;
+  }
+  return changed ? { ...world, items } : world;
+}
+
+function moveBelt(world: WorldState): WorldState {
+  const items = { ...world.items };
+  for (const item of Object.values(items)) {
+    const { placement } = item;
+    if (placement.kind === 'surface' && placement.building === 'market' && placement.roomId === 'shop'
+      && placement.surfaceId === 'checkout' && item.kind !== 'play-money') {
+      items[item.id] = { ...item, placement: { ...placement, x: placement.x < 83 ? Math.min(98, placement.x + 34) : 15 } };
+    }
+  }
+  return { ...world, items };
+}
+
+export function completeTimedProps(world: WorldState, now = Date.now()): WorldState {
+  let next = world;
+  for (const [id, { until, ...prop }] of Object.entries(world.props)) {
+    if (until !== undefined && now >= until) {
+      next = updateProp(next, id, { ...prop, mode: prop.kind === 'microwave' ? 2 : 0 });
+    }
+  }
+  return next;
+}
+
+export function activateProp(world: WorldState, propId: string, now = Date.now()): WorldState {
+  const prop = Object.hasOwn(world.props, propId) ? world.props[propId] : undefined;
+  if (!prop) return world;
+
+  if (prop.kind === 'microwave' || prop.kind === 'flush') {
+    if (prop.until !== undefined && now < prop.until) return world;
+    return updateProp(world, propId, { kind: prop.kind, mode: 1, until: now + (prop.kind === 'microwave' ? 3_000 : 1_200) });
+  }
+  if (prop.kind === 'oven' && prop.open) {
+    const next = prepareRecipe(world, propId);
+    // A successful bake leaves the door open so the tray is reachable.
+    if (next !== world) return next;
+  }
+  if (prop.kind === 'oven' && !prop.open) {
+    const next = updateProp(world, propId, { ...prop, open: true });
+    return prepareRecipe(next, propId);
+  }
+  if (prop.kind === 'oven' && prop.open) {
+    return updateProp(world, propId, { ...prop, open: false });
+  }
+  if (prop.open !== undefined) {
+    return updateProp(world, propId, { ...prop, open: !prop.open });
+  }
+  if (prop.kind === 'restock') return restockShelves(world);
+  if (prop.kind === 'register') return updateProp(moveBelt(world), propId, { ...prop, mode: ((prop.mode ?? 0) + 1) % 2 });
+  if (prop.kind === 'scanner') {
+    const product = Object.values(world.items).find(({ kind, placement }) =>
+      kind !== 'play-money' && placement.kind === 'surface' && placement.building === 'market'
+      && placement.roomId === 'shop' && placement.surfaceId === 'checkout' && placement.x >= 60);
+    return product ? updateProp(world, propId, { ...prop, mode: 1, until: now + 700 }) : world;
+  }
+  if (prop.kind === 'screen' || ['light', 'lamp', 'speaker', 'water', 'day-night', 'picture', 'plant', 'color-button'].includes(prop.kind)) {
+    return updateProp(world, propId, { ...prop, mode: ((prop.mode ?? 0) + 1) % (prop.kind === 'screen' ? 4 : 2) });
+  }
+  return prepareRecipe(world, propId);
+}
+
+export function slicePizza(world: WorldState, itemId: string): WorldState {
+  const item = world.items[itemId];
+  if (item?.kind !== 'pizza' || item.placement.kind === 'removed' || item.placement.kind === 'worn') return world;
+  const items = { ...world.items, [itemId]: { ...item, kind: 'pizza-slice' } };
+  const placement = item.placement;
+  if (placement.kind === 'hand') {
+    const avatar = world.characters[placement.characterId];
+    if (avatar?.placement.kind !== 'room') return world;
+    const { building, roomId, x, y } = avatar.placement;
+    const id = availableId(items, itemId + '-slice');
+    items[id] = { id, kind: 'pizza-slice', placement: {
+      kind: 'surface', building, roomId, surfaceId: 'floor', x: Math.min(335, x + 32), y: Math.max(16, y - floorHeight(building, roomId)),
+    } };
+  } else {
+    const id = availableId(items, itemId + '-slice');
+    const x = placement.kind === 'container' && placement.x > 42 ? placement.x - 28 : placement.x + 28;
+    items[id] = { id, kind: 'pizza-slice', placement: { ...placement, x } };
+  }
+  return { ...world, items };
+}
+
+export function blowDry(world: WorldState, characterId: string): WorldState {
+  const character = world.characters[characterId];
+  if (!character) return world;
+  const appearance = { ...character.appearance };
+  if (appearance.combed) delete appearance.combed;
+  else appearance.combed = 'true';
+  return updateAppearance(world, character, appearance);
+}
 
 const wearSlots: Readonly<Record<string, WearSlot>> = {
   backpack: 'torso', cap: 'head', beret: 'head', glasses: 'face', jacket: 'torso', shoes: 'feet',
-  crown: 'head', 'dino-costume': 'torso',
+  crown: 'head', 'dino-costume': 'torso', clothes: 'torso', 'clean-clothes': 'torso',
 };
 
 export function wearSlotFor(kind: string): WearSlot | undefined {

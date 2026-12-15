@@ -1,4 +1,5 @@
 import { createResidents } from '../characters/characters';
+import { activityItems, initialActivityProps, shelfStock } from '../content/activities';
 import { SALON_CHAIR_IDS, SALON_FITTING_ID, SALON_WASH_ID, salonClothes, salonDyes, salonTools } from '../content/avatarCatalog';
 import type { BuildingId, WorldItem, WorldState } from './types';
 
@@ -24,12 +25,8 @@ export function createInitialWorld(): WorldState {
       'apartment-cheese': looseItem('apartment-cheese', 'cheese', 'apartment', 'kitchen', 'counter', 92),
       'apartment-apple': { id: 'apartment-apple', kind: 'apple', placement: { kind: 'container', containerId: FRIDGE_ID, x: 31, y: 68 } },
       'apartment-mug': { id: 'apartment-mug', kind: 'mug', placement: { kind: 'container', containerId: CABINET_ID, x: 28, y: 58 } },
-      'market-bread': looseItem('market-bread', 'bread', 'market', 'shop', 'middle-shelf', 42),
-      'market-cheese': looseItem('market-cheese', 'cheese', 'market', 'shop', 'middle-shelf', 94),
-      'market-egg': looseItem('market-egg', 'egg', 'market', 'shop', 'middle-shelf', 160),
-      'market-apple': looseItem('market-apple', 'apple', 'market', 'shop', 'upper-shelf', 27),
-      'market-apple-2': looseItem('market-apple-2', 'apple', 'market', 'shop', 'upper-shelf', 65),
       'market-mug': looseItem('market-mug', 'mug', 'market', 'shop', 'lower-shelf', 139),
+      ...Object.fromEntries([...shelfStock, ...activityItems].map((item) => [item.id, item])),
       ...Object.fromEntries([
         ...salonDyes.map(({ id }, index) => looseItem('salon-dye-' + id, 'dye-' + id, 'salon', 'style', 'dyes', 27 + 54 * index)),
         ...salonTools.map(({ id }, index) => looseItem('salon-' + id, id, 'salon', 'style', 'tools', 31 + 60 * index)),
@@ -38,6 +35,7 @@ export function createInitialWorld(): WorldState {
       ].map((item) => [item.id, item])),
     },
     props: {
+      ...initialActivityProps(),
       [CABINET_ID]: { kind: 'cabinet', open: false },
       [FRIDGE_ID]: { kind: 'fridge', open: false },
       [COOKER_ID]: { kind: 'cooker' },

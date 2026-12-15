@@ -1,4 +1,5 @@
 import { salonStations } from '../content/avatarCatalog';
+import { decorShapes, findDecor } from '../content/decorCatalog';
 import type { Character, CharacterPlacement, Expression, WorldState } from '../world/types';
 
 const residents = [
@@ -22,11 +23,19 @@ export function floorHeight(building: string, roomId: string): number {
   return building === 'market' ? 319 : 318;
 }
 
-function restingSpot({ building, roomId, x, y }: Extract<CharacterPlacement, { kind: 'room' }>): { pose: string; y: number } {
+function restingSpot(world: WorldState, { building, roomId, x, y }: Extract<CharacterPlacement, { kind: 'room' }>): { pose: string; y: number } {
   if (building === 'apartment') {
+    const furnished = Object.values(world.decor[roomId]?.furniture ?? {}).find((item) => {
+      const entry = findDecor(item.catalogId);
+      if (!entry || !['bed', 'chair', 'sofa', 'pouf'].includes(entry.shape)) return false;
+      const [width, height] = decorShapes[entry.shape];
+      return Math.abs(item.x - x) <= width / 2 && y >= item.y - height - 8 && y <= item.y + 5;
+    });
+    if (furnished) return { pose: findDecor(furnished.catalogId)?.shape === 'bed' ? 'resting' : 'seated', y: furnished.y - 9 };
     if (roomId === 'kitchen' && x >= 26 && x <= 99 && y >= 406 && y <= 447) return { pose: 'seated', y: 440 };
     if (roomId === 'bedroom' && x >= 54 && x <= 224 && y >= 250 && y <= 329) return { pose: 'resting', y: 319 };
     if (roomId === 'bathroom' && x >= 151 && x <= 296 && y >= 254 && y <= 320) return { pose: 'bathing', y: 310 };
+    if (roomId === 'bathroom' && x >= 215 && x <= 319 && y >= 403 && y <= 438) return { pose: 'resting', y: 432 };
   }
   return { pose: 'standing', y: Math.min(490, Math.max(floorHeight(building, roomId) + 18, y)) };
 }
@@ -39,7 +48,7 @@ export function placeCharacter(world: WorldState, id: string, destination: Chara
     ? salonStations.find((spot) => spot.roomId === destination.roomId
       && Math.abs(spot.x - destination.x) <= 34 && Math.abs(spot.y - destination.y) <= 43)
     : undefined;
-  const rest = destination.kind === 'room' ? station ?? restingSpot(destination) : undefined;
+  const rest = destination.kind === 'room' ? station ?? restingSpot(world, destination) : undefined;
   if (station && Object.values(world.characters).some((other) => other.id !== id && other.pose === station.pose
     && other.placement.kind === 'room' && other.placement.building === 'salon'
     && other.placement.roomId === station.roomId && other.placement.x === station.x)) return world;

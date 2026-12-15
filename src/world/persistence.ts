@@ -61,7 +61,9 @@ function isItem(value: unknown, id: string): boolean {
 }
 
 function isProp(value: unknown): boolean {
-  return isRecord(value) && isString(value.kind) && (value.open === undefined || isBoolean(value.open));
+  return isRecord(value) && isString(value.kind) && (value.open === undefined || isBoolean(value.open))
+    && (value.mode === undefined || Number.isSafeInteger(value.mode))
+    && (value.until === undefined || Number.isFinite(value.until));
 }
 
 function isFurniture(value: unknown): boolean {
