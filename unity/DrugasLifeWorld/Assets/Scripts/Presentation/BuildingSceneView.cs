@@ -31,16 +31,6 @@ namespace Drugas.Presentation
             hostRect.offsetMax = Vector2.zero;
             RoomHost = hostGo.transform;
 
-            var placeholder = new GameObject("Placeholder", typeof(RectTransform), typeof(Text));
-            placeholder.transform.SetParent(RoomHost, false);
-            ShellUi.Stretch(placeholder.GetComponent<RectTransform>());
-            var label = placeholder.GetComponent<Text>();
-            label.text = "Cômodo vazio";
-            label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            label.fontSize = 20;
-            label.alignment = TextAnchor.MiddleCenter;
-            label.color = new Color(0.35f, 0.32f, 0.28f, 0.6f);
-
             _root.SetActive(false);
         }
 

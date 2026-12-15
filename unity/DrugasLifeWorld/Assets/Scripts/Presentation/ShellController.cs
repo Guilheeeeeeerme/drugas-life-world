@@ -17,6 +17,8 @@ namespace Drugas.Presentation
         MapView _mapView;
         BuildingSceneView _apartmentView;
         BuildingSceneView _marketView;
+        PlayableSceneController _apartmentPlayable;
+        PlayableSceneController _marketPlayable;
 
         void Awake()
         {
@@ -52,7 +54,12 @@ namespace Drugas.Presentation
 
         void EnsureBuilt()
         {
-            if (_built) return;
+            if (_built)
+            {
+                _apartmentPlayable?.SetStore(_store);
+                _marketPlayable?.SetStore(_store);
+                return;
+            }
             _built = true;
 
             EnsureEventSystem();
@@ -68,6 +75,12 @@ namespace Drugas.Presentation
 
             _marketView = CreateView<BuildingSceneView>(canvasRoot);
             _marketView.Build(canvasRoot, Screen.Market, "Mercadinho", () => Navigate(Screen.Map));
+
+            _apartmentPlayable = _apartmentView.gameObject.AddComponent<PlayableSceneController>();
+            _apartmentPlayable.Initialize(_apartmentView, _store, "apartment", "kitchen");
+
+            _marketPlayable = _marketView.gameObject.AddComponent<PlayableSceneController>();
+            _marketPlayable.Initialize(_marketView, _store, "market", "shop");
         }
 
         static T CreateView<T>(Transform parent) where T : Component
