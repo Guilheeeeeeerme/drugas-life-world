@@ -1,0 +1,51 @@
+import type { Character, CharacterPlacement, Expression, WorldState } from '../world/types';
+
+const residents = [
+  { id: 'lia', name: 'Lia', skin: 'f2ad8b', hair: '53314a', cut: 'buns', shirt: 'b880bd', accent: 'fee096' },
+  { id: 'bento', name: 'Bento', skin: 'b97757', hair: '392838', cut: 'curls', shirt: '8eb698', accent: 'fff3d4' },
+  { id: 'nina', name: 'Nina', skin: 'f6c7a6', hair: 'b85c49', cut: 'bob', shirt: 'e58696', accent: 'fff0db' },
+  { id: 'davi', name: 'Davi', skin: 'd08b62', hair: '483948', cut: 'sweep', shirt: '79a9c8', accent: 'eaf2c2' },
+  { id: 'yara', name: 'Yara', skin: '91604e', hair: '382a3c', cut: 'puffs', shirt: 'ecad66', accent: 'f9e7f8' },
+  { id: 'joca', name: 'Joca', skin: 'efb691', hair: '74618f', cut: 'crop', shirt: 'aab1dc', accent: 'ffeab5' },
+];
+
+export function createResidents(): Record<string, Character> {
+  return Object.fromEntries(residents.map(({ id, name, ...appearance }) => [id, {
+    id, name, appearance, custom: false, placement: { kind: 'drawer' }, expression: 'smile',
+  }]));
+}
+
+export function floorHeight(building: string, roomId: string): number {
+  if (building === 'apartment' && roomId === 'bedroom') return 340;
+  if (building === 'apartment' && roomId === 'bathroom') return 328;
+  return building === 'market' ? 319 : 318;
+}
+
+function restingSpot({ building, roomId, x, y }: Extract<CharacterPlacement, { kind: 'room' }>): { pose: string; y: number } {
+  if (building === 'apartment') {
+    if (roomId === 'kitchen' && x >= 26 && x <= 99 && y >= 406 && y <= 447) return { pose: 'seated', y: 440 };
+    if (roomId === 'bedroom' && x >= 54 && x <= 224 && y >= 250 && y <= 329) return { pose: 'resting', y: 319 };
+    if (roomId === 'bathroom' && x >= 151 && x <= 296 && y >= 254 && y <= 320) return { pose: 'bathing', y: 310 };
+  }
+  return { pose: 'standing', y: Math.min(490, Math.max(floorHeight(building, roomId) + 18, y)) };
+}
+
+export function placeCharacter(world: WorldState, id: string, destination: CharacterPlacement): WorldState {
+  const character = world.characters[id];
+  if (!character) return world;
+  if (destination.kind === 'room' && (!Number.isFinite(destination.x) || !Number.isFinite(destination.y))) return world;
+  const rest = destination.kind === 'room' ? restingSpot(destination) : undefined;
+  const placement = destination.kind === 'room' && rest
+    ? { ...destination, x: Math.min(320, Math.max(40, destination.x)), y: rest.y }
+    : destination;
+  return {
+    ...world,
+    characters: { ...world.characters, [id]: { ...character, placement, pose: rest?.pose } },
+  };
+}
+
+export function setExpression(world: WorldState, id: string, expression: Expression): WorldState {
+  const character = world.characters[id];
+  if (!character || character.expression === expression) return world;
+  return { ...world, characters: { ...world.characters, [id]: { ...character, expression } } };
+}

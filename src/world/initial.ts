@@ -1,3 +1,4 @@
+import { createResidents } from '../characters/characters';
 import type { BuildingId, WorldItem, WorldState } from './types';
 
 export const CABINET_ID = 'apartment-kitchen-cabinet';
@@ -12,8 +13,12 @@ export function createInitialWorld(): WorldState {
   return {
     screen: 'title',
     soundEnabled: true,
-    characters: {},
+    characters: createResidents(),
     items: {
+      'apartment-backpack': looseItem('apartment-backpack', 'backpack', 'apartment', 'kitchen', 'floor', 282, 59),
+      'apartment-backpack-token': { id: 'apartment-backpack-token', kind: 'token', placement: { kind: 'container', containerId: 'apartment-backpack', x: 0, y: -13 } },
+      'apartment-cap': looseItem('apartment-cap', 'cap', 'apartment', 'kitchen', 'floor', 114, 64),
+      'lia-beret': { id: 'lia-beret', kind: 'beret', placement: { kind: 'worn', characterId: 'lia', slot: 'head' } },
       'apartment-bread': looseItem('apartment-bread', 'bread', 'apartment', 'kitchen', 'counter', 39),
       'apartment-cheese': looseItem('apartment-cheese', 'cheese', 'apartment', 'kitchen', 'counter', 92),
       'apartment-apple': { id: 'apartment-apple', kind: 'apple', placement: { kind: 'container', containerId: FRIDGE_ID, x: 31, y: 68 } },

@@ -1,3 +1,5 @@
+import { mountDrawer } from './characters/drawer';
+import { characterSceneHooks } from './characters/sceneCharacters';
 import { createGame, type GameController } from './game/createGame';
 import { mountShell } from './ui/shell';
 import './ui/styles.css';
@@ -23,6 +25,7 @@ const initial = createInitialWorld();
 const saved = storage ? loadWorld(storage) : initial;
 const store = createWorldStore({
   ...saved,
+  characters: { ...initial.characters, ...saved.characters },
   items: { ...initial.items, ...saved.items },
   props: { ...initial.props, ...saved.props },
 });
@@ -44,7 +47,10 @@ function persist(): void {
 function render(screen: Screen): void {
   shell.render(screen);
   if ((buildingIds as readonly Screen[]).includes(screen)) {
-    game ??= createGame(shell.sceneHost, store);
+    if (!game) {
+      game = createGame(shell.sceneHost, store, characterSceneHooks((id) => drawer.openExpressions(id)));
+      const drawer = mountDrawer(shell.sceneHost, store, game);
+    }
     game.show(screen as BuildingId);
   } else {
     game?.hide();

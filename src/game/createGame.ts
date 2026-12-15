@@ -11,16 +11,18 @@ import type { Room, SceneLayout, SceneProp } from './scenes/layout';
 
 export interface SceneActor {
   id: string;
+  name: string;
   position: Point;
+  items?: Array<VisibleItem & { bounds: Bounds }>;
   bounds: Bounds;
-  draw(graphics: Phaser.GameObjects.Graphics, position: Point, scale: number): void;
+  draw(graphics: Phaser.GameObjects.Graphics, position: Point, scale: number, hiddenItem?: string): void;
   move(world: WorldState, point: Point, room: Room): WorldState;
   tap?(world: WorldState): WorldState;
 }
 
 export interface SceneHooks {
-  actors?(world: WorldState, building: BuildingId): SceneActor[];
-  dropItem?(world: WorldState, itemId: string, point: Point, building: BuildingId): WorldState | undefined;
+  actors?(world: WorldState, building: BuildingId, rooms: readonly Room[]): SceneActor[];
+  dropItem?(world: WorldState, itemId: string, point: Point, building: BuildingId, rooms: readonly Room[]): WorldState | undefined;
   tapProp?(world: WorldState, propId: string): WorldState;
 }
 
@@ -30,6 +32,7 @@ export interface GameController {
   destroy(): void;
   toWorld(clientX: number, clientY: number): Point;
   roomAt(point: Point): Room | undefined;
+  summonPoint(): Point;
 }
 
 const layouts: Partial<Record<BuildingId, SceneLayout>> = { apartment, market };
@@ -62,10 +65,12 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
   stage.className = 'scene-stage';
   const propControls = document.createElement('div');
   propControls.className = 'scene-prop-controls';
+  const actorControls = document.createElement('div');
+  actorControls.className = 'scene-actor-controls';
   const nav = document.createElement('nav');
   nav.className = 'scene-room-nav';
   nav.setAttribute('aria-label', 'Cômodos');
-  parent.append(stage, propControls, nav);
+  parent.append(stage, propControls, actorControls, nav);
 
   let building: BuildingId | undefined;
   let layout: SceneLayout | undefined;
@@ -79,6 +84,7 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
   let bounce: { id: string; at: number } | undefined;
   let dirty = true;
   const propButtons = new Map<SceneProp, HTMLButtonElement>();
+  const actorButtons = new Map<string, HTMLButtonElement>();
 
   const game = new Phaser.Game({
     type: Phaser.CANVAS,
@@ -128,6 +134,39 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
       button.setAttribute('aria-pressed', String(index++ === selected));
     }
     positionPropControls(store.read());
+    positionActorControls(store.read());
+  }
+
+  function sceneActors(world: WorldState): SceneActor[] {
+    return layout && building ? hooks.actors?.(world, building, layout.rooms) ?? [] : [];
+  }
+
+  function positionActorControls(world: WorldState): void {
+    const current = sceneActors(world);
+    const visible = new Set(current.map(({ id }) => id));
+    for (const [id, button] of actorButtons) {
+      if (visible.has(id)) continue;
+      button.remove();
+      actorButtons.delete(id);
+    }
+    for (const actor of current) {
+      let button = actorButtons.get(actor.id);
+      if (!button) {
+        button = document.createElement('button');
+        button.type = 'button';
+        button.dataset.characterId = actor.id;
+        button.addEventListener('click', () => store.update((state) =>
+          sceneActors(state).find(({ id }) => id === actor.id)?.tap?.(state) ?? state));
+        actorButtons.set(actor.id, button);
+        actorControls.append(button);
+      }
+      const centerX = (actor.position.x - cameraX) * viewport.scale + viewport.offsetX;
+      const centerY = (actor.bounds.y + actor.bounds.height / 2) * viewport.scale + viewport.offsetY;
+      button.hidden = centerX < 0 || centerX > stage.clientWidth;
+      button.setAttribute('aria-label', `Expressões de ${actor.name}`);
+      button.style.left = `${Phaser.Math.Clamp(centerX, 22, stage.clientWidth - 22)}px`;
+      button.style.top = `${centerY}px`;
+    }
   }
 
   function positionPropControls(world: WorldState): void {
@@ -185,9 +224,9 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
       const hop = bounce?.id === item.id && t < 1 ? Math.sin(Math.PI * t) * 10 : 0;
       drawItem(g, item.kind, { x: position.x, y: position.y - hop }, 1);
     }
-    for (const actor of hooks.actors?.(world, building) ?? []) {
+    for (const actor of sceneActors(world)) {
       if (dragPosition && pick?.kind === 'actor' && actor.id === pick.actor.id) continue;
-      actor.draw(g, actor.position, 1);
+      actor.draw(g, actor.position, 1, dragPosition && pick?.kind === 'item' ? pick.id : undefined);
     }
     if (dragPosition && pick?.kind === 'item') {
       const item = world.items[pick.id];
@@ -202,6 +241,18 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
     const world = store.read();
     const minimumHitSize = 44 / viewport.scale;
     const touchSize = Math.max(minimumHitSize, 40);
+    const actors = sceneActors(world).reverse();
+    for (const actor of actors) {
+      const carried = actor.items?.find(({ bounds }) => contains(bounds, point));
+      if (carried) {
+        pick = { kind: 'item', id: carried.item.id, offset: offset(carried.position, point) };
+        return;
+      }
+      if (contains(actor.bounds, point)) {
+        pick = { kind: 'actor', actor, offset: offset(actor.position, point) };
+        return;
+      }
+    }
     let item: VisibleItem | undefined;
     let nearest = Infinity;
     let onItem = false;
@@ -227,7 +278,7 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
       pick = { kind: 'item', id: item.item.id, offset: offset(item.position, point) };
       return;
     }
-    const actor = building && [...(hooks.actors?.(world, building) ?? [])].reverse().find(({ bounds }) => contains(bounds, point));
+    const actor = actors.find(({ bounds }) => contains(padHitBounds(bounds, minimumHitSize), point));
     if (actor) {
       pick = { kind: 'actor', actor, offset: offset(actor.position, point) };
       return;
@@ -277,7 +328,7 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
       const { zones } = layout;
       const id = selection.id;
       store.update((world) => {
-        const custom = hooks.dropItem?.(world, id, point, activeBuilding);
+        const custom = hooks.dropItem?.(world, id, point, activeBuilding, layout?.rooms ?? []);
         if (custom !== undefined) return custom;
         const target = targetBelowPointer(world, id, zones, point);
         if (!target) return world;
@@ -336,6 +387,7 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
   const unsubscribe = store.subscribe((world) => {
     dirty = true;
     positionPropControls(world);
+    positionActorControls(world);
   });
 
   return {
@@ -364,6 +416,7 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
       game.destroy(true);
       stage.remove();
       propControls.remove();
+      actorControls.remove();
       nav.remove();
     },
     toWorld(clientX, clientY) {
@@ -371,6 +424,11 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
       return toScene({ x: clientX - left, y: clientY - top });
     },
     roomAt,
+    summonPoint() {
+      const midpoint = cameraX + ROOM_WIDTH / 2;
+      const x = Math.min((layout?.rooms.length ?? 1) * ROOM_WIDTH - 40, midpoint);
+      return { x, y: 410 };
+    },
   };
 }
 

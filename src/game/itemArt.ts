@@ -2,9 +2,9 @@ import type Phaser from 'phaser';
 import type { Point } from './drop';
 import { CREAM, INK, oval, rect } from './scenes/layout';
 
-export function drawItem(g: Phaser.GameObjects.Graphics, kind: string, point: Point, scale: number, raised = false): void {
+export function drawItem(g: Phaser.GameObjects.Graphics, kind: string, point: Point, scale: number, raised = false, shadow = true): void {
   const { x, y } = point;
-  g.fillStyle(INK, raised ? 0.29 : 0.16).fillEllipse(x + 1, y + (raised ? 8 : 1), 37 * scale, raised ? 11 : 7);
+  if (shadow) g.fillStyle(INK, raised ? 0.29 : 0.16).fillEllipse(x + 1, y + (raised ? 8 : 1), 37 * scale, raised ? 11 : 7);
   const r = (a: number, b: number, w: number, h: number, color: number, radius: number, edge?: number) =>
     rect(g, x + a * scale, y + b * scale, w * scale, h * scale, color, radius * scale, edge);
   const o = (a: number, b: number, w: number, h: number, color: number, edge?: number) =>
@@ -31,6 +31,25 @@ export function drawItem(g: Phaser.GameObjects.Graphics, kind: string, point: Po
       o(-1, -29, 17, 8, 0x7aa67e, INK);
       o(0, -14, 31, 28, 0xe98586, INK);
       o(-7, -19, 6, 7, 0xf7b2a6);
+      break;
+    case 'backpack':
+      r(-7, -38, 14, 14, 0xbb89b2, 5, INK);
+      r(-17, -33, 34, 33, 0x976eaa, 10, INK);
+      r(-13, -17, 26, 14, 0xc19bc3, 4, INK);
+      r(-3, -16, 6, 5, 0xffd990, 2, INK);
+      break;
+    case 'cap':
+      r(-22, -20, 44, 20, 0x8eb698, 7, INK);
+      r(-21, -7, 52, 7, 0xa5c99b, 4, INK);
+      o(-2, -13, 7, 6, 0xffe39c);
+      break;
+    case 'beret':
+      o(-1, -9, 54, 19, 0xbe7393, INK);
+      r(-4, -23, 8, 8, 0xbe7393, 3, INK);
+      break;
+    case 'token':
+      o(0, -8, 17, 17, 0xffd78b, INK);
+      o(0, -8, 9, 9, 0xffebaf, 0xd39066);
       break;
     case 'egg':
       o(0, -17, 26, 34, 0xfce4bd, INK);

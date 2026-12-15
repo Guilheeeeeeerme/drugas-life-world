@@ -111,7 +111,7 @@ describe('local world saves', () => {
     };
 
     const restored = restoreWorld(world);
-    expect(Object.keys(restored.characters)).toEqual([avatar.id]);
+    expect(Object.keys(restored.characters)).toEqual([...Object.keys(createInitialWorld().characters), avatar.id]);
     expect(restored.characters[avatar.id].id).toBe(avatar.id);
     expect(restored.characters[avatar.id].appearance).toEqual(avatar.appearance);
     expect(restored.characters[avatar.id].placement).toEqual({ kind: 'drawer' });
