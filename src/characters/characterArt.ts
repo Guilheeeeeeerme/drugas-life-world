@@ -178,8 +178,178 @@ export function avatarRise(pose: string | undefined): number {
   return 76;
 }
 
+function outfit(brush: Brush, style: string | undefined, width: number, top: number, color: number, accent: number, rear: boolean): void {
+  const box = (x: number, y: number, w: number, h: number, fill = color, radius = 4) =>
+    brush.box(x, top + y, w, h, fill, radius, INK);
+  const oval = (x: number, y: number, w: number, h: number, fill = accent, edge?: number) =>
+    brush.shape(x, top + y, w, h, fill, edge);
+  const seam = (fill: number, weight: number, ...points: [number, number][]) =>
+    brush.stroke(fill, weight, ...points.map(([x, y]) => ({ x, y: y + top })));
+  const shellHeight = Math.max(13, -top);
+  const waist = Math.min(25, shellHeight - 6);
+  const w = width - 3;
+
+  switch (style) {
+    case 'sage':
+      box(-width, -7, width * 2, shellHeight - 7, accent, 9);
+      for (const side of [-1, 1]) {
+        box(side * width / 2 - width / 2, waist, width, shellHeight - waist + 1);
+        box(side * 8 - 2, -5, 4, 14);
+        if (!rear) oval(side * 8, 8, 3, 3, INK);
+      }
+      box(-w, 7, w * 2, waist - 3, color, 6);
+      if (!rear) box(-6, 12, 12, 8, accent, 2);
+      break;
+    case 'coral':
+      box(-w + 2, -7, (w - 2) * 2, waist + 5, color, 10);
+      oval(0, waist + 4, (width + 4) * 2, Math.max(17, shellHeight - waist), color, INK);
+      seam(accent, 3, [-w + 6, waist - 2], [w - 6, waist - 2]);
+      if (!rear) {
+        oval(-7, 1, 11, 7);
+        oval(7, 1, 11, 7);
+      }
+      break;
+    case 'sky':
+      box(-width, -7, width * 2, shellHeight, color, 10);
+      seam(accent, 3, [-w, waist + 4], [w, waist + 4]);
+      if (!rear) {
+        seam(accent, 5, [-12, -1], [0, 9], [12, -1]);
+        seam(INK, 2, [0, 8], [-4, 17], [0, 14], [4, 17], [0, 8]);
+      }
+      break;
+    case 'marigold':
+      oval(0, -5, width + 13, 16, color, INK);
+      box(-width - 2, -3, width * 2 + 4, shellHeight - 1, color, 13);
+      box(-w, shellHeight - 10, w * 2, 7);
+      if (!rear) {
+        box(-12, waist - 1, 24, 11, accent, 5);
+        for (const side of [-1, 1]) seam(INK, 1.6, [side * 5, 0], [side * 6, 13]);
+      }
+      break;
+    case 'periwinkle':
+      box(-width, -7, width * 2, shellHeight, color, 7);
+      for (const side of [-1, 1]) {
+        const edge = side * (width - 5);
+        seam(accent, 2.5, [edge, -2], [edge, shellHeight - 10]);
+        seam(accent, 1.5, [edge - side * 4, -2], [edge - side * 4, shellHeight - 10]);
+      }
+      if (!rear) seam(INK, 1.8, [0, -5], [0, shellHeight - 8]);
+      break;
+    case 'petal':
+      box(-w, -7, w * 2, waist + 3, color, 10);
+      for (const x of [-w * 0.7, 0, w * 0.7]) oval(x, waist + 1, w + 5, 16, color, INK);
+      seam(accent, 3, [-w + 3, waist - 2], [w - 3, waist - 2]);
+      if (!rear) oval(0, 6, 8, 8, 0xe7a657, INK);
+      break;
+    case 'navy':
+      box(-width - 1, -7, width * 2 + 2, shellHeight, color, 5);
+      if (!rear) {
+        seam(accent, 3, [-11, -5], [-6, 3], [-10, 7], [1, waist]);
+        seam(accent, 3, [11, -5], [6, 3], [10, 7], [1, waist]);
+        oval(1, waist + 4, 4, 4, accent);
+        seam(accent, 2, [w - 9, waist + 1], [w - 3, waist + 1]);
+      }
+      break;
+    case 'leaf':
+      for (const side of [-1, 1]) oval(side * w * 0.65, 8, w + 12, 27, color, INK);
+      box(-w, -6, w * 2, shellHeight + 1, color, 8);
+      box(-w - 3, shellHeight - 10, (w + 3) * 2, 9, accent, 3);
+      if (!rear) {
+        seam(INK, 1.8, [0, -6], [0, shellHeight - 11]);
+        for (const y of [5, 12, 19]) box(-5, y, 10, 3, accent, 1);
+      }
+      break;
+    case 'sun':
+      for (const side of [-1, 1]) box(side * 7 - 8, waist - 2, 16, shellHeight - waist + 5, accent);
+      box(-width, -7, width * 2, waist + 8, color, 9);
+      if (!rear) {
+        oval(0, 8, 12, 12, accent, INK);
+        oval(0, 8, 5, 5, 0xcc9860);
+        seam(INK, 1.6, [-8, waist + 4], [-5, waist + 7]);
+        seam(INK, 1.6, [8, waist + 4], [5, waist + 7]);
+      }
+      break;
+    case 'wine':
+      box(-width, -7, width * 2, shellHeight + 1, color, 6);
+      seam(accent, 2.4, [-w, waist + 1], [w, waist + 1]);
+      if (!rear) {
+        seam(accent, 2, [-8, -4], [2, 4], [2, waist]);
+        oval(-9, 12, 10, 10, accent);
+        oval(-7, 10, 7, 7, color);
+      }
+      break;
+    case 'cream':
+      box(-width, -7, width * 2, shellHeight + 1, color, 12);
+      box(-9, -8, 18, 7, accent, 2);
+      box(-w, shellHeight - 12, w * 2, 6, accent, 2);
+      for (const x of [-6, 0, 6]) seam(0xbd946f, 1.6, [x, 3], [x + 2, 8], [x, 13], [x + 2, 18]);
+      break;
+    default:
+      box(-width, -7, width * 2, shellHeight, color, 12);
+      if (!rear) {
+        oval(0, 9, 12, 12, accent, INK);
+        oval(0, 9, 4, 4, color);
+      }
+  }
+}
+
+function footwear(brush: Brush, style: string | undefined, x: number, color: number, skin: number): void {
+  const oval = (y: number, w: number, h: number, fill = color, offset = 0, outline = true) =>
+    brush.shape(x + offset, y, w, h, fill, outline ? INK : undefined);
+  const sole = (y: number, w: number, h: number, fill = color, radius = 3) =>
+    brush.box(x - w / 2, y, w, h, fill, radius, INK);
+  const strap = (fill: number, ...points: [number, number][]) =>
+    brush.stroke(fill, 2, ...points.map(([dx, y]) => ({ x: x + dx, y })));
+
+  switch (style) {
+    case 'rose':
+      sole(-3, 17, 4);
+      oval(-6, 18, 9);
+      oval(-8, 9, 5, skin, 0, false);
+      strap(INK, [-6, -8], [5, -8]);
+      oval(-8, 4, 3, CREAM, 4, false);
+      break;
+    case 'moss':
+      sole(-19, 15, 20);
+      oval(-6, 21, 10);
+      sole(-4, 21, 5, 0x65505c);
+      for (const y of [-15, -11]) strap(CREAM, [-4, y], [4, y - 1]);
+      break;
+    case 'cream':
+      oval(-5, 16, 10, skin);
+      sole(-3, 19, 4);
+      strap(color, [-7, -7], [7, -7]);
+      strap(color, [-5, -9], [5, -4]);
+      break;
+    case 'brown':
+      sole(-11, 20, 12);
+      strap(CREAM, [-6, -8], [6, -8]);
+      strap(INK, [-7, -4], [-3, -3], [5, -3], [8, -5]);
+      break;
+    case 'lilac':
+      oval(-5, 21, 12);
+      oval(-9, 8, 8, CREAM);
+      break;
+    case 'red':
+      oval(-7, 19, 12);
+      sole(-3, 21, 4, CREAM);
+      oval(-6, 8, 5, CREAM, 4, false);
+      strap(CREAM, [-5, -9], [1, -9]);
+      strap(CREAM, [-4, -6], [1, -6]);
+      break;
+    case 'blue':
+      sole(-21, 14, 21);
+      sole(-9, 20, 10);
+      strap(CREAM, [-4, -17], [-4, -11]);
+      strap(INK, [-6, -18], [6, -18]);
+      break;
+    default:
+      oval(-5, 18, 11);
+  }
+}
+
 function body(brush: Brush, avatar: Character, view: number): void {
-  const { shape: o, box: r, stroke } = brush;
+  const { shape: o } = brush;
   const { appearance, pose, expression } = avatar;
   const skin = tint(appearance.skin, 0xf2ad8b);
   const shirt = tint(appearance.shirt, 0xb880bd);
@@ -189,26 +359,29 @@ function body(brush: Brush, avatar: Character, view: number): void {
   const torso = 32 - rise;
   const low = pose === 'seated' ? 3 : 0;
   const halfWidth = view % 2 ? 15 : appearance.body === 'adult' ? 26 : appearance.body === 'baby' ? 19 : 23;
+  const footwearId = avatarCatalog.shoes.find(({ value }) => value === appearance.shoes)?.id;
+
   for (const side of [-1, 1]) {
-    o(side * (low + halfWidth / 2), -5, 18, 11, shoes, INK);
+    const x = side * (low + halfWidth / 2);
+    if (!footwearId || footwearId === 'navy') footwear(brush, footwearId, x, shoes, skin);
     o(side * (halfWidth + 2), torso + 13, 16, 17, skin, INK);
   }
-  r(-halfWidth, torso - 7, halfWidth * 2, Math.max(13, -torso), shirt, 12, INK);
-
-  if (view !== 2) {
-    const style = avatarCatalog.shirt.findIndex(({ value }) => value === appearance.shirt);
-    if (style < 3 || style === 11) {
+  if (avatar.custom) {
+    const outfitId = avatarCatalog.shirt.find(({ value }) => value === appearance.shirt)?.id;
+    outfit(brush, outfitId, halfWidth, torso, shirt, accent, view === 2);
+  } else {
+    brush.box(-halfWidth, torso - 7, halfWidth * 2, Math.max(13, -torso), shirt, 12, INK);
+    if (view !== 2 && ['79a9c8', 'ecad66', 'aab1dc'].includes(appearance.shirt)) {
+      for (const y of [5, 12, 19]) brush.box(-halfWidth + 4, torso + y, (halfWidth - 4) * 2, 3, accent, 1);
+    } else if (view !== 2) {
       o(0, torso + 9, 12, 12, accent, INK);
       o(0, torso + 9, 4, 4, shirt);
-    } else if (style < 6) {
-      for (const y of [5, 12, 19]) r(-halfWidth + 4, torso + y, (halfWidth - 4) * 2, 3, accent, 1);
-    } else if (style < 9) {
-      for (const x of [-8, 0, 8]) o(x, torso + 10, 5, 5, accent);
-    } else {
-      stroke(accent, 3, { x: -10, y: torso }, { x: 0, y: torso + 10 }, { x: 10, y: torso });
     }
-    if (appearance.body === 'baby') o(0, torso + 18, 16, 10, 0xffedbe, INK);
   }
+  if (footwearId && footwearId !== 'navy') {
+    for (const side of [-1, 1]) footwear(brush, footwearId, side * (low + halfWidth / 2), shoes, skin);
+  }
+  if (view !== 2 && appearance.body === 'baby') o(0, torso + 18, 16, 10, 0xffedbe, INK);
   if (pose === 'bathing' || pose === 'washing') {
     const bubbleY = pose === 'washing' ? -rise - 20 : 0;
     for (const side of [-1, 1]) o(side * 18, bubbleY - 7, 22, 13, 0xfffded, 0x94c2cd);

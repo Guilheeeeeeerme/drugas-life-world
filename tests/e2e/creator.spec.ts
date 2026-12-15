@@ -127,3 +127,40 @@ test('adds the salon to schema one saves while keeping prepared and removed item
   expect(Object.keys(hydrated.items).filter((id) => id.startsWith('salon-outfit-'))).toHaveLength(15);
   expect(hydrated.props['salon-fitting']).toEqual({ kind: 'salon-fitting', open: true });
 });
+
+test('starting outfits and footwear change the preview silhouette', async ({ page }) => {
+  await page.goto('./');
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  await button('Jogar').tap();
+  await button('Criador').tap();
+  await button('Novo personagem').tap();
+  await page.getByRole('tab', { name: 'Roupas' }).tap();
+  const preview = page.getByRole('img', { name: 'Prévia do personagem' });
+  const silhouette = (top: number, height: number) => preview.evaluate((element, region) => {
+    const canvas = element as HTMLCanvasElement;
+    const scale = canvas.height / 132;
+    const data = canvas.getContext('2d')!.getImageData(
+      0, Math.round(canvas.height * 0.9 + region.top * scale), canvas.width, Math.round(region.height * scale),
+    ).data;
+    return Array.from({ length: data.length / 4 }, (_, index) => data[index * 4 + 3] > 127);
+  }, { top, height });
+  const differentPixels = (before: boolean[], after: boolean[]) =>
+    before.filter((occupied, index) => occupied !== after[index]).length;
+
+  const tee = await silhouette(-46, 35);
+  await button('Vestido coral').tap();
+  expect(differentPixels(tee, await silhouette(-46, 35))).toBeGreaterThan(40);
+  await button('Camiseta lavanda').tap();
+  const flats = await silhouette(-23, 25);
+  await button('Bota de trilha').tap();
+  expect(differentPixels(flats, await silhouette(-23, 25))).toBeGreaterThan(30);
+  await button('Vestido coral').tap();
+  await button('Concluir').tap();
+  const world: WorldState = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!).world, WORLD_SAVE_KEY);
+  expect(world.characters['custom-1'].appearance).toMatchObject({ shirt: 'e58696', shoes: '678b70' });
+  await button('Criador').tap();
+  await button('Personagem 1').tap();
+  await page.getByRole('tab', { name: 'Roupas' }).tap();
+  await expect(button('Vestido coral')).toHaveAttribute('aria-pressed', 'true');
+  await expect(button('Bota de trilha')).toHaveAttribute('aria-pressed', 'true');
+});
