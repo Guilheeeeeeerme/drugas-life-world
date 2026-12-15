@@ -1,0 +1,16 @@
+{
+    "name": "Drugas.Domain.Tests",
+    "rootNamespace": "",
+    "references": [
+        "Drugas.Domain",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ]
+}

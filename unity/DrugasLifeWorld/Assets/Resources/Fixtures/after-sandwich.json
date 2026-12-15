@@ -1,0 +1,287 @@
+{
+  "screen": "apartment",
+  "soundEnabled": true,
+  "characters": {
+    "lia": {
+      "id": "lia",
+      "name": "Lia",
+      "appearance": {
+        "skin": "f2ad8b",
+        "hair": "53314a",
+        "cut": "buns",
+        "shirt": "b880bd",
+        "accent": "fee096"
+      },
+      "custom": false,
+      "placement": {
+        "kind": "room",
+        "building": "apartment",
+        "roomId": "kitchen",
+        "x": 180,
+        "y": 410
+      },
+      "expression": "smile",
+      "pose": "standing"
+    },
+    "bento": {
+      "id": "bento",
+      "name": "Bento",
+      "appearance": {
+        "skin": "b97757",
+        "hair": "392838",
+        "cut": "curls",
+        "shirt": "8eb698",
+        "accent": "fff3d4"
+      },
+      "custom": false,
+      "placement": {
+        "kind": "drawer"
+      },
+      "expression": "smile"
+    },
+    "nina": {
+      "id": "nina",
+      "name": "Nina",
+      "appearance": {
+        "skin": "f6c7a6",
+        "hair": "b85c49",
+        "cut": "bob",
+        "shirt": "e58696",
+        "accent": "fff0db"
+      },
+      "custom": false,
+      "placement": {
+        "kind": "drawer"
+      },
+      "expression": "smile"
+    },
+    "davi": {
+      "id": "davi",
+      "name": "Davi",
+      "appearance": {
+        "skin": "d08b62",
+        "hair": "483948",
+        "cut": "sweep",
+        "shirt": "79a9c8",
+        "accent": "eaf2c2"
+      },
+      "custom": false,
+      "placement": {
+        "kind": "drawer"
+      },
+      "expression": "smile"
+    },
+    "yara": {
+      "id": "yara",
+      "name": "Yara",
+      "appearance": {
+        "skin": "91604e",
+        "hair": "382a3c",
+        "cut": "puffs",
+        "shirt": "ecad66",
+        "accent": "f9e7f8"
+      },
+      "custom": false,
+      "placement": {
+        "kind": "drawer"
+      },
+      "expression": "smile"
+    },
+    "joca": {
+      "id": "joca",
+      "name": "Joca",
+      "appearance": {
+        "skin": "efb691",
+        "hair": "74618f",
+        "cut": "crop",
+        "shirt": "aab1dc",
+        "accent": "ffeab5"
+      },
+      "custom": false,
+      "placement": {
+        "kind": "drawer"
+      },
+      "expression": "smile"
+    }
+  },
+  "items": {
+    "apartment-backpack": {
+      "id": "apartment-backpack",
+      "kind": "backpack",
+      "placement": {
+        "kind": "surface",
+        "building": "apartment",
+        "roomId": "kitchen",
+        "surfaceId": "floor",
+        "x": 282,
+        "y": 59
+      }
+    },
+    "apartment-backpack-token": {
+      "id": "apartment-backpack-token",
+      "kind": "token",
+      "placement": {
+        "kind": "container",
+        "containerId": "apartment-backpack",
+        "x": 0,
+        "y": -13
+      }
+    },
+    "apartment-cap": {
+      "id": "apartment-cap",
+      "kind": "cap",
+      "placement": {
+        "kind": "surface",
+        "building": "apartment",
+        "roomId": "kitchen",
+        "surfaceId": "floor",
+        "x": 114,
+        "y": 64
+      }
+    },
+    "lia-beret": {
+      "id": "lia-beret",
+      "kind": "beret",
+      "placement": {
+        "kind": "worn",
+        "characterId": "lia",
+        "slot": "head"
+      }
+    },
+    "apartment-bread": {
+      "id": "apartment-bread",
+      "kind": "bread",
+      "placement": {
+        "kind": "surface",
+        "building": "apartment",
+        "roomId": "kitchen",
+        "surfaceId": "counter",
+        "x": 39,
+        "y": 0
+      }
+    },
+    "apartment-cheese": {
+      "id": "apartment-cheese",
+      "kind": "cheese",
+      "placement": {
+        "kind": "surface",
+        "building": "apartment",
+        "roomId": "kitchen",
+        "surfaceId": "counter",
+        "x": 92,
+        "y": 0
+      }
+    },
+    "apartment-apple": {
+      "id": "apartment-apple",
+      "kind": "apple",
+      "placement": {
+        "kind": "container",
+        "containerId": "apartment-kitchen-fridge",
+        "x": 31,
+        "y": 68
+      }
+    },
+    "apartment-mug": {
+      "id": "apartment-mug",
+      "kind": "mug",
+      "placement": {
+        "kind": "container",
+        "containerId": "apartment-kitchen-cabinet",
+        "x": 28,
+        "y": 58
+      }
+    },
+    "market-bread": {
+      "id": "market-bread",
+      "kind": "bread",
+      "placement": {
+        "kind": "removed"
+      }
+    },
+    "market-cheese": {
+      "id": "market-cheese",
+      "kind": "cheese",
+      "placement": {
+        "kind": "removed"
+      }
+    },
+    "market-egg": {
+      "id": "market-egg",
+      "kind": "egg",
+      "placement": {
+        "kind": "surface",
+        "building": "market",
+        "roomId": "shop",
+        "surfaceId": "middle-shelf",
+        "x": 160,
+        "y": 0
+      }
+    },
+    "market-apple": {
+      "id": "market-apple",
+      "kind": "apple",
+      "placement": {
+        "kind": "surface",
+        "building": "market",
+        "roomId": "shop",
+        "surfaceId": "upper-shelf",
+        "x": 27,
+        "y": 0
+      }
+    },
+    "market-apple-2": {
+      "id": "market-apple-2",
+      "kind": "apple",
+      "placement": {
+        "kind": "surface",
+        "building": "market",
+        "roomId": "shop",
+        "surfaceId": "upper-shelf",
+        "x": 65,
+        "y": 0
+      }
+    },
+    "market-mug": {
+      "id": "market-mug",
+      "kind": "mug",
+      "placement": {
+        "kind": "surface",
+        "building": "market",
+        "roomId": "shop",
+        "surfaceId": "lower-shelf",
+        "x": 139,
+        "y": 0
+      }
+    },
+    "market-bread-prepared": {
+      "id": "market-bread-prepared",
+      "kind": "hot-sandwich",
+      "placement": {
+        "kind": "container",
+        "containerId": "apartment-kitchen-cooker",
+        "x": 25,
+        "y": 25
+      }
+    }
+  },
+  "props": {
+    "apartment-kitchen-cabinet": {
+      "kind": "cabinet",
+      "open": false
+    },
+    "apartment-kitchen-fridge": {
+      "kind": "fridge",
+      "open": false
+    },
+    "apartment-kitchen-cooker": {
+      "kind": "cooker"
+    }
+  },
+  "decor": {},
+  "secrets": {},
+  "gifts": {
+    "claimedGiftIds": [],
+    "packages": {}
+  }
+}

@@ -1,0 +1,6 @@
+{
+    "name": "Drugas.Domain",
+    "rootNamespace": "Drugas.Domain",
+    "references": [],
+    "autoReferenced": true
+}
