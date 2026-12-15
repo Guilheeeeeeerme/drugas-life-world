@@ -11,6 +11,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
+    "dump-fixtures": "vitest run tests/tools/dump-fixtures.test.ts",
     "test:unit": "vitest run tests/unit",
     "test:e2e": "playwright test"
   },
