@@ -609,3 +609,25 @@ button.map-tile:active { transform: translateY(3px); box-shadow: 0 2px #3e7351; 
 @media (prefers-reduced-motion: reduce) {
   .cloud, .neighbor::after { animation: none; }
 }
+
+.scene-message {
+  position: absolute;
+  inset: 9px auto auto 50%;
+  z-index: 1;
+  width: max-content;
+  max-width: calc(100% - 18px);
+  margin: 0;
+  padding: 6px 12px;
+  transform: translateX(-50%);
+  border: 1px solid #876579;
+  border-radius: 14px;
+  background: #fff5e0;
+  box-shadow: 0 2px #53374d36;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-align: center;
+  pointer-events: none;
+}
+
+.scene-message[data-kind="success"] { background: #e0efcf; }
+.scene-message[data-kind="warning"] { background: #ffd9b5; }

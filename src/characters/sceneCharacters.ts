@@ -3,7 +3,7 @@ import { ROOM_WIDTH } from '../game/camera';
 import { contains, resolveDrop, type Point } from '../game/drop';
 import { drawItem } from '../game/itemArt';
 import { CREAM, INK, oval } from '../game/scenes/layout';
-import { equipment, equipItem, giveItem, wearSlotFor } from '../world/interactions';
+import { consumeItem, equipment, equipItem, giveItem, wearSlotFor } from '../world/interactions';
 import type { CharacterPlacement, EquipmentSlot } from '../world/types';
 import { placeCharacter } from './characters';
 import { avatarRise, drawAvatar } from './characterArt';
@@ -26,7 +26,10 @@ export function inRoom(building: Extract<CharacterPlacement, { kind: 'room' }>['
   return { kind: 'room', building, roomId: room.id, x: point.x - room.x, y: point.y };
 }
 
-export function characterSceneHooks(openExpressions: (id: string) => void): Pick<SceneHooks, 'actors' | 'dropItem'> {
+export function characterSceneHooks(
+  openExpressions: (id: string) => void,
+  onConsume: (name: string, food: string) => void,
+): Pick<SceneHooks, 'actors' | 'dropItem'> {
   const actors: NonNullable<SceneHooks['actors']> = (world, building, rooms) => {
     const list: SceneActor[] = [];
     for (const character of Object.values(world.characters)) {
@@ -107,6 +110,13 @@ export function characterSceneHooks(openExpressions: (id: string) => void): Pick
           return equipItem(world, avatar.id, itemId, wear);
         }
         if (!contains(actor.bounds, point)) continue;
+        if (Math.abs(relative.x) <= 17 && Math.abs(relative.y - (14 - avatarRise(avatar.pose))) <= 10) {
+          const next = consumeItem(world, avatar.id, itemId);
+          if (next !== world) {
+            onConsume(avatar.name, item.kind);
+            return next;
+          }
+        }
         const bag = actor.items?.find(({ item }) => item.kind === 'backpack' && item.placement.kind === 'worn');
         if (bag && itemId !== bag.item.id && Math.abs(relative.x) <= 17 && Math.abs(relative.y - offsets.torso.y + 12) <= 9) {
           return resolveDrop(world, itemId, { kind: 'container', containerId: bag.item.id, x: 0, y: -13 });

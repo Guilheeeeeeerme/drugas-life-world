@@ -55,6 +55,36 @@ export function drawItem(g: Phaser.GameObjects.Graphics, kind: string, point: Po
       o(0, -17, 26, 34, 0xfce4bd, INK);
       o(-5, -20, 6, 9, CREAM);
       break;
+    case 'hot-sandwich':
+    case 'complete-sandwich':
+      r(-20, -11, 40, 10, 0xc68255, 4, INK);
+      r(-20, -14, 40, 6, 0xf7bb58, 3, INK);
+      if (kind === 'complete-sandwich') {
+        r(-19, -21, 38, 6, CREAM, 4, INK);
+        o(8, -18, 12, 5, 0xec9c4d);
+      }
+      r(-20, kind === 'complete-sandwich' ? -32 : -26, 40, 12, 0xe6ad70, 6, INK);
+      for (const mark of [-9, 0, 9]) {
+        r(mark - 1, kind === 'complete-sandwich' ? -29 : -23, 2, 6, 0xb77d57, 1);
+      }
+      break;
+    case 'fried-egg':
+      o(-7, -9, 27, 18, CREAM, INK);
+      o(5, -11, 29, 22, CREAM, INK);
+      o(4, -10, 16, 13, 0xf5ad53, INK);
+      o(2, -13, 6, 4, 0xffd982);
+      break;
+    case 'eggshell':
+      g.fillStyle(0xf6d8b5).fillPoints([
+        { x: x - 11 * scale, y: y - 14 * scale },
+        { x: x - 4 * scale, y: y - 9 * scale },
+        { x, y: y - 15 * scale },
+        { x: x + 5 * scale, y: y - 10 * scale },
+        { x: x + 11 * scale, y: y - 14 * scale },
+        { x: x + 7 * scale, y },
+        { x: x - 8 * scale, y },
+      ], true);
+      break;
     case 'mug':
       o(10, -16, 20, 18, 0xbaa1d2, INK);
       o(12, -16, 8, 8, CREAM, INK);

@@ -147,11 +147,15 @@ export const apartment: SceneLayout = {
     {
       id: COOKER_ID, name: 'Sanduicheira',
       bounds: { x: 220, y: 205, width: 56, height: 60 },
+      handle: { x: 228, y: 247, width: 40, height: 17 },
       draw(g) {
         rect(g, 220, 214, 56, 49, 0xf0ac94, 10, INK);
         rect(g, 225, 220, 46, 28, 0x694f68, 7, INK);
         rect(g, 229, 222, 38, 18, 0xa07686, 5);
-        rect(g, 228, 249, 22, 4, 0xffddb0, 2, INK);
+        rect(g, 228, 247, 30, 14, 0xffddb0, 6, INK);
+        for (const x of [237, 243, 249]) {
+          line(g, INK, 1.6, { x, y: 257 }, { x: x - 1, y: 254 }, { x: x + 1, y: 251 });
+        }
         oval(g, 264, 251, 5, 5, 0xfbd28b, INK);
       },
     },

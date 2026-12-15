@@ -269,8 +269,10 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
     if (!onItem) {
       const openLeaf = layout?.props.find(({ id, openHandle }) =>
         openHandle && world.props[id]?.open && contains(padHitBounds(openHandle, minimumHitSize), point));
-      if (openLeaf) {
-        pick = { kind: 'prop', id: openLeaf.id };
+      const action = openLeaf ?? layout?.props.find(({ id, handle }) =>
+        handle && world.props[id]?.open === undefined && contains(padHitBounds(handle, minimumHitSize), point));
+      if (action) {
+        pick = { kind: 'prop', id: action.id };
         return;
       }
     }

@@ -1,10 +1,12 @@
 import { mountDrawer } from './characters/drawer';
 import { characterSceneHooks } from './characters/sceneCharacters';
+import { dishNames, drinks } from './content/recipes';
 import { createGame, type GameController } from './game/createGame';
 import { mountShell } from './ui/shell';
 import './ui/styles.css';
-import { createInitialWorld } from './world/initial';
+import { COOKER_ID, createInitialWorld } from './world/initial';
 import { loadWorld, saveWorld } from './world/persistence';
+import { prepareRecipe } from './world/recipes';
 import { restoreWorld } from './world/restore';
 import { createWorldStore } from './world/store';
 import { buildingIds, type BuildingId, type Screen } from './world/types';
@@ -33,7 +35,18 @@ const shell = mountShell(root, navigate, {
   toggleSound: () => store.update((world) => ({ ...world, soundEnabled: !world.soundEnabled })),
   restore: () => store.update(restoreWorld),
 });
+const sceneMessage = document.createElement('p');
+sceneMessage.className = 'scene-message';
+sceneMessage.setAttribute('role', 'status');
+shell.sceneHost.append(sceneMessage);
 let dirty = false;
+let lastScreen: Screen | undefined;
+
+function showMessage(text: string, kind: 'hint' | 'success' | 'warning' = 'hint'): void {
+  sceneMessage.textContent = text;
+  sceneMessage.dataset.kind = kind;
+  sceneMessage.hidden = !text;
+}
 let game: GameController | undefined;
 
 function navigate(screen: Screen): void {
@@ -46,9 +59,33 @@ function persist(): void {
 
 function render(screen: Screen): void {
   shell.render(screen);
+  if (screen !== lastScreen) {
+    lastScreen = screen;
+    showMessage(screen === 'market'
+      ? 'Toque em Personagens. Arraste os ingredientes para as mãos.'
+      : screen === 'apartment'
+        ? 'Ponha pão e queijo na sanduicheira e toque no botão com ondas.'
+        : '');
+  }
   if ((buildingIds as readonly Screen[]).includes(screen)) {
     if (!game) {
-      game = createGame(shell.sceneHost, store, characterSceneHooks((id) => drawer.openExpressions(id)));
+      game = createGame(shell.sceneHost, store, {
+        ...characterSceneHooks(
+          (id) => drawer.openExpressions(id),
+          (name, food) => showMessage(`${name} ${drinks.has(food) ? 'bebeu' : 'comeu'}!`, 'success'),
+        ),
+        tapProp(world, id) {
+          if (id !== COOKER_ID) return world;
+          const next = prepareRecipe(world, id);
+          if (next === world) {
+            showMessage('Tente pão e queijo juntos ou um ovo sozinho.', 'warning');
+          } else {
+            const dish = Object.values(next.items).find((item) => !Object.hasOwn(world.items, item.id));
+            if (dish) showMessage(`${dishNames[dish.kind]} pronto! Arraste até a boca do personagem.`, 'success');
+          }
+          return next;
+        },
+      });
       const drawer = mountDrawer(shell.sceneHost, store, game);
     }
     game.show(screen as BuildingId);
