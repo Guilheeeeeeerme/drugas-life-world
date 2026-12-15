@@ -1,9 +1,12 @@
 import type Phaser from 'phaser';
-import { hexToPhaserColor, loadStyleTokens } from '../../style/tokens';
+import { hexToPhaserColor, loadStyleTokens, paletteColor, strokeFor, type StrokeRole } from '../../style/tokens';
 import type { BuildingId, WorldState } from '../../world/types';
 import type { DropZone, Bounds, Point } from '../drop';
 
 const styleTokens = loadStyleTokens();
+
+export type { StrokeRole };
+export type EdgeStroke = number | StrokeRole;
 
 export interface Room {
   id: string;
@@ -29,19 +32,57 @@ export interface SceneLayout {
 }
 
 export const INK = hexToPhaserColor(styleTokens.figureInk);
-export const CREAM = 0xfff6df;
+export const CREAM = hexToPhaserColor(paletteColor('cream'));
 
-export function rect(g: Phaser.GameObjects.Graphics, x: number, y: number, w: number, h: number, color: number, r = 0, edge?: number): void {
+function resolveStroke(edge: EdgeStroke | undefined, scale: number): { color?: number; width: number } {
+  if (edge === undefined) return { width: 0 };
+  if (typeof edge === 'number') return { color: edge, width: styleTokens.figureStroke * scale };
+  const s = strokeFor(edge, scale);
+  return { color: hexToPhaserColor(s.ink), width: s.width };
+}
+
+export function rect(
+  g: Phaser.GameObjects.Graphics,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  color: number,
+  r = 0,
+  edge?: EdgeStroke,
+  scale = 1,
+): void {
   g.fillStyle(color).fillRoundedRect(x, y, w, h, r);
-  if (edge !== undefined) g.lineStyle(styleTokens.figureStroke, edge).strokeRoundedRect(x, y, w, h, r);
+  const stroke = resolveStroke(edge, scale);
+  if (stroke.color !== undefined) g.lineStyle(stroke.width, stroke.color).strokeRoundedRect(x, y, w, h, r);
 }
 
-export function oval(g: Phaser.GameObjects.Graphics, x: number, y: number, w: number, h: number, color: number, edge?: number): void {
+export function oval(
+  g: Phaser.GameObjects.Graphics,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  color: number,
+  edge?: EdgeStroke,
+  scale = 1,
+): void {
   g.fillStyle(color).fillEllipse(x, y, w, h);
-  if (edge !== undefined) g.lineStyle(styleTokens.figureStroke, edge).strokeEllipse(x, y, w, h);
+  const stroke = resolveStroke(edge, scale);
+  if (stroke.color !== undefined) g.lineStyle(stroke.width, stroke.color).strokeEllipse(x, y, w, h);
 }
 
-export function line(g: Phaser.GameObjects.Graphics, color: number, width: number, ...points: Point[]): void {
+export function line(
+  g: Phaser.GameObjects.Graphics,
+  color: number | StrokeRole,
+  width: number,
+  ...points: Point[]
+): void {
+  if (typeof color === 'string') {
+    const s = strokeFor(color);
+    g.lineStyle(width || s.width, hexToPhaserColor(s.ink)).strokePoints(points);
+    return;
+  }
   g.lineStyle(width, color).strokePoints(points);
 }
 
@@ -54,35 +95,42 @@ export function container(containerId: string, x: number, y: number, width: numb
 }
 
 export function interior(g: Phaser.GameObjects.Graphics, x: number, wall: number, trim: number, floor: number): void {
-  rect(g, x, 0, 360, 500, wall);
-  rect(g, x, 0, 360, 14, trim);
-  rect(g, x, 304, 360, 196, floor);
-  rect(g, x, 298, 360, 12, trim);
+  const trimInk = hexToPhaserColor(styleTokens.archInk);
+  rect(g, x, 0, 360, 500, wall, 0, 'arch');
+  rect(g, x, 0, 360, 14, trim, 0, 'arch');
+  rect(g, x, 304, 360, 196, floor, 0, 'arch');
+  rect(g, x, 298, 360, 12, trim, 0, 'arch');
   for (let row = 1; row < 6; row++) {
     const y = 307 + 8 * row + 4 * row * row;
     line(g, trim, 1, { x, y }, { x: x + 360, y });
   }
   for (let column = -2; column < 5; column++) {
-    line(g, trim, 1, { x: x + column * 52 + 48, y: 310 }, { x: x + column * 106 - 10, y: 500 });
+    line(g, trimInk, 1, { x: x + column * 52 + 48, y: 310 }, { x: x + column * 106 - 10, y: 500 });
   }
 }
 
 export function windowArt(g: Phaser.GameObjects.Graphics, x: number, y: number, width: number, height: number): void {
-  rect(g, x + 3, y + 4, width, height, 0xaa8e91, 9);
-  rect(g, x, y, width, height, CREAM, 11, INK);
-  rect(g, x + 6, y + 7, width - 12, height - 14, 0xc2dfdd, 7);
-  oval(g, x + width * 0.7, y + 24, 21, 21, 0xffe0a3);
-  oval(g, x + width * 0.38, y + 37, 27, 9, 0xfff5e7);
-  oval(g, x + width * 0.28, y + 35, 15, 12, 0xfff5e7);
-  rect(g, x + width / 2 - 2, y + 6, 4, height - 10, CREAM);
-  rect(g, x + 5, y + height / 2, width - 10, 4, CREAM);
-  rect(g, x - 4, y + height - 4, width + 8, 8, 0xffe9c5, 3, INK);
+  const trim = hexToPhaserColor(styleTokens.archInk);
+  const sky = hexToPhaserColor(paletteColor('windowSky'));
+  const glow = hexToPhaserColor(paletteColor('windowGlow'));
+  const highlight = hexToPhaserColor(paletteColor('highlight'));
+  rect(g, x + 3, y + 4, width, height, hexToPhaserColor(paletteColor('woodLight')), 9, 'arch');
+  rect(g, x, y, width, height, CREAM, 11, 'arch');
+  rect(g, x + 6, y + 7, width - 12, height - 14, sky, 7);
+  oval(g, x + width * 0.7, y + 24, 21, 21, glow);
+  oval(g, x + width * 0.38, y + 37, 27, 9, highlight);
+  oval(g, x + width * 0.28, y + 35, 15, 12, highlight);
+  rect(g, x + width / 2 - 2, y + 6, 4, height - 10, CREAM, 0, 'arch');
+  rect(g, x + 5, y + height / 2, width - 10, 4, CREAM, 0, 'arch');
+  rect(g, x - 4, y + height - 4, width + 8, 8, glow, 3, trim);
 }
 
 export function plant(g: Phaser.GameObjects.Graphics, x: number, y: number): void {
-  oval(g, x, y - 42, 18, 35, 0x6a9e7f, INK);
-  oval(g, x - 10, y - 30, 18, 23, 0x8fbd8f, INK);
-  oval(g, x + 11, y - 32, 20, 25, 0x97c7a3, INK);
-  rect(g, x - 12, y - 23, 24, 23, 0xefab96, 5, INK);
-  rect(g, x - 15, y - 25, 30, 6, 0xffc1a7, 3, INK);
+  const leaf = hexToPhaserColor(paletteColor('emerald'));
+  const leafLight = hexToPhaserColor(paletteColor('mint'));
+  oval(g, x, y - 42, 18, 35, leaf, 'prop');
+  oval(g, x - 10, y - 30, 18, 23, leafLight, 'prop');
+  oval(g, x + 11, y - 32, 20, 25, leafLight, 'prop');
+  rect(g, x - 12, y - 23, 24, 23, hexToPhaserColor(paletteColor('rose')), 5, 'prop');
+  rect(g, x - 15, y - 25, 30, 6, hexToPhaserColor(paletteColor('windowGlow')), 3, 'prop');
 }

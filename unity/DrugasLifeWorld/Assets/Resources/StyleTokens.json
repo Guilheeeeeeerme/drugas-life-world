@@ -1,5 +1,5 @@
 {
-  "artStyleVersion": "1.0.0",
+  "artStyleVersion": "1.1.0-mocinha",
   "figureInk": "#2a1f2e",
   "figureStroke": 2,
   "propInk": "#2a1f2e",
@@ -12,6 +12,31 @@
     "floor": "#5c3d2e",
     "accent": "#6b3fa0",
     "cream": "#f6efe6",
-    "skinFallback": "#f2ad8b"
+    "skinFallback": "#f2ad8b",
+    "plum": "#65356b",
+    "emerald": "#2d5a4a",
+    "dusk": "#4a3560",
+    "wood": "#6b4428",
+    "woodLight": "#8f5e3c",
+    "windowSky": "#6b9aaa",
+    "windowGlow": "#f0c878",
+    "highlight": "#fff5e7",
+    "mint": "#7cb89a",
+    "rose": "#c97b8f",
+    "mapCream": "#f3e8d4",
+    "path": "#d4a574",
+    "iris": "#4a6741"
+  },
+  "rooms": {
+    "kitchen": { "wall": "#4a3560", "trim": "#2a1f38", "floor": "#6b4428" },
+    "bedroom": { "wall": "#3d2a55", "trim": "#1f1630", "floor": "#5c3d2e" },
+    "bathroom": { "wall": "#2d4a55", "trim": "#1a2e38", "floor": "#4a5c4a" },
+    "market": { "wall": "#4a3d28", "trim": "#2e2418", "floor": "#6b5040" }
+  },
+  "buildings": {
+    "default": { "facade": "#c9a0dc", "roof": "#6b3fa0", "door": "#2d5a4a" },
+    "market": { "facade": "#e8b86d", "roof": "#8b4a6b", "door": "#2d5a4a" },
+    "salon": { "facade": "#d4a0c8", "roof": "#5c3d6e", "door": "#3d2a55" },
+    "post": { "facade": "#9a8fbf", "roof": "#4a4568", "door": "#2a2540" }
   }
 }
