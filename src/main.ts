@@ -1,3 +1,4 @@
+import { injectCssVariables } from './style/tokens';
 import { mountDrawer } from './characters/drawer';
 import { characterSceneHooks } from './characters/sceneCharacters';
 import { dishNames, drinks } from './content/recipes';
@@ -13,6 +14,7 @@ import { buildingIds, type BuildingId, type Screen } from './world/types';
 
 const root = document.querySelector<HTMLElement>('#app');
 if (!root) throw new Error('Game root is missing');
+injectCssVariables();
 
 function getStorage(): Storage | undefined {
   try {

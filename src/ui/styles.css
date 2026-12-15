@@ -1,12 +1,13 @@
 :root {
-  color: #392848;
-  background: #fdf2d5;
+  color: var(--ink, #2a1f2e);
+  background: var(--cream, #f3e8d4);
   font-family: ui-rounded, "Trebuchet MS", system-ui, sans-serif;
   font-synthesis: none;
-  --ink: #392848;
-  --cream: #fdf2d5;
-  --mint: #acd9b7;
+  --ink: #2a1f2e;
+  --cream: #f3e8d4;
+  --mint: #7cb89a;
   --plum: #65356b;
+  --path: #d4a574;
 }
 
 * { box-sizing: border-box; }
@@ -189,9 +190,9 @@ h1:focus { outline: none; }
 }
 
 .building {
-  --facade: #ffbcac;
-  --roof: #af597a;
-  --door: #784a80;
+  --facade: #c9a0dc;
+  --roof: #6b3fa0;
+  --door: #2d5a4a;
   position: relative;
   display: block;
   isolation: isolate;
@@ -204,9 +205,9 @@ h1:focus { outline: none; }
   box-shadow: inset -8px -4px #3928481c, 0 4px #3928482b;
 }
 
-.building--market { --facade: #ffd58f; --roof: #ea896a; --door: #4e7969; }
-.building--salon { --facade: #f3bad6; --roof: #a864ad; --door: #824977; }
-.building--post { --facade: #c2c9f0; --roof: #7774aa; --door: #52578f; }
+.building--market { --facade: var(--market-facade, #e8b86d); --roof: var(--market-roof, #8b4a6b); --door: var(--market-door, #2d5a4a); }
+.building--salon { --facade: var(--salon-facade, #d4a0c8); --roof: var(--salon-roof, #5c3d6e); --door: var(--salon-door, #3d2a55); }
+.building--post { --facade: var(--post-facade, #9a8fbf); --roof: var(--post-roof, #4a4568); --door: var(--post-door, #2a2540); }
 
 .building-roof {
   position: absolute;
@@ -273,7 +274,7 @@ h1:focus { outline: none; }
   inset: 80% 7% auto;
   height: 22%;
   border-radius: 50%;
-  background: #f6d6a0;
+  background: var(--path, #d4a574);
   transform: rotate(-6deg);
   z-index: 1;
 }
