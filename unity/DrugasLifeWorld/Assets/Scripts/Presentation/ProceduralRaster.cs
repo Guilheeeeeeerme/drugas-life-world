@@ -33,7 +33,16 @@ namespace Drugas.Presentation
         filterMode = FilterMode.Bilinear,
         wrapMode = TextureWrapMode.Clamp,
       };
-      tex.SetPixels32(_pixels);
+      var upright = new Color32[_pixels.Length];
+      for (var y = 0; y < _height; y++)
+      {
+        var srcRow = y * _width;
+        var dstRow = (_height - 1 - y) * _width;
+        for (var x = 0; x < _width; x++)
+          upright[dstRow + x] = _pixels[srcRow + x];
+      }
+
+      tex.SetPixels32(upright);
       tex.Apply();
       return tex;
     }

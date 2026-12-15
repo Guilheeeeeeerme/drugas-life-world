@@ -45,11 +45,12 @@ namespace Drugas.Presentation
       _label.color = new Color(0.2f, 0.16f, 0.12f);
     }
 
-    public void Bind(Character character, float roomOffsetX = 0f)
+    public void Bind(Character character, float roomOffsetX = 0f, string building = null, string roomId = null)
     {
       CharacterId = character.Id;
       _label.text = character.Name;
-      if (character.Placement?.Kind != "room")
+      if (character.Placement?.Kind != "room"
+          || (building != null && !SceneEntityFilter.CharacterInScene(character, building, roomId)))
       {
         gameObject.SetActive(false);
         return;

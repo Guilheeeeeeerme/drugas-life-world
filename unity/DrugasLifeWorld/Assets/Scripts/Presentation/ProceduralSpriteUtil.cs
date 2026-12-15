@@ -7,8 +7,15 @@ namespace Drugas.Presentation
   {
     public static void Apply(RawImage image, Texture2D texture)
     {
+      if (image == null || texture == null) return;
       if (image.texture != null && image.texture != texture)
-        Object.Destroy(image.texture);
+      {
+        if (Application.isPlaying)
+          Object.Destroy(image.texture);
+        else
+          Object.DestroyImmediate(image.texture);
+      }
+
       image.texture = texture;
     }
 
@@ -19,7 +26,12 @@ namespace Drugas.Presentation
       {
         var legacy = go.GetComponent<Image>();
         if (legacy != null)
-          Object.Destroy(legacy);
+        {
+          if (Application.isPlaying)
+            Object.Destroy(legacy);
+          else
+            Object.DestroyImmediate(legacy);
+        }
         image = go.AddComponent<RawImage>();
       }
 

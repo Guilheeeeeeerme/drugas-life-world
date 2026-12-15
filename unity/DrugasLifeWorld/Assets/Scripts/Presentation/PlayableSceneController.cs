@@ -206,31 +206,28 @@ namespace Drugas.Presentation
           _characters[pair.Key] = view;
         }
 
-        view.Bind(pair.Value);
+        view.Bind(pair.Value, 0f, _building, _roomId);
       }
 
       foreach (var pair in world.Items)
       {
         var item = pair.Value;
-        if (item.Placement?.Building != null && item.Placement.Building != _building)
-        {
-          if (_items.TryGetValue(pair.Key, out var hidden))
-            hidden.gameObject.SetActive(false);
-          continue;
-        }
-
         if (!_items.TryGetValue(pair.Key, out var itemView))
         {
-          var go = new GameObject($"Item-{pair.Key}", typeof(RectTransform), typeof(Image));
+          var go = new GameObject($"Item-{pair.Key}", typeof(RectTransform));
           itemView = go.AddComponent<ItemView>();
           itemView.Build(_entities);
           _items[pair.Key] = itemView;
         }
 
-        if (ItemPlacementGeometry.TryScenePosition(world, item, Zones, 0f, out var scenePos))
-          itemView.Bind(item, scenePos);
-        else
+        if (!SceneEntityFilter.ItemInScene(world, item, _building, _roomId)
+            || !ItemPlacementGeometry.TryScenePosition(world, item, Zones, 0f, out var scenePos))
+        {
           itemView.gameObject.SetActive(false);
+          continue;
+        }
+
+        itemView.Bind(item, scenePos, world, _building, _roomId);
       }
     }
 

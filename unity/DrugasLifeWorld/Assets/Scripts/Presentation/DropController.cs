@@ -15,8 +15,6 @@ namespace Drugas.Presentation
 
   public static class DropController
   {
-    const float HandX = 41f;
-
     public static WorldState ResolveItemDrop(
       WorldState world,
       string itemId,
@@ -45,6 +43,8 @@ namespace Drugas.Presentation
       if (!world.Items.ContainsKey(itemId))
         return null;
 
+      var geometry = GeometryData.Load();
+
       foreach (var actor in actors.OrderByDescending(a => a.Position.Y))
       {
         if (!world.Characters.TryGetValue(actor.Id, out var avatar)
@@ -54,26 +54,28 @@ namespace Drugas.Presentation
 
         var relX = point.X - actor.Position.X;
         var relY = point.Y - actor.Position.Y;
-        var offsets = EquipmentOffsets(actor.Pose);
+        var offsets = geometry.EquipmentOffsetsForPose(actor.Pose);
 
         foreach (var slot in new[] { "left", "right" })
         {
           var o = offsets[slot];
-          if (Distance(relX, relY, o.X, o.Y) <= 19)
+          if (Distance(relX, relY, o.X, o.Y) <= geometry.HandGrabRadius)
             return Interactions.EquipItem(world, avatar.Id, itemId, slot);
         }
 
         var wear = Interactions.WearSlotFor(world.Items[itemId].Kind);
         if (wear != null
-            && Math.Abs(relX - offsets[wear].X) <= 28
-            && Math.Abs(relY - offsets[wear].Y) <= 27)
+            && Math.Abs(relX - offsets[wear].X) <= geometry.WearHitRadius.X
+            && Math.Abs(relY - offsets[wear].Y) <= geometry.WearHitRadius.Y)
           return Interactions.EquipItem(world, avatar.Id, itemId, wear);
 
         if (!DropRules.Contains(actor.Bounds, point))
           continue;
 
-        var rise = AvatarRise(actor.Pose);
-        if (Math.Abs(relX) <= 17 && Math.Abs(relY - (14 - rise)) <= 10)
+        var rise = geometry.AvatarRiseForPose(actor.Pose);
+        var consumeY = geometry.ConsumeHit.YAnchorFromRise - rise;
+        if (Math.Abs(relX) <= geometry.ConsumeHit.XTolerance
+            && Math.Abs(relY - consumeY) <= geometry.ConsumeHit.YTolerance)
         {
           var next = Interactions.ConsumeItem(world, avatar.Id, itemId);
           if (!ReferenceEquals(next, world))
@@ -86,23 +88,6 @@ namespace Drugas.Presentation
       return null;
     }
 
-    static Dictionary<string, Point> EquipmentOffsets(string pose)
-    {
-      var rise = AvatarRise(pose);
-      return new()
-      {
-        ["left"] = new() { X = -HandX, Y = 52 - rise },
-        ["right"] = new() { X = HandX, Y = 52 - rise },
-        ["head"] = new() { X = 0, Y = 1 - rise },
-        ["face"] = new() { X = 0, Y = 15 - rise },
-        ["torso"] = new() { X = 0, Y = 43 - rise },
-        ["feet"] = new() { X = 0, Y = 0 },
-      };
-    }
-
-    static float AvatarRise(string pose) =>
-      pose is "seated" or "resting" or "bathing" ? 12f : 0f;
-
     static float Distance(float x1, float y1, float x2, float y2)
     {
       var dx = x1 - x2;
@@ -112,24 +97,18 @@ namespace Drugas.Presentation
 
     public static SceneActor ActorFromCharacter(Character character, float roomOffsetX = 0f)
     {
+      var geometry = GeometryData.Load();
       var placement = character.Placement;
       var position = new Point
       {
         X = roomOffsetX + placement.X,
         Y = placement.Y,
       };
-      var rise = AvatarRise(character.Pose);
       return new SceneActor
       {
         Id = character.Id,
         Position = position,
-        Bounds = new Bounds
-        {
-          X = position.X - 33,
-          Y = position.Y - rise - 28,
-          Width = 66,
-          Height = rise + 32,
-        },
+        Bounds = geometry.ActorBoundsAt(position, character.Pose),
         Pose = character.Pose,
       };
     }

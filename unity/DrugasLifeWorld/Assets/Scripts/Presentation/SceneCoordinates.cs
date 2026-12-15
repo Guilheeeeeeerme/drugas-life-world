@@ -2,6 +2,10 @@ using UnityEngine;
 
 namespace Drugas.Presentation
 {
+  /// <summary>
+  /// Scene space matches Phaser / GeometryConfig: origin top-left, +Y downward (0..SceneHeight).
+  /// Unity UI stage local space is bottom-left with +Y upward; conversions flip Y through SceneHeight.
+  /// </summary>
   static class SceneCoordinates
   {
     public static Vector2 LocalToScene(RectTransform stage, Vector2 localPoint)
@@ -9,7 +13,9 @@ namespace Drugas.Presentation
       var rect = stage.rect;
       var scale = Mathf.Min(rect.width / GeometryConfig.SceneWidth, rect.height / GeometryConfig.SceneHeight);
       var offsetY = (rect.height - GeometryConfig.SceneHeight * scale) * 0.5f;
-      return new Vector2(localPoint.x / scale, (localPoint.y - offsetY) / scale);
+      var yFromStageBottom = (localPoint.y - offsetY) / scale;
+      var sceneY = GeometryConfig.SceneHeight - yFromStageBottom;
+      return new Vector2(localPoint.x / scale, sceneY);
     }
 
     public static void SceneToLocal(RectTransform target, Vector2 scenePoint)
@@ -19,7 +25,8 @@ namespace Drugas.Presentation
       var rect = stage.rect;
       var scale = Mathf.Min(rect.width / GeometryConfig.SceneWidth, rect.height / GeometryConfig.SceneHeight);
       var offsetY = (rect.height - GeometryConfig.SceneHeight * scale) * 0.5f;
-      target.anchoredPosition = new Vector2(scenePoint.x * scale, scenePoint.y * scale + offsetY);
+      var yFromStageBottom = GeometryConfig.SceneHeight - scenePoint.y;
+      target.anchoredPosition = new Vector2(scenePoint.x * scale, yFromStageBottom * scale + offsetY);
       target.anchorMin = new Vector2(0, 0);
       target.anchorMax = new Vector2(0, 0);
       target.pivot = new Vector2(0.5f, 0.5f);

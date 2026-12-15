@@ -19,19 +19,21 @@ namespace Drugas.Presentation
       if (p == null || p.Kind == "removed")
         return false;
 
+      var geometry = GeometryData.Load();
+
       if (p.Kind is "hand" or "worn")
       {
         if (!world.Characters.TryGetValue(p.CharacterId, out var character)
             || character.Placement?.Kind != "room")
           return false;
         var actor = DropController.ActorFromCharacter(character, roomOffsetX);
-        var offsets = HandOffsets(character.Pose);
+        var offsets = geometry.EquipmentOffsetsForPose(character.Pose);
         if (!offsets.TryGetValue(p.Slot, out var offset))
           return false;
         var hand = p.Kind == "hand";
         scenePosition = new Vector2(
           actor.Position.X + offset.X,
-          actor.Position.Y + offset.Y + (hand ? 9f : 0f));
+          actor.Position.Y + offset.Y + (hand ? geometry.HandHeldDropYOffset : 0f));
         return true;
       }
 
@@ -56,21 +58,6 @@ namespace Drugas.Presentation
       }
 
       return false;
-    }
-
-    static Dictionary<string, Point> HandOffsets(string pose)
-    {
-      const float handX = 41f;
-      var rise = pose is "seated" or "resting" or "bathing" ? 12f : 0f;
-      return new()
-      {
-        ["left"] = new() { X = -handX, Y = 52 - rise },
-        ["right"] = new() { X = handX, Y = 52 - rise },
-        ["head"] = new() { X = 0, Y = 1 - rise },
-        ["face"] = new() { X = 0, Y = 15 - rise },
-        ["torso"] = new() { X = 0, Y = 43 - rise },
-        ["feet"] = new() { X = 0, Y = 0 },
-      };
     }
   }
 }

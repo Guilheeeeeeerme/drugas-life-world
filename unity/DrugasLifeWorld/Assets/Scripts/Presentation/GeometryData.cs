@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using System.Text.Json;
+using Drugas.Domain;
 using UnityEngine;
 
 namespace Drugas.Presentation
@@ -12,13 +14,13 @@ namespace Drugas.Presentation
     public float HandYOffsetBase { get; set; }
     public float HandHeldDropYOffset { get; set; }
     public float HandGrabRadius { get; set; }
-    public WearHitRadius WearHitRadius { get; set; }
-    public ConsumeHit ConsumeHit { get; set; }
-    public AvatarSilhouette AvatarSilhouette { get; set; }
-    public HandItemHit HandItemHit { get; set; }
+    public WearHitRadiusData WearHitRadius { get; set; }
+    public ConsumeHitData ConsumeHit { get; set; }
+    public AvatarSilhouetteData AvatarSilhouette { get; set; }
+    public HandItemHitData HandItemHit { get; set; }
     public FloorHeightMap FloorHeight { get; set; }
     public BoundsRect CookerTapBounds { get; set; }
-    public CharacterDefaultSummon CharacterDefaultSummon { get; set; }
+    public CharacterDefaultSummonData CharacterDefaultSummon { get; set; }
 
     public sealed class AvatarRiseMap
     {
@@ -28,27 +30,27 @@ namespace Drugas.Presentation
       public float Bathing { get; set; }
     }
 
-    public sealed class WearHitRadius
+    public sealed class WearHitRadiusData
     {
       public float X { get; set; }
       public float Y { get; set; }
     }
 
-    public sealed class ConsumeHit
+    public sealed class ConsumeHitData
     {
       public float XTolerance { get; set; }
       public float YAnchorFromRise { get; set; }
       public float YTolerance { get; set; }
     }
 
-    public sealed class AvatarSilhouette
+    public sealed class AvatarSilhouetteData
     {
       public float Width { get; set; }
       public float HeadClearance { get; set; }
       public float FootClearance { get; set; }
     }
 
-    public sealed class HandItemHit
+    public sealed class HandItemHitData
     {
       public float Width { get; set; }
       public float Height { get; set; }
@@ -72,7 +74,7 @@ namespace Drugas.Presentation
       public float Height { get; set; }
     }
 
-    public sealed class CharacterDefaultSummon
+    public sealed class CharacterDefaultSummonData
     {
       public float X { get; set; }
       public float Y { get; set; }
@@ -101,6 +103,33 @@ namespace Drugas.Presentation
       var h = rise + AvatarSilhouette.FootClearance;
       var yTop = -rise - AvatarSilhouette.HeadClearance;
       return new Rect(-AvatarSilhouette.Width * 0.5f, yTop, AvatarSilhouette.Width, h);
+    }
+
+    public Dictionary<string, Point> EquipmentOffsetsForPose(string pose)
+    {
+      var rise = AvatarRiseForPose(pose);
+      var handY = HandYOffsetBase - rise;
+      return new Dictionary<string, Point>
+      {
+        ["left"] = new() { X = -HandX, Y = handY },
+        ["right"] = new() { X = HandX, Y = handY },
+        ["head"] = new() { X = 0, Y = 1 - rise },
+        ["face"] = new() { X = 0, Y = 15 - rise },
+        ["torso"] = new() { X = 0, Y = 43 - rise },
+        ["feet"] = new() { X = 0, Y = 0 },
+      };
+    }
+
+    public Domain.Bounds ActorBoundsAt(Point position, string pose)
+    {
+      var rise = AvatarRiseForPose(pose);
+      return new Domain.Bounds
+      {
+        X = position.X - AvatarSilhouette.Width * 0.5f,
+        Y = position.Y - rise - AvatarSilhouette.HeadClearance,
+        Width = AvatarSilhouette.Width,
+        Height = rise + AvatarSilhouette.FootClearance,
+      };
     }
 
     public static void ResetCacheForTests() => _cached = null;

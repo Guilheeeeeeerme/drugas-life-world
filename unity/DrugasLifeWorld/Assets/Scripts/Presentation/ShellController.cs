@@ -12,6 +12,8 @@ namespace Drugas.Presentation
 
         WorldStore _store;
         bool _built;
+        System.Action _unsubscribeSave;
+        bool _persistEnabled;
 
         GameObject _titlePanel;
         MapView _mapView;
@@ -23,8 +25,18 @@ namespace Drugas.Presentation
         void Awake()
         {
             if (_store == null)
-                Initialize(WorldStoreFromFixture());
+                Initialize(LoadStore());
         }
+
+        void OnApplicationPause(bool paused)
+        {
+            if (paused)
+                SaveWorld();
+        }
+
+        void OnApplicationQuit() => SaveWorld();
+
+        void OnDestroy() => _unsubscribeSave?.Invoke();
 
         public WorldStore Store => _store;
 
@@ -32,6 +44,7 @@ namespace Drugas.Presentation
         {
             _store = store;
             Current = ScreenExtensions.FromId(store.Read().Screen ?? "title");
+            WirePersistence();
             EnsureBuilt();
             Render(Current);
         }
@@ -44,13 +57,33 @@ namespace Drugas.Presentation
             if (_built) Render(screen);
         }
 
-        static WorldStore WorldStoreFromFixture()
+        static WorldStore LoadStore()
+        {
+            var world = Persistence.LoadWorld(Application.persistentDataPath, LoadInitialWorldState);
+            return new WorldStore(world);
+        }
+
+        static WorldState LoadInitialWorldState()
         {
             var json = Resources.Load<TextAsset>("Fixtures/initial-world");
             if (json == null)
-                return new WorldStore(new WorldState { Screen = "title" });
-            return new WorldStore(WorldJson.Parse(json.text));
+                return new WorldState { Screen = "title" };
+            return WorldJson.Parse(json.text);
         }
+
+        void WirePersistence()
+        {
+            _unsubscribeSave?.Invoke();
+            _persistEnabled = false;
+            _unsubscribeSave = _store.Subscribe(_ =>
+            {
+                if (_persistEnabled)
+                    SaveWorld();
+            });
+            _persistEnabled = true;
+        }
+
+        void SaveWorld() => Persistence.SaveWorld(Application.persistentDataPath, _store.Read());
 
         void EnsureBuilt()
         {

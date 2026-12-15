@@ -20,9 +20,20 @@ namespace Drugas.Presentation
       _rect.sizeDelta = new Vector2(28, 28);
     }
 
-    public void Bind(WorldItem item, Vector2 scenePosition)
+    public void Bind(
+      WorldItem item,
+      Vector2 scenePosition,
+      WorldState world = null,
+      string building = null,
+      string roomId = null)
     {
       _id = item.Id;
+      if (building != null && world != null && !SceneEntityFilter.ItemInScene(world, item, building, roomId))
+      {
+        gameObject.SetActive(false);
+        return;
+      }
+
       gameObject.name = $"Item-{item.Kind}";
       ProceduralSpriteUtil.Apply(_image, ProceduralItemDrawer.Draw(item.Kind));
       SetScenePosition(scenePosition);
