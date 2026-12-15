@@ -9,6 +9,19 @@ export function localDay(date = new Date()): LocalDay {
   return `${date.getFullYear()}-${month}-${day}` as LocalDay;
 }
 
+export function giftDay(world: WorldState, today: LocalDay): LocalDay {
+  if (world.gifts.dayOffset === 0) return today;
+  const [year, month, day] = today.split('-').map(Number);
+  const shifted = new Date(year, month - 1, day);
+  shifted.setDate(shifted.getDate() + world.gifts.dayOffset);
+  return localDay(shifted);
+}
+
+export function advanceGiftDay(world: WorldState, days = 1): WorldState {
+  if (!Number.isSafeInteger(days) || days <= 0 || !Number.isSafeInteger(world.gifts.dayOffset + days)) return world;
+  return { ...world, gifts: { ...world.gifts, dayOffset: world.gifts.dayOffset + days } };
+}
+
 function nextGift(world: WorldState) {
   return giftCatalog.find(({ id }) => !world.gifts.claimedGiftIds.includes(id));
 }
@@ -19,7 +32,8 @@ export function pendingGiftPackage(world: WorldState): [id: string, gift: GiftPa
 
 export function giftAvailable(world: WorldState, today: LocalDay): boolean {
   const { lastClaimDay } = world.gifts;
-  return (!lastClaimDay || lastClaimDay < today) && !pendingGiftPackage(world) && nextGift(world) !== undefined;
+  const effectiveDay = giftDay(world, today);
+  return (!lastClaimDay || lastClaimDay < effectiveDay) && !pendingGiftPackage(world) && nextGift(world) !== undefined;
 }
 
 export function claimGift(world: WorldState, today: LocalDay): WorldState {
@@ -29,7 +43,8 @@ export function claimGift(world: WorldState, today: LocalDay): WorldState {
     ...world,
     gifts: {
       claimedGiftIds: [...world.gifts.claimedGiftIds, gift.id],
-      lastClaimDay: today,
+      lastClaimDay: giftDay(world, today),
+      dayOffset: world.gifts.dayOffset,
       packages: { ...world.gifts.packages, [`post-package-${gift.id}`]: { giftId: gift.id, tapsRemaining: PACKAGE_TAPS } },
     },
   };

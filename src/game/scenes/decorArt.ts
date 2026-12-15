@@ -1,6 +1,7 @@
 import type Phaser from 'phaser';
 import { decorShapes, findDecor } from '../../content/decorCatalog';
 import { apartmentRooms } from '../../decor/editor';
+import { decorKey } from '../../world/packs';
 import type { Furniture, RoomDecor, WorldState } from '../../world/types';
 import type { Bounds, Point } from '../drop';
 import { CREAM, INK, container, interior, line, oval, rect, surface, type SceneProp } from './layout';
@@ -127,7 +128,7 @@ function drawFurniture(g: Graphics, furniture: Furniture, point: Point, world: W
 }
 
 export function roomFurniture(world: WorldState) {
-  return apartmentRooms.flatMap((room) => Object.entries(world.decor[room.id]?.furniture ?? {}).flatMap(([id, furniture]) => {
+  return apartmentRooms.flatMap((room) => Object.entries(world.decor[decorKey('apartment', room.id)]?.furniture ?? {}).flatMap(([id, furniture]) => {
     const entry = findDecor(furniture.catalogId);
     if (!entry) return [];
     const [width, height] = decorShapes[entry.shape];

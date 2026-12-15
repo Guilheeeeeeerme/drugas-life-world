@@ -1,9 +1,10 @@
 import Phaser from 'phaser';
 import { isMascot } from '../world/secrets';
+import type { DropRejectReason } from '../world/diagnostics';
 import type { WorldStore } from '../world/store';
 import type { BuildingId, WorldItem, WorldState } from '../world/types';
 import { ROOM_HEIGHT, ROOM_WIDTH, sceneViewport } from './camera';
-import { contains, resolveDrop, targetBelowPointer, type Bounds, type DropTarget, type Point } from './drop';
+import { contains, resolveDropWithDiagnostics, targetBelowPointer, type Bounds, type DropTarget, type Point } from './drop';
 import { bindGesture } from './gesture';
 import { drawItem } from './itemArt';
 import { apartment } from './scenes/apartment';
@@ -51,7 +52,7 @@ export interface GameController {
   setDecorating(controls?: DecorControls): void;
 }
 
-const layouts: Record<BuildingId, SceneLayout> = { apartment, market, salon, post };
+const layouts: Partial<Record<BuildingId, SceneLayout>> = { apartment, market, salon, post };
 type VisibleItem = { item: WorldItem; position: Point };
 type Pick =
   | { kind: 'item'; id: string; offset: Point }
@@ -97,6 +98,7 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
   let foreground: Phaser.GameObjects.Graphics | undefined;
   let gesture: ReturnType<typeof bindGesture> | undefined;
   let pick: Pick | undefined;
+  let rejectReason: DropRejectReason | null = null;
   let dragPosition: Point | undefined;
   let bounce: { id: string; at: number; pet?: boolean } | undefined;
   let dirty = true;
@@ -412,6 +414,12 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
     if (!decorating) store.update((world) => hooks.tapProp?.(world, id) ?? world);
   }
 
+  function drop(world: WorldState, itemId: string, target: DropTarget): WorldState {
+    const result = resolveDropWithDiagnostics(world, itemId, target);
+    rejectReason = result.rejectReason;
+    return result.world;
+  }
+
   function end(screenPoint: Point, dragged: boolean): void {
     const selection = pick;
     clearPick();
@@ -458,24 +466,36 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
     if (dragged && selection.kind === 'item') {
       const zones = currentZones();
       const id = selection.id;
+      rejectReason = null;
       store.update((world) => {
         const prop = sceneProps().find((entry) => entry.dropItem && entry.visible?.(world) !== false
           && world.props[entry.id]?.open === false && contains(entry.bounds, point));
-        if (prop?.dropItem) return prop.dropItem(world, id);
+        if (prop?.dropItem) {
+          const next = prop.dropItem(world, id);
+          if (next === world) rejectReason = 'incompatible-target';
+          return next;
+        }
         const custom = hooks.dropItem?.(world, id, point, activeBuilding, layout?.rooms ?? []);
-        if (custom !== undefined) return custom;
+        if (custom !== undefined) {
+          if (custom === world) rejectReason = 'incompatible-target';
+          return custom;
+        }
         const portable = visibleItems(world).find(({ item, position }) => (item.kind === 'cart' || item.kind === 'cardboard-box') && item.id !== id
           && Math.abs(position.x - point.x) <= 29 && position.y - point.y >= 5 && position.y - point.y <= 34);
         if (portable) {
-          const next = resolveDrop(world, id, { kind: 'container', containerId: portable.item.id, x: point.x - portable.position.x, y: -16 });
+          const next = drop(world, id, { kind: 'container', containerId: portable.item.id, x: point.x - portable.position.x, y: -16 });
           if (next !== world) return next;
         }
         const target = targetBelowPointer(world, id, zones, point);
-        if (!target) return world;
-        const next = resolveDrop(world, id, alignItem(target, selection.offset, zones));
+        if (!target) {
+          rejectReason = 'no-target';
+          return world;
+        }
+        const next = drop(world, id, alignItem(target, selection.offset, zones));
         if (!reduceMotion.matches && next !== world) bounce = { id, at: performance.now() };
         return next;
       });
+      if (rejectReason) store.recordDropReject(rejectReason);
     }
   }
 

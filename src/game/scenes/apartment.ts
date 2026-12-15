@@ -3,6 +3,7 @@ import { apartmentActivities, PICTURE_ID } from '../../content/activities';
 import { apartmentRooms } from '../../decor/editor';
 import { hexToPhaserColor, paletteColor, roomPalette } from '../../style/tokens';
 import { CABINET_ID, COOKER_ID, FRIDGE_ID } from '../../world/initial';
+import { decorKey } from '../../world/packs';
 import { applyDiscovery, SAFE_ID } from '../../world/secrets';
 import type { RoomDecor, WorldState } from '../../world/types';
 import { activityProps, activityZones } from './activityArt';
@@ -27,7 +28,7 @@ function paintRoom(g: Graphics, x: number, id: string, decor: RoomDecor | undefi
 }
 
 function kitchen(g: Graphics, world: WorldState): void {
-  paintRoom(g, 0, 'kitchen', world.decor.kitchen, (graphics) => {
+  paintRoom(g, 0, 'kitchen', world.decor[decorKey('apartment', 'kitchen')], (graphics) => {
     for (let x = 15; x < 359; x += 24) {
       for (let y = 25; y < 290; y += 25) oval(graphics, x, y, 2.5, 2.5, P('accent'), undefined, 1);
     }
@@ -50,7 +51,7 @@ function kitchen(g: Graphics, world: WorldState): void {
 }
 
 function bedroom(g: Graphics, world: WorldState): void {
-  paintRoom(g, 360, 'bedroom', world.decor.bedroom);
+  paintRoom(g, 360, 'bedroom_main', world.decor[decorKey('apartment', 'bedroom_main')]);
   rect(g, 573, 83, 81, 107, P('woodLight'), 7, 'prop');
   rect(g, 580, 90, 67, 93, P('accent'), 4);
   oval(g, 612, 118, 24, 29, P('windowGlow'));
@@ -75,7 +76,7 @@ function bedroom(g: Graphics, world: WorldState): void {
 }
 
 function bathroom(g: Graphics, world: WorldState): void {
-  paintRoom(g, 720, 'bathroom', world.decor.bathroom, (graphics) => {
+  paintRoom(g, 720, 'bathroom', world.decor[decorKey('apartment', 'bathroom')], (graphics) => {
     for (let x = 736; x < 1080; x += 30) line(graphics, P('mint'), 1, { x, y: 15 }, { x, y: 299 });
     for (let y = 35; y < 299; y += 27) line(graphics, P('mint'), 1, { x: 720, y }, { x: 1080, y });
   });
@@ -100,8 +101,8 @@ export const apartment: SceneLayout = {
     surface('apartment', 'kitchen', 'floor', 0, 318, 360, 180),
     surface('apartment', 'kitchen', 'counter', 98, 270, 173, 10),
     surface('apartment', 'kitchen', 'table', 35, 345, 72, 10),
-    surface('apartment', 'bedroom', 'floor', 360, 340, 360, 158),
-    surface('apartment', 'bedroom', 'bed', 412, 282, 173, 28),
+    surface('apartment', 'bedroom_main', 'floor', 360, 340, 360, 158),
+    surface('apartment', 'bedroom_main', 'bed', 412, 282, 173, 28),
     surface('apartment', 'bathroom', 'floor', 720, 328, 360, 170),
     surface('apartment', 'bathroom', 'sink', 753, 266, 78, 10),
     container(CABINET_ID, 30, 179, 57, 64),

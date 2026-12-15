@@ -1,0 +1,18 @@
+{
+  "packId": "city",
+  "schemaVersion": 1,
+  "enabled": true,
+  "buildings": [
+    {
+      "id": "apartment",
+      "rooms": ["living", "kitchen", "garden", "bedroom_main", "bedroom_kids", "bathroom"],
+      "navigation": { "kind": "floor-bands", "elevatorPropId": "apartment-elevator" }
+    },
+    { "id": "market", "rooms": ["shop"] },
+    { "id": "salon", "rooms": ["style", "costumes"] },
+    { "id": "post", "rooms": ["mailroom"] },
+    { "id": "school", "rooms": ["classroom", "lockers", "lab"] },
+    { "id": "care", "rooms": ["lobby", "clinic", "vet"] }
+  ],
+  "fixtures": ["initial-world", "after-sandwich", "after-restore-keeps-decor"]
+}

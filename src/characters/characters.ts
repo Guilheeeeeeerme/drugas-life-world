@@ -1,5 +1,6 @@
 import { salonStations } from '../content/avatarCatalog';
 import { decorShapes, findDecor } from '../content/decorCatalog';
+import { decorKey } from '../world/packs';
 import { applyDiscovery } from '../world/secrets';
 import type { Character, CharacterPlacement, Expression, Furniture, WorldState } from '../world/types';
 
@@ -23,7 +24,7 @@ export function createResidents(): Record<string, Character> {
 }
 
 export function floorHeight(building: string, roomId: string): number {
-  if (building === 'apartment' && roomId === 'bedroom') return 340;
+  if (building === 'apartment' && roomId === 'bedroom_main') return 340;
   if (building === 'apartment' && roomId === 'bathroom') return 328;
   return building === 'market' ? 319 : 318;
 }
@@ -43,10 +44,10 @@ function furnitureRestingSpot(furniture: Record<string, Furniture>, x: number, y
 
 function restingSpot(world: WorldState, { building, roomId, x, y }: Extract<CharacterPlacement, { kind: 'room' }>): RestingSpot {
   if (building === 'apartment') {
-    const furnished = furnitureRestingSpot(world.decor[roomId]?.furniture ?? {}, x, y);
+    const furnished = furnitureRestingSpot(world.decor[decorKey('apartment', roomId)]?.furniture ?? {}, x, y);
     if (furnished) return furnished;
     if (roomId === 'kitchen' && x >= 26 && x <= 99 && y >= 406 && y <= 447) return { pose: 'seated', y: 440, furnitureId: null };
-    if (roomId === 'bedroom' && x >= 54 && x <= 224 && y >= 250 && y <= 329) return { pose: 'resting', y: 319, furnitureId: null };
+    if (roomId === 'bedroom_main' && x >= 54 && x <= 224 && y >= 250 && y <= 329) return { pose: 'resting', y: 319, furnitureId: null };
     if (roomId === 'bathroom' && x >= 151 && x <= 296 && y >= 254 && y <= 320) return { pose: 'bathing', y: 310 };
     if (roomId === 'bathroom' && x >= 215 && x <= 319 && y >= 403 && y <= 438) return { pose: 'resting', y: 432, furnitureId: null };
   }
@@ -60,7 +61,7 @@ export function relocateFurnitureOccupants(world: WorldState, roomId: string, id
     if (placement.kind !== 'room' || placement.building !== 'apartment' || placement.roomId !== roomId
       || (pose !== 'seated' && pose !== 'resting')) continue;
     const support = furnitureId === undefined
-      ? furnitureRestingSpot(world.decor[roomId].furniture, placement.x, placement.y, pose)?.furnitureId
+      ? furnitureRestingSpot(world.decor[decorKey('apartment', roomId)].furniture, placement.x, placement.y, pose)?.furnitureId
       : furnitureId;
     if (support !== id) continue;
     if (characters === world.characters) characters = { ...characters };

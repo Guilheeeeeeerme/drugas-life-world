@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { claimGift, giftAvailable, localDay, reconcileGiftItems, tapGift } from '../../src/world/gifts';
+import { advanceGiftDay, claimGift, giftAvailable, localDay, reconcileGiftItems, tapGift } from '../../src/world/gifts';
 import { createInitialWorld } from '../../src/world/initial';
 import { restoreWorld } from '../../src/world/restore';
 import type { LocalDay, WorldState } from '../../src/world/types';
@@ -79,17 +79,36 @@ it('restoration keeps an opened gift and the exact pending package progress', ()
   const restored = restoreWorld(pending);
 
   expect(restored.gifts).toEqual(pending.gifts);
-  expect(restored.items[giftId]).toEqual(opened.items[giftId]);
+  expect(restored.items[giftId]).toEqual(moved.items[giftId]);
   expect(restored.items['post-gift-plush']).toBeUndefined();
   expect(claimGift(restored, days[2])).toBe(restored);
   expect(tapGift(tapGift(restored, secondPackageId), secondPackageId).items['post-gift-plush']).toBeDefined();
+});
+
+it('advance_day_uses_the_player_offset_without_changing_the_wall_clock_and_pending_packages_still_block', () => {
+  const initial = createInitialWorld();
+  const first = claimGift(initial, days[0]);
+  const [packageId] = Object.keys(first.gifts.packages);
+  const pendingAdvance = advanceGiftDay(first);
+  expect(pendingAdvance.gifts.dayOffset).toBe(1);
+  expect(giftAvailable(pendingAdvance, days[0])).toBe(false);
+  expect(pendingAdvance.gifts.packages[packageId]).toEqual(first.gifts.packages[packageId]);
+
+  const opened = openPackage(first, packageId);
+  const advanced = advanceGiftDay(opened);
+  expect(giftAvailable(advanced, days[0])).toBe(true);
+  const second = claimGift(advanced, days[0]);
+  expect(second.gifts.lastClaimDay).toBe(days[1]);
+  expect(second.gifts.claimedGiftIds).toEqual(['handheld-console', 'plush']);
+  expect(advanceGiftDay(second, 0)).toBe(second);
+  expect(advanceGiftDay(second, -1)).toBe(second);
 });
 
 it('hydrates missing legacy gift items without changing their saved placements', () => {
   const initial = createInitialWorld();
   const legacy: WorldState = {
     ...initial,
-    gifts: { claimedGiftIds: ['crown', 'toy-camera'], packages: {}, lastClaimDay: days[0] },
+    gifts: { claimedGiftIds: ['crown', 'toy-camera'], packages: {}, lastClaimDay: days[0], dayOffset: 0 },
     items: {
       ...initial.items,
       'post-gift-crown': { id: 'post-gift-crown', kind: 'crown', placement: { kind: 'worn', characterId: 'lia', slot: 'head' } },

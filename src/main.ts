@@ -15,11 +15,11 @@ import './ui/styles.css';
 import { claimGift, giftAvailable, localDay, pendingGiftPackage, reconcileGiftItems, tapGift } from './world/gifts';
 import { COOKER_ID, createInitialWorld } from './world/initial';
 import { activateProp, blowDry, completeTimedProps, slicePizza, useSalonStation } from './world/interactions';
-import { loadWorld, saveWorld } from './world/persistence';
+import { loadWorldWithOutcome, saveWorldWithOutcome } from './world/persistence';
 import { restoreWorld } from './world/restore';
 import { BALLOON_BUTTON_ID, DISCOVERIES, isMascot } from './world/secrets';
 import { createWorldStore } from './world/store';
-import { buildingIds, type BuildingId, type Screen, type WorldState } from './world/types';
+import { isPlayableBuilding, type Screen, type WorldState } from './world/types';
 
 const root = document.querySelector<HTMLElement>('#app');
 if (!root) throw new Error('Game root is missing');
@@ -35,13 +35,14 @@ function getStorage(): Storage | undefined {
 
 const storage = getStorage();
 const initial = createInitialWorld();
-const saved = storage ? loadWorld(storage) : initial;
+const loaded = storage ? loadWorldWithOutcome(storage) : { world: initial, outcome: 'reset_initial' as const };
+const saved = loaded.world;
 const store = createWorldStore(completeTimedProps(reconcileGiftItems({
   ...saved,
   characters: { ...initial.characters, ...saved.characters },
   items: { ...initial.items, ...saved.items },
   props: { ...initial.props, ...saved.props },
-})));
+})), loaded.outcome);
 const audio = createAudio();
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 audio.setMuted(!store.read().soundEnabled || document.hidden);
@@ -129,7 +130,10 @@ function navigate(screen: Screen): void {
 }
 
 function persist(): void {
-  if (dirty && storage) dirty = !saveWorld(storage, store.read());
+  if (!dirty || !storage) return;
+  const outcome = saveWorldWithOutcome(storage, store.read());
+  store.recordSaveOutcome(outcome);
+  dirty = outcome !== 'ok';
 }
 
 function render(screen: Screen): void {
@@ -147,7 +151,7 @@ function render(screen: Screen): void {
           ? 'Arraste uma tinta ou ferramenta até um personagem.'
           : '');
   }
-  if ((buildingIds as readonly Screen[]).includes(screen)) {
+  if (isPlayableBuilding(screen)) {
     if (!game) {
       game = createGame(shell.sceneHost, store, {
         ...characterSceneHooks(
@@ -250,7 +254,7 @@ function render(screen: Screen): void {
         shell.sceneHost.toggleAttribute('data-decorating', editing);
       });
     }
-    game.show(screen as BuildingId);
+    game.show(screen);
   } else {
     game?.hide();
   }

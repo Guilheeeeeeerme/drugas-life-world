@@ -7,7 +7,7 @@ import type { WorldState } from '../../src/world/types';
 test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
 test('an older save gains a cardboard box that can carry and release an item', async ({ page }) => {
-  const bedroom = { building: 'apartment', roomId: 'bedroom' } as const;
+  const bedroom = { building: 'apartment', roomId: 'bedroom_main' } as const;
   const boxId = 'apartment-cardboard-box';
   const breadId = 'apartment-bread';
   const saved = placeCharacter(createInitialWorld(), 'lia', { kind: 'room', ...bedroom, x: 180, y: 410 });
@@ -44,7 +44,10 @@ test('an older save gains a cardboard box that can carry and release an item', a
   expect(packed).toMatchObject({ kind: 'container', containerId: boxId });
   await drag(274, 435, 139, 386);
   const carried = await readWorld();
-  expect(carried.characters.lia).toEqual(saved.characters.lia);
+  expect(carried.characters.lia).toMatchObject({
+    id: 'lia', custom: false, expression: 'smile', pose: 'standing', appearance: saved.characters.lia.appearance,
+    placement: { kind: 'room', ...bedroom, x: 180, y: 410 },
+  });
   expect(carried.items[boxId].placement).toEqual({ kind: 'hand', characterId: 'lia', slot: 'left' });
   expect(carried.items[breadId].placement).toEqual(packed);
 
@@ -76,8 +79,8 @@ test('pan_changes_which_room_receives_catalog_edits', async ({ page }) => {
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await button('Rosa listrada').tap();
   const { decor }: WorldState = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!).world, WORLD_SAVE_KEY);
-  expect(decor.bedroom?.wallId).toBe('pink-stripe');
-  expect(decor.kitchen).toBeUndefined();
+  expect(decor['apartment:bedroom_main']?.wallId).toBe('pink-stripe');
+  expect(decor['apartment:kitchen']).toBeUndefined();
   await expect(button('Quarto')).toHaveAttribute('aria-pressed', 'true');
 });
 
@@ -99,11 +102,11 @@ test('decoration_exit_restores_actor_visibility', async ({ page }) => {
   await expect(button('Gaveta de personagens')).toBeHidden();
   await page.getByRole('tab', { name: 'Paredes' }).click();
   await button('Rosa listrada').tap();
-  expect((await world()).decor.kitchen.wallId).toBe('pink-stripe');
+  expect((await world()).decor['apartment:kitchen'].wallId).toBe('pink-stripe');
   await page.getByRole('tab', { name: 'Camas e sofás' }).click();
   await button('Sofá amora').tap();
   await button('Espelhar móvel').tap();
-  expect(Object.values((await world()).decor.kitchen.furniture)).toMatchObject([{ catalogId: 'berry-sofa', mirrored: true }]);
+  expect(Object.values((await world()).decor['apartment:kitchen'].furniture)).toMatchObject([{ catalogId: 'berry-sofa', mirrored: true }]);
   expect((await world()).characters.lia.placement).toEqual(placement);
   await button('Concluir decoração').tap();
   await expect(button('Expressões de Lia')).toBeVisible();
@@ -112,7 +115,7 @@ test('decoration_exit_restores_actor_visibility', async ({ page }) => {
   await expect(button('Quarto')).toHaveAttribute('aria-pressed', 'true');
   await button('Gaveta de personagens').tap();
   await button('Bento').tap();
-  expect((await world()).characters.bento.placement).toMatchObject({ roomId: 'bedroom' });
+  expect((await world()).characters.bento.placement).toMatchObject({ roomId: 'bedroom_main' });
 });
 
 test('apartment_storage_and_microwave_work_through_the_scene', async ({ page }) => {
@@ -126,7 +129,7 @@ test('apartment_storage_and_microwave_work_through_the_scene', async ({ page }) 
   await button('Decorar').tap();
   await page.getByRole('tab', { name: 'Armários e estantes' }).tap();
   await button('Armário menta').tap();
-  const [id] = Object.keys((await world()).decor.kitchen.furniture);
+  const [id] = Object.keys((await world()).decor['apartment:kitchen'].furniture);
   await button('Concluir decoração').tap();
 
   const box = (await page.locator('.scene-stage canvas').boundingBox())!;

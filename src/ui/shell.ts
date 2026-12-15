@@ -1,4 +1,4 @@
-import type { BuildingId, Screen } from '../world/types';
+import { playableBuildingIds, type BuildingId, type Screen } from '../world/types';
 import { bindTouchAction } from './touchAction';
 
 export interface Shell {
@@ -19,6 +19,8 @@ const buildings: Record<BuildingId, string> = {
   market: 'Mercadinho',
   salon: 'Salão',
   post: 'Correio',
+  school: 'Escola',
+  care: 'Cuidados',
 };
 
 const backIcon = '<span class="back-arrow" aria-hidden="true"></span>';
@@ -66,7 +68,7 @@ function titleScreen(): string {
 }
 
 function mapScreen(): string {
-  const tiles = (Object.keys(buildings) as BuildingId[]).map((id) => {
+  const tiles = playableBuildingIds.map((id) => {
     const indicator = id === 'post' ? '<span class="map-gift" aria-hidden="true" hidden>✉</span>' : '';
     return `<li><button type="button" class="map-tile" data-screen="${id}">${buildingArt(id)}<span>${buildings[id]}</span>${indicator}</button></li>`;
   }).join('');

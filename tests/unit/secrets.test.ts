@@ -39,8 +39,9 @@ describe('discoveries', () => {
     expect(Object.values(unlocked.items).filter(({ id }) => id.startsWith('secret-safe-')).map(({ kind }) => kind))
       .toEqual(['crown', 'diamond', 'superhero-cape', 'mascot']);
     expect(applyDiscovery(unlocked, keyDrop)).toBe(unlocked);
-    expect(restoreWorld(unlocked).secrets).toEqual({});
-    expect(restoreWorld(unlocked).items[GOLD_KEY_ID]).toBeUndefined();
+    expect(restoreWorld(unlocked).secrets).toEqual(unlocked.secrets);
+    expect(restoreWorld(unlocked).items[GOLD_KEY_ID].placement).toEqual({ kind: 'removed' });
+    expect(restoreWorld(unlocked).items['secret-safe-crown']).toEqual(unlocked.items['secret-safe-crown']);
     expect(restoreWorld(unlocked).props[SAFE_ID].open).toBe(false);
   });
 
@@ -99,7 +100,7 @@ describe('discoveries', () => {
 
     const holdingPet = equipItem(unlocked, 'bento', pet.id, 'left');
     const carriedPet = placeCharacter(holdingPet, 'bento', {
-      kind: 'room', building: 'post', roomId: 'desk', x: 180, y: 405,
+      kind: 'room', building: 'post', roomId: 'mailroom', x: 180, y: 405,
     });
     expect(carriedPet.items[pet.id].placement).toEqual({ kind: 'hand', characterId: 'bento', slot: 'left' });
     const retry = equipItem(equipItem(carriedPet, 'lia', 'slice', 'left'), 'lia', controller, 'right');

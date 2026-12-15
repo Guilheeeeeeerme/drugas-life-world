@@ -1,5 +1,10 @@
-export const ROOM_WIDTH = 360;
-export const ROOM_HEIGHT = 500;
+import geometryJson from '../../shared/geometry.json' with { type: 'json' };
+
+export const geometry = geometryJson;
+export const ROOM_WIDTH = geometry.sceneWidth;
+export const ROOM_HEIGHT = geometry.sceneHeight;
+export const homeBands = geometry.buildings.apartment.bands;
+export const elevatorTargets = geometry.buildings.apartment.elevator;
 
 export interface SceneViewport {
   scale: number;

@@ -24,5 +24,31 @@
     "maxY": 490
   },
   "cookerTapBounds": { "x": 220, "y": 205, "width": 56, "height": 60 },
-  "characterDefaultSummon": { "x": 180, "y": 410 }
+  "characterDefaultSummon": { "x": 180, "y": 410 },
+  "buildings": {
+    "apartment": {
+      "bands": [
+        {
+          "index": 0,
+          "rooms": [
+            { "id": "living", "x": 0, "width": 360, "height": 500 },
+            { "id": "kitchen", "x": 360, "width": 360, "height": 500 },
+            { "id": "garden", "x": 720, "width": 360, "height": 500 }
+          ]
+        },
+        {
+          "index": 1,
+          "rooms": [
+            { "id": "bedroom_main", "x": 0, "width": 360, "height": 500 },
+            { "id": "bedroom_kids", "x": 360, "width": 360, "height": 500 },
+            { "id": "bathroom", "x": 720, "width": 360, "height": 500 }
+          ]
+        }
+      ],
+      "elevator": [
+        { "propId": "apartment-elevator", "band": 0, "x": 316, "y": 116, "width": 36, "height": 86, "destinationBand": 1, "destinationRoomId": "bedroom_main" },
+        { "propId": "apartment-elevator", "band": 1, "x": 316, "y": 116, "width": 36, "height": 86, "destinationBand": 0, "destinationRoomId": "living" }
+      ]
+    }
+  }
 }

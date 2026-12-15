@@ -3,11 +3,12 @@ import { placeCharacter, setExpression } from '../../src/characters/characters';
 import { editRoom } from '../../src/decor/editor';
 import { resolveDrop } from '../../src/game/drop';
 import { createInitialWorld, FRIDGE_ID } from '../../src/world/initial';
+import { decorKey } from '../../src/world/packs';
 import { activateProp, completeTimedProps, slicePizza } from '../../src/world/interactions';
 import { loadWorld, saveWorld } from '../../src/world/persistence';
 
 test('moving a bed brings its occupants along and removing it puts them on the floor', () => {
-  const bed = { kind: 'room', building: 'apartment', roomId: 'bedroom', x: 180, y: 319 } as const;
+  const bed = { kind: 'room', building: 'apartment', roomId: 'bedroom_main', x: 180, y: 319 } as const;
   let world = placeCharacter(createInitialWorld(), 'bento', bed);
   world = editRoom(world, bed.roomId, { kind: 'add', id: 'my-bed', catalogId: 'rose-bed', x: 180, y: 328 });
   world = placeCharacter(setExpression(world, 'lia', 'love'), 'lia', { ...bed, x: 188 });
@@ -44,22 +45,22 @@ test('removing a chair returns its occupant to standing and leaves nearby reside
 });
 
 test('removed_storage_spills_contents_into_same_room', () => {
-  let world = editRoom(createInitialWorld(), 'bedroom', { kind: 'add', id: 'my-storage', catalogId: 'mint-cupboard' });
+  let world = editRoom(createInitialWorld(), 'bedroom_main', { kind: 'add', id: 'my-storage', catalogId: 'mint-cupboard' });
   const target = { kind: 'container', containerId: 'my-storage', x: 31, y: 30 } as const;
   expect(resolveDrop(world, 'apartment-backpack', target)).toBe(world);
   world = resolveDrop(activateProp(world, 'my-storage'), 'apartment-backpack', target);
   expect(world.items['apartment-backpack'].placement).toEqual(target);
-  world = editRoom(world, 'bedroom', { kind: 'move', id: 'my-storage', x: 205, y: 417 });
+  world = editRoom(world, 'bedroom_main', { kind: 'move', id: 'my-storage', x: 205, y: 417 });
   expect(world.items['apartment-backpack'].placement).toEqual(target);
-  world = editRoom(world, 'bedroom', { kind: 'remove', id: 'my-storage' });
-  expect(world.decor.bedroom.furniture['my-storage']).toBeUndefined();
-  expect(world.items['apartment-backpack'].placement).toEqual({ kind: 'surface', building: 'apartment', roomId: 'bedroom', surfaceId: 'floor', x: 205, y: 77 });
+  world = editRoom(world, 'bedroom_main', { kind: 'remove', id: 'my-storage' });
+  expect(world.decor[decorKey('apartment', 'bedroom_main')].furniture['my-storage']).toBeUndefined();
+  expect(world.items['apartment-backpack'].placement).toEqual({ kind: 'surface', building: 'apartment', roomId: 'bedroom_main', surfaceId: 'floor', x: 205, y: 77 });
   expect(world.items['apartment-backpack-token'].placement).toMatchObject({ kind: 'container', containerId: 'apartment-backpack' });
 });
 
 test('mirrored_item_persists_after_reload', () => {
-  let world = editRoom(createInitialWorld(), 'bedroom', { kind: 'add', id: 'my-sofa', catalogId: 'berry-sofa' });
-  world = editRoom(world, 'bedroom', { kind: 'mirror', id: 'my-sofa' });
+  let world = editRoom(createInitialWorld(), 'bedroom_main', { kind: 'add', id: 'my-sofa', catalogId: 'berry-sofa' });
+  world = editRoom(world, 'bedroom_main', { kind: 'mirror', id: 'my-sofa' });
   const data = new Map<string, string>();
   const storage = {
     get length() { return data.size; },
@@ -70,7 +71,7 @@ test('mirrored_item_persists_after_reload', () => {
     setItem: (key: string, value: string) => { data.set(key, value); },
   };
   expect(saveWorld(storage, world)).toBe(true);
-  expect(loadWorld(storage).decor.bedroom.furniture['my-sofa']).toMatchObject({ catalogId: 'berry-sofa', mirrored: true });
+  expect(loadWorld(storage).decor[decorKey('apartment', 'bedroom_main')].furniture['my-sofa']).toMatchObject({ catalogId: 'berry-sofa', mirrored: true });
 });
 
 test('fridge_has_exactly_eight_slots', () => {

@@ -1,26 +1,69 @@
 import { reconcileGiftItems } from './gifts';
 import { createInitialWorld } from './initial';
-import type { Character, WorldState } from './types';
+import type { Character, Placement, WorldItem, WorldState } from './types';
+
+function samePlacement(first: Placement, second: Placement): boolean {
+  if (first.kind !== second.kind) return false;
+  switch (first.kind) {
+    case 'surface':
+      return second.kind === 'surface' && first.building === second.building && first.roomId === second.roomId
+        && first.surfaceId === second.surfaceId && first.x === second.x && first.y === second.y;
+    case 'container':
+      return second.kind === 'container' && first.containerId === second.containerId && first.x === second.x && first.y === second.y;
+    case 'hand':
+    case 'worn':
+      return second.kind === first.kind && first.characterId === second.characterId && first.slot === second.slot;
+    case 'removed': return true;
+  }
+}
+
+function cloneItem(item: WorldItem): WorldItem {
+  return { ...item, placement: { ...item.placement } };
+}
+
+function cloneCharacter(character: Character): Character {
+  return {
+    ...character,
+    appearance: { ...character.appearance },
+    placement: { ...character.placement },
+  };
+}
 
 export function restoreWorld(world: WorldState): WorldState {
-  const restored = createInitialWorld();
-  for (const avatar of Object.values(world.characters)) {
-    if (!avatar.custom) continue;
-    const custom: Character = {
-      id: avatar.id,
-      name: avatar.name,
-      custom: true,
-      appearance: { ...avatar.appearance },
-      placement: { kind: 'drawer' },
-      expression: 'smile',
-    };
-    restored.characters = { ...restored.characters, [custom.id]: custom };
+  const initial = createInitialWorld();
+  const items = { ...initial.items };
+  for (const [id, item] of Object.entries(world.items)) {
+    const native = initial.items[id];
+    const movedSurfaceOrContainer = (item.placement.kind === 'surface' || item.placement.kind === 'container')
+      && (!native || !samePlacement(native.placement, item.placement));
+    if (!native || item.placement.kind === 'hand' || item.placement.kind === 'worn' || movedSurfaceOrContainer) {
+      items[id] = cloneItem(item);
+    }
+  }
+
+  const props = { ...initial.props };
+  for (const [id, prop] of Object.entries(world.props)) {
+    // Player-decor and inert non-native pack props survive; native-only scene props reset.
+    if (!Object.hasOwn(initial.props, id)) props[id] = { ...prop };
+  }
+
+  const characters = { ...initial.characters };
+  for (const [id, character] of Object.entries(world.characters)) {
+    if (character.custom || !Object.hasOwn(initial.characters, id)) characters[id] = cloneCharacter(character);
   }
 
   return reconcileGiftItems({
-    ...restored,
+    ...initial,
     screen: world.screen,
     soundEnabled: world.soundEnabled,
+    characters,
+    items,
+    props,
+    decor: Object.fromEntries(Object.entries(world.decor).map(([key, room]) => [key, {
+      ...room,
+      furniture: Object.fromEntries(Object.entries(room.furniture).map(([id, furniture]) => [id, { ...furniture }])),
+    }])),
+    secrets: { ...world.secrets },
     gifts: {
       ...world.gifts,
       claimedGiftIds: [...world.gifts.claimedGiftIds],

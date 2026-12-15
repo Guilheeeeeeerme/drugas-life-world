@@ -1,8 +1,16 @@
-export const buildingIds = ['apartment', 'market', 'salon', 'post'] as const;
+export const buildingIds = ['apartment', 'market', 'salon', 'post', 'school', 'care'] as const;
 export type BuildingId = typeof buildingIds[number];
+
+/** Scenes registered for play in the current wave; known save IDs may be wider. */
+export const playableBuildingIds = ['apartment', 'market', 'salon', 'post'] as const satisfies readonly BuildingId[];
+export type PlayableBuildingId = typeof playableBuildingIds[number];
 
 export const screens = ['title', 'map', 'creator', ...buildingIds] as const;
 export type Screen = typeof screens[number];
+
+export function isPlayableBuilding(screen: Screen): screen is PlayableBuildingId {
+  return (playableBuildingIds as readonly Screen[]).includes(screen);
+}
 
 export type LocalDay = `${number}-${number}-${number}`;
 export type HandSlot = 'left' | 'right';
@@ -69,6 +77,8 @@ export interface GiftPackage {
 export interface GiftState {
   claimedGiftIds: string[];
   lastClaimDay?: LocalDay;
+  /** Player-fired local-day offset; never a resource timer. */
+  dayOffset: number;
   packages: Record<string, GiftPackage>;
 }
 

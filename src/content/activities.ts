@@ -101,6 +101,6 @@ export const activityItems = [
   loose('market-cafe-cup', 'mug', 'market', 'shop', 'floor', 273, 24),
   loose('apartment-clothes', 'clothes', 'apartment', 'bathroom', 'floor', 121, 115),
   loose('apartment-dryer', 'hair-dryer', 'apartment', 'bathroom', 'sink', 38),
-  loose('apartment-guitar', 'guitar', 'apartment', 'bedroom', 'floor', 67, 92),
+  loose('apartment-guitar', 'guitar', 'apartment', 'bedroom_main', 'floor', 67, 92),
   loose('apartment-controller', 'game-controller', 'apartment', 'kitchen', 'floor', 322, 98),
 ];

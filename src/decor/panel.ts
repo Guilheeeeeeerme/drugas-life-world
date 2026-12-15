@@ -1,6 +1,7 @@
 import { decorCatalog, decorShapes, decorTabs, findDecor, type DecorTab } from '../content/decorCatalog';
 import type { GameController } from '../game/createGame';
 import { bindTouchAction } from '../ui/touchAction';
+import { decorKey } from '../world/packs';
 import type { WorldStore } from '../world/store';
 import { apartmentRooms, editRoom, type RoomEdit } from './editor';
 
@@ -77,7 +78,7 @@ export function mountDecor(host: HTMLElement, game: GameController, store: World
   panel.hidden = true;
 
   function renderSelection(): void {
-    const room = store.read().decor[roomId];
+    const room = store.read().decor[decorKey('apartment', roomId)];
     const furniture = Object.entries(room?.furniture ?? {});
     if (!furniture.some(([id]) => id === selected)) selected = undefined;
     const empty = new Option('Selecionar móvel', '');

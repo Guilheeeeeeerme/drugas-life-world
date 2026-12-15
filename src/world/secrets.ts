@@ -77,7 +77,7 @@ function tapDiscoveryProp(world: WorldState, propId: string, now: number): World
   if (world.screen === 'apartment') {
     if (propId === PICTURE_ID && prop.mode !== 1) return updateProp(world, propId, { mode: 1 });
     if (propId === BEDROOM_POT_ID && !Object.hasOwn(world.items, GOLD_KEY_ID)) {
-      const key = floorItem(GOLD_KEY_ID, 'gold-key', 'apartment', 'bedroom', 282, 45);
+      const key = floorItem(GOLD_KEY_ID, 'gold-key', 'apartment', 'bedroom_main', 282, 45);
       return { ...updateProp(world, propId, { mode: 1 }), items: { ...world.items, [key.id]: key } };
     }
   }

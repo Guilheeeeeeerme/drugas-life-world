@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://drugas-life-world.local/schemas/pack.schema.json",
+  "title": "Drugas Life World content pack",
+  "type": "object",
+  "required": ["packId", "schemaVersion", "enabled", "buildings", "fixtures"],
+  "additionalProperties": false,
+  "properties": {
+    "packId": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "schemaVersion": { "const": 1 },
+    "enabled": { "type": "boolean" },
+    "buildings": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "rooms"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+          "rooms": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" }
+          },
+          "navigation": {
+            "type": "object",
+            "required": ["kind", "elevatorPropId"],
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "const": "floor-bands" },
+              "elevatorPropId": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" }
+            }
+          }
+        }
+      }
+    },
+    "fixtures": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" }
+    }
+  }
+}

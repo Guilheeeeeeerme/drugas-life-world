@@ -128,7 +128,7 @@
       "placement": {
         "kind": "surface",
         "building": "apartment",
-        "roomId": "bedroom",
+        "roomId": "bedroom_main",
         "surfaceId": "floor",
         "x": 274,
         "y": 106
@@ -457,7 +457,7 @@
       "placement": {
         "kind": "surface",
         "building": "apartment",
-        "roomId": "bedroom",
+        "roomId": "bedroom_main",
         "surfaceId": "floor",
         "x": 67,
         "y": 92
@@ -914,6 +914,7 @@
   "secrets": {},
   "gifts": {
     "claimedGiftIds": [],
+    "dayOffset": 0,
     "packages": {}
   }
 }

@@ -1,11 +1,12 @@
 import { floorHeight, relocateFurnitureOccupants } from '../characters/characters';
 import { decorShapes, findDecor } from '../content/decorCatalog';
 import { ROOM_HEIGHT, ROOM_WIDTH } from '../game/camera';
+import { decorKey } from '../world/packs';
 import type { Furniture, RoomDecor, WorldState } from '../world/types';
 
 export const apartmentRooms = [
   { id: 'kitchen', name: 'Cozinha', icon: '🍳', x: 0 },
-  { id: 'bedroom', name: 'Quarto', icon: '🛏️', x: 360 },
+  { id: 'bedroom_main', name: 'Quarto', icon: '🛏️', x: 360 },
   { id: 'bathroom', name: 'Banheiro', icon: '🛁', x: 720 },
 ];
 
@@ -18,7 +19,7 @@ export type RoomEdit =
 const clamp = (value: number, min: number, max: number): number => Math.max(min, Math.min(max, value));
 
 function updateRoom(world: WorldState, roomId: string, room: RoomDecor): WorldState {
-  return { ...world, decor: { ...world.decor, [roomId]: room } };
+  return { ...world, decor: { ...world.decor, [decorKey('apartment', roomId)]: room } };
 }
 
 function placeFurniture(furniture: Furniture, x: number, y: number): Furniture | undefined {
@@ -33,7 +34,7 @@ function placeFurniture(furniture: Furniture, x: number, y: number): Furniture |
 
 export function editRoom(world: WorldState, roomId: string, edit: RoomEdit): WorldState {
   if (!apartmentRooms.some((room) => room.id === roomId)) return world;
-  const room: RoomDecor = world.decor[roomId] ?? { furniture: {} };
+  const room: RoomDecor = world.decor[decorKey('apartment', roomId)] ?? { furniture: {} };
   if (edit.kind === 'wall' || edit.kind === 'floor') {
     if (findDecor(edit.catalogId)?.shape !== edit.kind) return world;
     const key = edit.kind === 'wall' ? 'wallId' : 'floorId';

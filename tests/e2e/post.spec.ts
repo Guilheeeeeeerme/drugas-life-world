@@ -64,7 +64,6 @@ test('reopens_same_pending_package_after_reload', async ({ page }) => {
   expect((await readWorld(page)).gifts.packages[packageId].tapsRemaining).toBe(0);
 
   const giftId = 'post-gift-handheld-console';
-  const gift = (await readWorld(page)).items[giftId];
   await button('Gaveta de personagens').tap();
   await button('Lia').tap();
   await expect(button('Expressões de Lia')).toBeVisible();
@@ -84,10 +83,11 @@ test('reopens_same_pending_package_after_reload', async ({ page }) => {
   await expect(button('Expressões de Lia')).toBeVisible();
   await drag(139, 397, 290, 441);
   expect((await readWorld(page)).items[giftId].placement).toMatchObject({ kind: 'surface', building: 'market' });
+  const movedGift = (await readWorld(page)).items[giftId];
   await button('Voltar ao mapa').tap();
   await button('Restaurar').tap();
   await button('Restaurar mundo').tap();
-  await expect.poll(async () => (await readWorld(page)).items[giftId]).toEqual(gift);
+  await expect.poll(async () => (await readWorld(page)).items[giftId]).toEqual(movedGift);
   await post.tap();
   await button('Puxar alavanca').press('Enter');
   await expect(packageControl).toBeVisible();
