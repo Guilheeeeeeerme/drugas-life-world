@@ -1,14 +1,32 @@
 import { floorHeight, relocateFurnitureOccupants } from '../characters/characters';
+import { ELEVATOR_ID } from '../content/activities';
 import { decorShapes, findDecor } from '../content/decorCatalog';
-import { ROOM_HEIGHT, ROOM_WIDTH } from '../game/camera';
+import { homeBands, ROOM_HEIGHT, ROOM_WIDTH } from '../game/camera';
 import { decorKey } from '../world/packs';
 import type { Furniture, RoomDecor, WorldState } from '../world/types';
 
-export const apartmentRooms = [
-  { id: 'kitchen', name: 'Cozinha', icon: '🍳', x: 0 },
-  { id: 'bedroom_main', name: 'Quarto', icon: '🛏️', x: 360 },
-  { id: 'bathroom', name: 'Banheiro', icon: '🛁', x: 720 },
-];
+const roomChrome: Record<string, { name: string; icon: string }> = {
+  living: { name: 'Sala', icon: '🛋️' },
+  kitchen: { name: 'Cozinha', icon: '🍳' },
+  garden: { name: 'Jardim', icon: '🌱' },
+  bedroom_main: { name: 'Quarto', icon: '🛏️' },
+  bedroom_kids: { name: 'Quarto infantil', icon: '🎮' },
+  bathroom: { name: 'Banheiro', icon: '🛁' },
+};
+
+export const apartmentRooms = homeBands.flatMap((band) => band.rooms.map((room) => ({
+  ...room,
+  ...roomChrome[room.id],
+})));
+
+export function activeApartmentBand(world: WorldState): number {
+  return world.props[ELEVATOR_ID]?.mode === 1 ? 1 : 0;
+}
+
+export function activeApartmentRooms(world: WorldState): typeof apartmentRooms {
+  const active = homeBands[activeApartmentBand(world)].rooms.map(({ id }) => id);
+  return apartmentRooms.filter(({ id }) => active.includes(id));
+}
 
 export type RoomEdit =
   | { kind: 'add'; id: string; catalogId: string; x?: number; y?: number }

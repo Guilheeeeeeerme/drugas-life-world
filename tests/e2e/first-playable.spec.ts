@@ -46,7 +46,7 @@ test('shops_cooks_and_resumes_after_reload_on_mobile', async ({ page }) => {
   expect((await world()).items['market-cheese'].placement).toEqual({ kind: 'hand', characterId: 'lia', slot: 'right' });
   await button('Voltar ao mapa').tap();
   await expect(page.getByRole('heading', { name: 'Mapa do bairro' })).toBeVisible();
-  await button('Apartamento').tap();
+  await button('Home').tap();
   await expect(button('Expressões de Lia')).toHaveCount(0);
   await summon();
 

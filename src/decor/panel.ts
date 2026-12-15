@@ -3,7 +3,7 @@ import type { GameController } from '../game/createGame';
 import { bindTouchAction } from '../ui/touchAction';
 import { decorKey } from '../world/packs';
 import type { WorldStore } from '../world/store';
-import { apartmentRooms, editRoom, type RoomEdit } from './editor';
+import { activeApartmentRooms, apartmentRooms, editRoom, type RoomEdit } from './editor';
 
 function button(label: string, handler: () => void): HTMLButtonElement {
   const action = document.createElement('button');
@@ -78,6 +78,11 @@ export function mountDecor(host: HTMLElement, game: GameController, store: World
   panel.hidden = true;
 
   function renderSelection(): void {
+    const activeRooms = activeApartmentRooms(store.read());
+    if (!activeRooms.some(({ id }) => id === roomId)) {
+      roomId = activeRooms[0].id;
+      selected = undefined;
+    }
     const room = store.read().decor[decorKey('apartment', roomId)];
     const furniture = Object.entries(room?.furniture ?? {});
     if (!furniture.some(([id]) => id === selected)) selected = undefined;
@@ -89,7 +94,10 @@ export function mountDecor(host: HTMLElement, game: GameController, store: World
     mirror.disabled = !item;
     mirror.setAttribute('aria-pressed', String(Boolean(item?.mirrored)));
     remove.disabled = !item;
-    for (const [index, action] of roomButtons.entries()) action.setAttribute('aria-pressed', String(apartmentRooms[index].id === roomId));
+    for (const [index, action] of roomButtons.entries()) {
+      action.hidden = !activeRooms.some(({ id }) => id === apartmentRooms[index].id);
+      action.setAttribute('aria-pressed', String(apartmentRooms[index].id === roomId));
+    }
     for (const action of options.querySelectorAll('button[data-finish]')) {
       action.setAttribute('aria-pressed', String(action.getAttribute('data-finish') === room?.wallId || action.getAttribute('data-finish') === room?.floorId));
     }

@@ -58,6 +58,7 @@ export function activateProp(world: WorldState, propId: string, now = Date.now()
   if (!prop) return world;
   if (isDiscoveryProp(propId)) return applyDiscovery(world, { kind: 'prop-tapped', propId, now });
 
+  if (prop.kind === 'elevator') return updateProp(world, propId, { ...prop, mode: prop.mode === 1 ? 0 : 1 });
   if (prop.kind === 'microwave' || prop.kind === 'flush') {
     if (prop.until !== undefined && now < prop.until) return world;
     return updateProp(world, propId, { kind: prop.kind, mode: 1, until: now + (prop.kind === 'microwave' ? 3_000 : 1_200) });

@@ -1,24 +1,26 @@
 import { expect, test, type Page } from '@playwright/test';
+import { sceneViewport } from '../../src/game/camera';
 import { WORLD_SAVE_KEY } from '../../src/world/persistence';
 import type { WorldState } from '../../src/world/types';
 
 test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
 async function openApartment(page: Page) {
-  return openBuilding(page, 'Apartamento', 1080);
+  return openBuilding(page, 'Home', 1080, 360, 1);
 }
 
-async function openBuilding(page: Page, name: string, worldWidth: number) {
+async function openBuilding(page: Page, name: string, worldWidth: number, roomX = 0, roomIndex = 0) {
   await page.goto('./');
   await page.getByRole('button', { name: 'Jogar', exact: true }).tap();
   await page.getByRole('button', { name, exact: true }).tap();
   const canvas = page.locator('.scene-host canvas');
   await expect(canvas).toBeVisible();
   const bounds = (await canvas.boundingBox())!;
-  const scale = Math.min(bounds.width / 360, bounds.height / 500);
+  const viewport = sceneViewport(bounds.width, bounds.height, worldWidth);
+  const cameraX = roomIndex * viewport.maxScroll / 2;
   return (x: number, y: number) => ({
-    x: Math.round(bounds.x + Math.max(0, (bounds.width - worldWidth * scale) / 2) + x * scale),
-    y: Math.round(bounds.y + (bounds.height - 500 * scale) / 2 + y * scale),
+    x: Math.round(bounds.x + viewport.offsetX + (roomX + x - cameraX) * viewport.scale),
+    y: Math.round(bounds.y + viewport.offsetY + y * viewport.scale),
   });
 }
 
@@ -136,6 +138,8 @@ test('room_switches_stay_outside_the_canvas_and_hide_when_all_rooms_fit', async 
   await openApartment(page);
   const canvas = page.locator('.scene-host canvas');
   const bedroom = page.getByRole('button', { name: 'Quarto', exact: true });
+  await page.getByRole('button', { name: 'Sala', exact: true }).tap();
+  await page.getByRole('button', { name: 'Elevador', exact: true }).press('Enter');
   const canvasBox = (await canvas.boundingBox())!;
   const buttonBox = (await bedroom.boundingBox())!;
   expect(buttonBox.y).toBeGreaterThanOrEqual(canvasBox.y + canvasBox.height);

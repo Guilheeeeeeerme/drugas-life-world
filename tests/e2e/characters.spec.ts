@@ -27,7 +27,7 @@ test('portrait touch transfers one resident with worn gear, held food and packed
   };
 
   await button('Jogar').tap();
-  await button('Apartamento').tap();
+  await button('Home').tap();
   await expect(canvas).toBeVisible();
   await button('Gaveta de personagens').tap();
   await expect(page.getByRole('group', { name: 'Retratos' }).getByRole('button')).toHaveCount(6);
@@ -78,6 +78,6 @@ test('portrait touch transfers one resident with worn gear, held food and packed
   await page.reload();
   await expect(button('Expressões de Lia')).toBeVisible();
   await button('Voltar ao mapa').tap();
-  await button('Apartamento').tap();
+  await button('Home').tap();
   await expect(button('Expressões de Lia')).toHaveCount(0);
 });

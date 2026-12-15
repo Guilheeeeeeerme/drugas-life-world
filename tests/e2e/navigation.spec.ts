@@ -16,14 +16,14 @@ test('opens_map_from_title_on_mobile', async ({ page }) => {
   expect(await fitsViewport()).toBe(true);
 
   await play.tap();
-  const apartment = page.getByRole('button', { name: 'Apartamento', exact: true });
+  const apartment = page.getByRole('button', { name: 'Home', exact: true });
   const market = page.getByRole('button', { name: 'Mercadinho', exact: true });
   await expect(apartment).toBeVisible();
   await expect(market).toBeVisible();
   expect(await fitsViewport()).toBe(true);
 
   await apartment.tap();
-  await expect(page.getByRole('heading', { name: 'Apartamento' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Home' })).toBeVisible();
   const back = page.getByRole('button', { name: 'Voltar ao mapa' });
   await page.keyboard.press('Tab');
   await expect(back).toBeFocused();

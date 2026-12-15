@@ -32,6 +32,7 @@ export interface SceneLayout {
   rooms: Room[];
   zones: DropZone[];
   props: SceneProp[];
+  bands?: readonly SceneLayout[];
   draw(g: Phaser.GameObjects.Graphics, world: WorldState): void;
 }
 

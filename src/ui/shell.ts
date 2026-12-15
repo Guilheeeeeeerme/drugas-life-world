@@ -15,7 +15,7 @@ interface ShellActions {
 }
 
 const buildings: Record<BuildingId, string> = {
-  apartment: 'Apartamento',
+  apartment: 'Home',
   market: 'Mercadinho',
   salon: 'Salão',
   post: 'Correio',

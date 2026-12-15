@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { sceneViewport } from '../../src/game/camera';
 import { WORLD_SAVE_KEY } from '../../src/world/persistence';
 import type { WorldState } from '../../src/world/types';
 
@@ -54,15 +55,19 @@ test('carries the bedroom key to the safe and takes the mascot to the market', a
   const world = (): Promise<WorldState> =>
     page.evaluate((key) => JSON.parse(localStorage.getItem(key)!).world, WORLD_SAVE_KEY);
   await button('Jogar').tap();
-  await button('Apartamento').tap();
+  await button('Home').tap();
   await expect(canvas).toBeVisible();
 
+  let roomX = 360;
+  let roomIndex = 1;
+  let worldWidth = 1080;
   const point = async (x: number, y: number) => {
     const box = (await canvas.boundingBox())!;
-    const scale = Math.min(box.width / 360, box.height / 500);
+    const viewport = sceneViewport(box.width, box.height, worldWidth);
+    const cameraX = roomIndex * viewport.maxScroll / 2;
     return {
-      x: Math.round(box.x + x * scale),
-      y: Math.round(box.y + (box.height - 500 * scale) / 2 + y * scale),
+      x: Math.round(box.x + viewport.offsetX + (roomX + x - cameraX) * viewport.scale),
+      y: Math.round(box.y + viewport.offsetY + y * viewport.scale),
     };
   };
   const tap = async (x: number, y: number) => {
@@ -83,6 +88,10 @@ test('carries the bedroom key to the safe and takes the mascot to the market', a
 
   await tap(242, 115);
   await expect(button('Cofre')).toHaveAttribute('aria-expanded', 'false');
+  await button('Sala').tap();
+  await button('Elevador').press('Enter');
+  roomX = 0;
+  roomIndex = 0;
   await button('Quarto').tap();
   await tap(326, 327);
   expect((await world()).items['apartment-secret-key']?.kind).toBe('gold-key');
@@ -90,6 +99,9 @@ test('carries the bedroom key to the safe and takes the mascot to the market', a
   await drag(282, 368, 139, 386);
   expect((await world()).items['apartment-secret-key'].placement).toEqual({ kind: 'hand', characterId: 'lia', slot: 'left' });
 
+  await button('Elevador').press('Enter');
+  roomX = 360;
+  roomIndex = 1;
   await button('Cozinha').tap();
   await expect(button('Cozinha')).toHaveAttribute('aria-pressed', 'true');
   await summonLia();
@@ -105,6 +117,9 @@ test('carries the bedroom key to the safe and takes the mascot to the market', a
 
   await button('Voltar ao mapa').tap();
   await button('Mercadinho').tap();
+  roomX = 0;
+  roomIndex = 0;
+  worldWidth = 360;
   await summonLia();
   expect((await world()).characters.lia.placement).toMatchObject({ building: 'market' });
   expect((await world()).items[pet.id]).toEqual(pet);

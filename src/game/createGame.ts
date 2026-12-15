@@ -1,9 +1,10 @@
 import Phaser from 'phaser';
+import { ELEVATOR_ID } from '../content/activities';
 import { isMascot } from '../world/secrets';
 import type { DropRejectReason } from '../world/diagnostics';
 import type { WorldStore } from '../world/store';
 import type { BuildingId, WorldItem, WorldState } from '../world/types';
-import { ROOM_HEIGHT, ROOM_WIDTH, sceneViewport } from './camera';
+import { elevatorTargets, ROOM_HEIGHT, ROOM_WIDTH, sceneViewport } from './camera';
 import { contains, resolveDropWithDiagnostics, targetBelowPointer, type Bounds, type DropTarget, type Point } from './drop';
 import { bindGesture } from './gesture';
 import { drawItem } from './itemArt';
@@ -91,7 +92,10 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
   parent.append(stage, propControls, actorControls, nav);
 
   let building: BuildingId | undefined;
+  let buildingLayout: SceneLayout | undefined;
   let layout: SceneLayout | undefined;
+  let activeBand = 0;
+  let focusedRoomId: string | undefined;
   let cameraX = 0;
   let viewport = sceneViewport(1, 1, ROOM_WIDTH);
   let backdrop: Phaser.GameObjects.Graphics | undefined;
@@ -149,6 +153,10 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
     gesture?.cancel();
     game.scale.resize(width, height);
     viewport = sceneViewport(width, height, worldWidth);
+    if (focusedRoomId && layout) {
+      const index = layout.rooms.findIndex(({ id }) => id === focusedRoomId);
+      if (index >= 0) cameraX = index * viewport.maxScroll / Math.max(1, layout.rooms.length - 1);
+    }
     pan(cameraX);
   }
 
@@ -159,7 +167,8 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
       layer?.setPosition(viewport.offsetX - cameraX * viewport.scale, viewport.offsetY);
     }
     const lastRoom = (layout?.rooms.length ?? 1) - 1;
-    const selected = viewport.maxScroll ? Math.round(cameraX / viewport.maxScroll * lastRoom) : 0;
+    const focusedIndex = layout?.rooms.findIndex(({ id }) => id === focusedRoomId) ?? -1;
+    const selected = focusedIndex >= 0 ? focusedIndex : viewport.maxScroll ? Math.round(cameraX / viewport.maxScroll * lastRoom) : 0;
     let index = 0;
     for (const button of nav.querySelectorAll('button')) {
       button.setAttribute('aria-pressed', String(index++ === selected));
@@ -175,6 +184,7 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
   function currentRoom(): Room | undefined {
     const rooms = layout?.rooms;
     if (!rooms) return;
+    if (focusedRoomId) return rooms.find(({ id }) => id === focusedRoomId);
     const index = viewport.maxScroll ? Math.round(cameraX / viewport.maxScroll * (rooms.length - 1)) : 0;
     return rooms[index];
   }
@@ -184,6 +194,7 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
     if (!rooms) return;
     const index = rooms.findIndex((room) => room.id === id);
     if (index >= 0) {
+      focusedRoomId = id;
       gesture?.cancel();
       pan(index * viewport.maxScroll / Math.max(1, rooms.length - 1));
     }
@@ -262,6 +273,25 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
 
   function sceneProps(): SceneProp[] {
     return [...layout?.props ?? [], ...furniture.filter((view) => view.interactive).map((view) => view.prop)];
+  }
+
+  function syncBand(world: WorldState): void {
+    const bands = buildingLayout?.bands;
+    if (!bands) return;
+    const nextBand = world.props[ELEVATOR_ID]?.mode === 1 ? 1 : 0;
+    if (nextBand === activeBand && layout === bands[nextBand]) return;
+    activeBand = nextBand;
+    layout = bands[nextBand];
+    cameraX = 0;
+    focusedRoomId = undefined;
+    bounce = undefined;
+    decor = undefined;
+    gesture?.cancel();
+    updateNavigation();
+    syncFurniture(world);
+    redrawBackdrop();
+    resize();
+    focusRoom(elevatorTargets[nextBand].destinationRoomId);
   }
 
   function syncFurniture(world: WorldState): void {
@@ -402,6 +432,7 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
 
   function move(screenPoint: Point, origin: Point): void {
     if (pick?.kind === 'pan') {
+      focusedRoomId = undefined;
       pan(pick.scroll - (screenPoint.x - origin.x) / viewport.scale);
     } else if (pick?.kind === 'item' || pick?.kind === 'actor' || pick?.kind === 'furniture') {
       const point = toScene(screenPoint);
@@ -518,13 +549,12 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
     for (const room of rooms) {
       const button = document.createElement('button');
       button.type = 'button';
-      if (room.icon) {
-        const icon = document.createElement('span');
-        icon.setAttribute('aria-hidden', 'true');
-        icon.textContent = room.icon;
-        button.append(icon);
-      }
-      button.append(room.name);
+      button.setAttribute('aria-label', room.name);
+      button.title = room.name;
+      const icon = document.createElement('span');
+      icon.setAttribute('aria-hidden', 'true');
+      icon.textContent = room.icon ?? '•';
+      button.append(icon);
       button.addEventListener('click', () => focusRoom(room.id));
       nav.append(button);
     }
@@ -548,6 +578,7 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
   observer.observe(parent);
   const unsubscribe = store.subscribe((world) => {
     dirty = true;
+    syncBand(world);
     syncFurniture(world);
     positionPropControls(world);
     positionActorControls(world);
@@ -558,19 +589,25 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
       if (building === nextBuilding) return;
       gesture?.cancel();
       building = nextBuilding;
-      layout = layouts[nextBuilding];
+      buildingLayout = layouts[nextBuilding];
+      activeBand = buildingLayout?.bands ? (store.read().props[ELEVATOR_ID]?.mode === 1 ? 1 : 0) : 0;
+      layout = buildingLayout?.bands?.[activeBand] ?? buildingLayout;
       stage.hidden = !layout;
       cameraX = 0;
+      focusedRoomId = undefined;
       bounce = undefined;
       updateNavigation();
       decor = undefined;
       syncFurniture(store.read());
       resize();
+      if (buildingLayout?.bands) focusRoom(activeBand === 0 ? 'kitchen' : 'bedroom_main');
     },
     hide() {
       gesture?.cancel();
       building = undefined;
+      buildingLayout = undefined;
       layout = undefined;
+      focusedRoomId = undefined;
     },
     refresh() {
       dirty = true;
@@ -602,7 +639,7 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
       positionPropControls(store.read());
     },
     summonPoint() {
-      const midpoint = cameraX + ROOM_WIDTH / 2;
+      const midpoint = (currentRoom()?.x ?? cameraX) + ROOM_WIDTH / 2;
       const x = Math.min((layout?.rooms.length ?? 1) * ROOM_WIDTH - 40, midpoint);
       return { x, y: 410 };
     },

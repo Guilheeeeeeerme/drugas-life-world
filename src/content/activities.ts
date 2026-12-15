@@ -6,6 +6,7 @@ export const PICTURE_ID = 'apartment-kitchen-picture';
 export const BEDROOM_POT_ID = 'apartment-bedroom-plant';
 export const MARKET_PLANT_ID = 'market-plant';
 export const MARKET_COLOR_IDS = ['market-blue', 'market-yellow', 'market-red'] as const;
+export const ELEVATOR_ID = 'apartment-elevator';
 
 export interface Activity {
   id: string;

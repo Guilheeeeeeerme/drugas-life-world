@@ -901,6 +901,10 @@
     "apartment-kitchen-cooker": {
       "kind": "cooker"
     },
+    "apartment-elevator": {
+      "kind": "elevator",
+      "mode": 0
+    },
     "salon-chair-main": {
       "kind": "salon-chair"
     },

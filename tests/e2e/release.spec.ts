@@ -5,7 +5,7 @@ import fixture from '../fixtures/first-playtest-cooked.json' with { type: 'json'
 
 test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
-const buildings = ['Apartamento', 'Mercadinho', 'Salão', 'Correio'];
+const buildings = ['Home', 'Mercadinho', 'Salão', 'Correio'];
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 
 async function trackAudio(page: Page, resumeDelay = 0) {
@@ -107,7 +107,7 @@ test('photo_mode_can_always_exit', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('./');
   await button(page, 'Jogar').tap();
-  await button(page, 'Apartamento').tap();
+  await button(page, 'Home').tap();
   const enter = button(page, 'Modo foto');
   const exit = button(page, 'Sair do modo foto');
   const drawer = button(page, 'Gaveta de personagens');
@@ -173,7 +173,7 @@ test('loads_first_playtest_save_in_full_mvp', async ({ page }) => {
   }, { key: WORLD_SAVE_KEY, save: fixture });
   await page.goto('./');
   await expect(page.getByRole('button', { name: 'Expressões de Lia' })).toHaveCount(1);
-  for (const building of ['Salão', 'Correio', 'Apartamento']) {
+  for (const building of ['Salão', 'Correio', 'Home']) {
     await button(page, 'Voltar ao mapa').tap();
     await button(page, building).tap();
     await expect(page.getByRole('heading', { name: building, exact: true })).toBeVisible();

@@ -1,5 +1,5 @@
 import { createResidents } from '../characters/characters';
-import { activityItems, initialActivityProps, shelfStock } from '../content/activities';
+import { activityItems, ELEVATOR_ID, initialActivityProps, shelfStock } from '../content/activities';
 import { SALON_CHAIR_IDS, SALON_FITTING_ID, SALON_WASH_ID, salonClothes, salonDyes, salonTools } from '../content/avatarCatalog';
 import { initialDiscoveryProps } from './secrets';
 import type { BuildingId, WorldItem, WorldState } from './types';
@@ -42,6 +42,7 @@ export function createInitialWorld(): WorldState {
       [CABINET_ID]: { kind: 'cabinet', open: false },
       [FRIDGE_ID]: { kind: 'fridge', open: false },
       [COOKER_ID]: { kind: 'cooker' },
+      [ELEVATOR_ID]: { kind: 'elevator', mode: 0 },
       [SALON_CHAIR_IDS[0]]: { kind: 'salon-chair' },
       [SALON_CHAIR_IDS[1]]: { kind: 'salon-chair' },
       [SALON_WASH_ID]: { kind: 'salon-wash' },

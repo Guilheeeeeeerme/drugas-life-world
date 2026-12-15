@@ -158,7 +158,16 @@ function migrateLegacyWorld(value: unknown): unknown {
     return [decorKey('apartment', key === 'bedroom' ? 'bedroom_main' : key), room];
   })) : value.decor;
   const gifts = isRecord(value.gifts) ? { ...value.gifts, dayOffset: value.gifts.dayOffset ?? 0 } : value.gifts;
-  return { ...value, characters, items, decor, gifts };
+  const props = isRecord(value.props) ? { ...value.props } : value.props;
+  if (isRecord(props)) {
+    const upper = isRecord(characters) && Object.values(characters).some((character) => {
+      if (!isRecord(character) || !isRecord(character.placement)) return false;
+      return character.placement.kind === 'room' && character.placement.building === 'apartment'
+        && ['bedroom', 'bedroom_main', 'bedroom_kids', 'bathroom'].includes(String(character.placement.roomId));
+    });
+    props['apartment-elevator'] = { kind: 'elevator', mode: upper ? 1 : 0 };
+  }
+  return { ...value, characters, items, decor, gifts, props };
 }
 
 function byteLength(raw: string): number {

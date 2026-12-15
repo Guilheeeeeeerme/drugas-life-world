@@ -64,7 +64,7 @@ test('pan_changes_which_room_receives_catalog_edits', async ({ page }) => {
   const button = (name: string) => page.getByRole('button', { name, exact: true });
   await page.goto('./');
   await button('Jogar').tap();
-  await button('Apartamento').tap();
+  await button('Home').tap();
   await button('Decorar').tap();
   const canvas = page.locator('.scene-stage canvas');
   await expect(canvas).toBeVisible();
@@ -79,9 +79,9 @@ test('pan_changes_which_room_receives_catalog_edits', async ({ page }) => {
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await button('Rosa listrada').tap();
   const { decor }: WorldState = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!).world, WORLD_SAVE_KEY);
-  expect(decor['apartment:bedroom_main']?.wallId).toBe('pink-stripe');
+  expect(decor['apartment:garden']?.wallId).toBe('pink-stripe');
   expect(decor['apartment:kitchen']).toBeUndefined();
-  await expect(button('Quarto')).toHaveAttribute('aria-pressed', 'true');
+  await expect(button('Jardim')).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('decoration_exit_restores_actor_visibility', async ({ page }) => {
@@ -91,7 +91,7 @@ test('decoration_exit_restores_actor_visibility', async ({ page }) => {
 
   await page.goto('./');
   await button('Jogar').tap();
-  await button('Apartamento').tap();
+  await button('Home').tap();
   await button('Gaveta de personagens').tap();
   await button('Lia').tap();
   await expect(button('Expressões de Lia')).toBeVisible();
@@ -111,6 +111,8 @@ test('decoration_exit_restores_actor_visibility', async ({ page }) => {
   await button('Concluir decoração').tap();
   await expect(button('Expressões de Lia')).toBeVisible();
   await expect(button('Gaveta de personagens')).toBeVisible();
+  await button('Sala').tap();
+  await button('Elevador').press('Enter');
   await button('Quarto').tap();
   await expect(button('Quarto')).toHaveAttribute('aria-pressed', 'true');
   await button('Gaveta de personagens').tap();
@@ -125,7 +127,7 @@ test('apartment_storage_and_microwave_work_through_the_scene', async ({ page }) 
 
   await page.goto('./');
   await button('Jogar').tap();
-  await button('Apartamento').tap();
+  await button('Home').tap();
   await button('Decorar').tap();
   await page.getByRole('tab', { name: 'Armários e estantes' }).tap();
   await button('Armário menta').tap();
