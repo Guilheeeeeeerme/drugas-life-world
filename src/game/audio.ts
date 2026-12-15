@@ -20,24 +20,41 @@ export interface GameAudio {
   play(cue: SoundCue): void;
 }
 
+const maxUnlockWait = 350;
+
 export function createAudio(): GameAudio {
   let context: AudioContext | undefined;
   let muted = false;
+  let resuming: { expiresAt: number } | undefined;
+  let pending: { cue: SoundCue; expiresAt: number } | undefined;
   const active = new Set<OscillatorNode>();
 
-  return {
+  const audio: GameAudio = {
     async unlock() {
       if (muted || !globalThis.AudioContext) return;
+      let attempt: typeof resuming;
       try {
         context ??= new AudioContext();
-        if (context.state !== 'running') await context.resume();
+        if (context.state === 'running') return;
+        attempt = { expiresAt: performance.now() + maxUnlockWait };
+        resuming = attempt;
+        await context.resume();
+        if (resuming === attempt && pending && performance.now() <= pending.expiresAt) {
+          audio.play(pending.cue);
+        }
       } catch {
         // A later gesture can try again if the browser blocked audio.
+      } finally {
+        if (attempt && resuming === attempt) {
+          resuming = undefined;
+          pending = undefined;
+        }
       }
     },
     setMuted(value) {
       muted = value;
       if (!muted) return;
+      pending = undefined;
       for (const note of active) {
         note.disconnect();
         note.stop();
@@ -45,7 +62,15 @@ export function createAudio(): GameAudio {
       active.clear();
     },
     play(cue) {
-      if (muted || context?.state !== 'running' || active.size > 0) return;
+      if (muted || document.hidden || active.size > 0) return;
+      if (context?.state !== 'running') {
+        const now = performance.now();
+        if (resuming && now <= resuming.expiresAt && (!pending || now > pending.expiresAt)) {
+          pending = { cue, expiresAt: resuming.expiresAt };
+        }
+        return;
+      }
+      pending = undefined;
       const start = context.currentTime;
       for (const [index, frequency] of cues[cue].entries()) {
         const onset = start + index * (cue === 'guitar' ? 0.032 : 0.055);
@@ -69,4 +94,5 @@ export function createAudio(): GameAudio {
       }
     },
   };
+  return audio;
 }

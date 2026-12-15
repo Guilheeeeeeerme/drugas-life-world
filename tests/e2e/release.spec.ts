@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { sceneViewport } from '../../src/game/camera';
 import { WORLD_SAVE_KEY } from '../../src/world/persistence';
 import fixture from '../fixtures/first-playtest-cooked.json' with { type: 'json' };
 
@@ -7,8 +8,8 @@ test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true
 const buildings = ['Apartamento', 'Mercadinho', 'Salão', 'Correio'];
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 
-test('mute_persists_after_reload', async ({ page }) => {
-  await page.addInitScript(() => {
+async function trackAudio(page: Page, resumeDelay = 0) {
+  await page.addInitScript((resumeDelay) => {
     const counts = document.createElement('meta');
     counts.id = 'audio-counts';
     const appendCounts = () => document.head.append(counts);
@@ -20,19 +21,39 @@ test('mute_persists_after_reload', async ({ page }) => {
     if (!Audio) return;
 
     window.AudioContext = class extends Audio {
+      private pendingResume = resumeDelay > 0;
+      private updateState = () => { counts.dataset.state = this.state; };
+
       constructor() {
         super();
         counts.dataset.contexts = String(Number(counts.dataset.contexts) + 1);
+        this.updateState();
+        this.addEventListener('statechange', this.updateState);
+      }
+      get state(): AudioContextState {
+        return this.pendingResume ? 'suspended' : super.state;
+      }
+      async resume() {
+        await Promise.all([
+          super.resume(),
+          new Promise<void>((resolve) => setTimeout(resolve, resumeDelay)),
+        ]);
+        this.pendingResume = false;
+        this.updateState();
       }
       createOscillator() {
         counts.dataset.notes = String(Number(counts.dataset.notes) + 1);
         return super.createOscillator();
       }
     };
-  });
+  }, resumeDelay);
+  return page.locator('#audio-counts');
+}
+
+test('mute_persists_after_reload', async ({ page }) => {
+  const counts = await trackAudio(page);
   await page.goto('./');
   const sound = button(page, 'Som');
-  const counts = page.locator('#audio-counts');
   await expect(counts).toHaveAttribute('data-contexts', '0');
   await sound.tap();
   await expect(sound).toHaveAttribute('aria-pressed', 'false');
@@ -54,6 +75,32 @@ test('mute_persists_after_reload', async ({ page }) => {
   await expect(sound).toHaveAttribute('aria-pressed', 'true');
   await expect(counts).toHaveAttribute('data-contexts', '0');
   await expect(counts).toHaveAttribute('data-notes', '0');
+});
+
+test('plays_package_cue_on_first_touch_after_direct_resume', async ({ page }) => {
+  const counts = await trackAudio(page, 100);
+  await page.addInitScript(({ key, save }) => {
+    if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(save));
+  }, { key: WORLD_SAVE_KEY, save: { ...fixture, world: { ...fixture.world, screen: 'post' } } });
+  await page.goto('./');
+  await expect(page.getByRole('heading', { name: 'Correio', exact: true })).toBeVisible();
+  const canvas = page.locator('.scene-stage canvas');
+  await expect(canvas).toBeVisible();
+  const bounds = (await canvas.boundingBox())!;
+  const { scale, offsetX, offsetY } = sceneViewport(bounds.width, bounds.height, 360);
+  await expect(counts).toHaveAttribute('data-contexts', '0');
+  await expect(counts).toHaveAttribute('data-notes', '0');
+
+  await page.touchscreen.tap(
+    Math.round(bounds.x + offsetX + 300 * scale),
+    Math.round(bounds.y + offsetY + 252 * scale),
+  );
+  await expect(page.getByRole('status')).toHaveText('Toque três vezes na caixa para abrir.');
+  if (await counts.getAttribute('data-supported') === 'true') {
+    await expect(counts).toHaveAttribute('data-contexts', '1');
+    await expect(counts).toHaveAttribute('data-state', 'running');
+    await expect(counts).toHaveAttribute('data-notes', '3');
+  }
 });
 
 test('photo_mode_can_always_exit', async ({ page }) => {
