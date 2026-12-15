@@ -1,0 +1,10 @@
+{
+    "name": "Drugas.Presentation",
+    "rootNamespace": "Drugas.Presentation",
+    "references": [
+        "Drugas.Domain",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "autoReferenced": true
+}

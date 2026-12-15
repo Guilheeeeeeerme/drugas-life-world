@@ -3,6 +3,7 @@
     "rootNamespace": "",
     "references": [
         "Drugas.Domain",
+        "Drugas.Presentation",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],
