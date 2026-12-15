@@ -34,3 +34,11 @@ npm run preview
 ```
 
 O GitHub Actions publica `dist/` no GitHub Pages após a checagem de tipos, os testes unitários e o build na `main`. Consulte [ASSETS.md](ASSETS.md) para saber como a arte do jogo é renderizada.
+
+## Vibe lab vs Unity ship
+
+- **Vibe lab:** this Vite + Phaser app — fast HMR, Playwright (`npm run test:e2e`).
+- **Ship:** `unity/DrugasLifeWorld` — native iOS/Android/PC.
+- Shared contracts live in `shared/` (tokens, fixtures, geometry). Promote lab → Unity only after tests on the lab side pass.
+
+Agent workflow: [AGENTS.md](AGENTS.md).
