@@ -1,0 +1,17 @@
+{
+  "artStyleVersion": "1.0.0",
+  "figureInk": "#2a1f2e",
+  "figureStroke": 2,
+  "propInk": "#2a1f2e",
+  "propStroke": 1.5,
+  "archInk": "#1a1420",
+  "archStroke": 2,
+  "palette": {
+    "wall": "#3d2a55",
+    "trim": "#1f1630",
+    "floor": "#5c3d2e",
+    "accent": "#6b3fa0",
+    "cream": "#f6efe6",
+    "skinFallback": "#f2ad8b"
+  }
+}

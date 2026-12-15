@@ -1,6 +1,9 @@
 import type Phaser from 'phaser';
+import { hexToPhaserColor, loadStyleTokens } from '../../style/tokens';
 import type { BuildingId, WorldState } from '../../world/types';
 import type { DropZone, Bounds, Point } from '../drop';
+
+const styleTokens = loadStyleTokens();
 
 export interface Room {
   id: string;
@@ -25,17 +28,17 @@ export interface SceneLayout {
   draw(g: Phaser.GameObjects.Graphics): void;
 }
 
-export const INK = 0x53374d;
+export const INK = hexToPhaserColor(styleTokens.figureInk);
 export const CREAM = 0xfff6df;
 
 export function rect(g: Phaser.GameObjects.Graphics, x: number, y: number, w: number, h: number, color: number, r = 0, edge?: number): void {
   g.fillStyle(color).fillRoundedRect(x, y, w, h, r);
-  if (edge !== undefined) g.lineStyle(2, edge).strokeRoundedRect(x, y, w, h, r);
+  if (edge !== undefined) g.lineStyle(styleTokens.figureStroke, edge).strokeRoundedRect(x, y, w, h, r);
 }
 
 export function oval(g: Phaser.GameObjects.Graphics, x: number, y: number, w: number, h: number, color: number, edge?: number): void {
   g.fillStyle(color).fillEllipse(x, y, w, h);
-  if (edge !== undefined) g.lineStyle(2, edge).strokeEllipse(x, y, w, h);
+  if (edge !== undefined) g.lineStyle(styleTokens.figureStroke, edge).strokeEllipse(x, y, w, h);
 }
 
 export function line(g: Phaser.GameObjects.Graphics, color: number, width: number, ...points: Point[]): void {
