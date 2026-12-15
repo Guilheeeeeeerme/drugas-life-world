@@ -1,17 +1,63 @@
+import { MARKET_PLANT_ID, marketActivities } from '../../content/activities';
 import { hexToPhaserColor, paletteColor, roomPalette } from '../../style/tokens';
-import { interior, line, oval, plant, rect, surface, windowArt, type SceneLayout } from './layout';
+import { BALLOON_BUTTON_ID, BALLOON_DURATION, MARKET_COMPARTMENT_ID } from '../../world/secrets';
+import { activityProps, activityZones } from './activityArt';
+import { CREAM, INK, container, interior, line, oval, plant, rect, surface, windowArt, type SceneLayout } from './layout';
 
 const P = (name: string) => hexToPhaserColor(paletteColor(name));
 
 export const market: SceneLayout = {
   rooms: [{ id: 'shop', name: 'Mercadinho', x: 0 }],
-  props: [],
+  props: [
+    ...activityProps(marketActivities),
+    {
+      id: MARKET_COMPARTMENT_ID, name: 'Compartimento secreto',
+      bounds: { x: 70, y: 44, width: 102, height: 45 },
+      draw(g, world) {
+        const { open, mode = 0 } = world.props[MARKET_COMPARTMENT_ID] ?? {};
+        if (open) {
+          rect(g, 70, 39, 102, 52, 0x8a5f69, 8, INK);
+          rect(g, 73, 46, 97, 40, 0x634c61, 5);
+          rect(g, 73, 81, 97, 5, 0xf4bd87, 3);
+        } else {
+          for (const [index, color] of [0x74a8d8, 0xffcd70, 0xe8838c].entries()) {
+            oval(g, 106 + 15 * index, 66, 12, 12, index < mode ? color : 0xc4987f, INK);
+          }
+        }
+      },
+    },
+    {
+      id: BALLOON_BUTTON_ID, name: 'Botão de balões',
+      bounds: { x: 312, y: 370, width: 46, height: 38 },
+      handle: { x: 312, y: 370, width: 46, height: 38 },
+      visible: (world) => world.props[MARKET_PLANT_ID]?.mode === 1,
+      animated: (world) => world.props[BALLOON_BUTTON_ID]?.until !== undefined,
+      draw(g, world, time) {
+        oval(g, 335, 389, 37, 27, 0xe9b5bb, INK);
+        oval(g, 335, 386, 16, 17, 0xe9859c, INK);
+        line(g, INK, 1.5, { x: 335, y: 394 }, { x: 331, y: 399 });
+        const until = world.props[BALLOON_BUTTON_ID]?.until;
+        if (until === undefined) return;
+        const rise = time === 0 ? 0.35 : Math.max(0, Math.min(1, 1 - (until - Date.now()) / BALLOON_DURATION));
+        for (const [i, color] of [0xed93aa, 0x91ced8, 0xf9cf7e, 0xbaa1d9, 0x9ed3aa].entries()) {
+          const x = 315 - i * 31 + Math.sin(9 * rise + i) * 8;
+          const y = 353 - rise * 395 + (i % 2) * 32;
+          oval(g, x, y, 26, 35, color, INK);
+          oval(g, x - 5, y - 6, 6, 9, CREAM);
+          line(g, INK, 1.5, { x, y: y + 17 }, { x: x - 4, y: y + 26 }, { x, y: y + 33 });
+        }
+      },
+    },
+  ],
   zones: [
     surface('market', 'shop', 'floor', 0, 319, 360, 179),
     surface('market', 'shop', 'upper-shelf', 21, 183, 192, 9),
     surface('market', 'shop', 'middle-shelf', 21, 229, 192, 9),
     surface('market', 'shop', 'lower-shelf', 21, 276, 192, 9),
+    surface('market', 'shop', 'pantry-shelf', 13, 333, 210, 12),
     surface('market', 'shop', 'checkout', 242, 290, 109, 13),
+    container(MARKET_COMPARTMENT_ID, 73, 46, 97, 40),
+    ...activityZones(marketActivities),
   ],
   draw(g) {
     const c = roomPalette('market');
@@ -35,6 +81,8 @@ export const market: SceneLayout = {
       rect(g, 18, y - 3, 198, 13, P('windowGlow'), 4, 'prop');
       rect(g, 92, y + 1, 27, 6, P('highlight'), 2);
     }
+    rect(g, 13, 317, 211, 20, P('wood'), 6, 'prop');
+    rect(g, 13, 329, 211, 12, P('windowGlow'), 4, 'prop');
     for (const x of [43, 65]) {
       rect(g, x, 246, 15, 26, P('rose'), 3, 'prop');
       rect(g, x + 3, 241, 9, 6, P('windowGlow'), 2, 'prop');

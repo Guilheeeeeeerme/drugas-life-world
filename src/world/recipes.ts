@@ -38,7 +38,7 @@ export function prepareRecipe(world: WorldState, applianceId: string): WorldStat
   return { ...world, items };
 }
 
-function availableId(items: WorldState['items'], base: string): string {
+export function availableId(items: WorldState['items'], base: string): string {
   let id = base;
   let suffix = 2;
   while (Object.hasOwn(items, id)) id = `${base}-${suffix++}`;

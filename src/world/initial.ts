@@ -1,4 +1,7 @@
 import { createResidents } from '../characters/characters';
+import { activityItems, initialActivityProps, shelfStock } from '../content/activities';
+import { SALON_CHAIR_IDS, SALON_FITTING_ID, SALON_WASH_ID, salonClothes, salonDyes, salonTools } from '../content/avatarCatalog';
+import { initialDiscoveryProps } from './secrets';
 import type { BuildingId, WorldItem, WorldState } from './types';
 
 export const CABINET_ID = 'apartment-kitchen-cabinet';
@@ -17,23 +20,32 @@ export function createInitialWorld(): WorldState {
     items: {
       'apartment-backpack': looseItem('apartment-backpack', 'backpack', 'apartment', 'kitchen', 'floor', 282, 59),
       'apartment-backpack-token': { id: 'apartment-backpack-token', kind: 'token', placement: { kind: 'container', containerId: 'apartment-backpack', x: 0, y: -13 } },
+      'apartment-cardboard-box': looseItem('apartment-cardboard-box', 'cardboard-box', 'apartment', 'bedroom', 'floor', 274, 106),
       'apartment-cap': looseItem('apartment-cap', 'cap', 'apartment', 'kitchen', 'floor', 114, 64),
       'lia-beret': { id: 'lia-beret', kind: 'beret', placement: { kind: 'worn', characterId: 'lia', slot: 'head' } },
       'apartment-bread': looseItem('apartment-bread', 'bread', 'apartment', 'kitchen', 'counter', 39),
       'apartment-cheese': looseItem('apartment-cheese', 'cheese', 'apartment', 'kitchen', 'counter', 92),
       'apartment-apple': { id: 'apartment-apple', kind: 'apple', placement: { kind: 'container', containerId: FRIDGE_ID, x: 31, y: 68 } },
       'apartment-mug': { id: 'apartment-mug', kind: 'mug', placement: { kind: 'container', containerId: CABINET_ID, x: 28, y: 58 } },
-      'market-bread': looseItem('market-bread', 'bread', 'market', 'shop', 'middle-shelf', 42),
-      'market-cheese': looseItem('market-cheese', 'cheese', 'market', 'shop', 'middle-shelf', 94),
-      'market-egg': looseItem('market-egg', 'egg', 'market', 'shop', 'middle-shelf', 160),
-      'market-apple': looseItem('market-apple', 'apple', 'market', 'shop', 'upper-shelf', 27),
-      'market-apple-2': looseItem('market-apple-2', 'apple', 'market', 'shop', 'upper-shelf', 65),
       'market-mug': looseItem('market-mug', 'mug', 'market', 'shop', 'lower-shelf', 139),
+      ...Object.fromEntries([...shelfStock, ...activityItems].map((item) => [item.id, item])),
+      ...Object.fromEntries([
+        ...salonDyes.map(({ id }, index) => looseItem('salon-dye-' + id, 'dye-' + id, 'salon', 'style', 'dyes', 27 + 54 * index)),
+        ...salonTools.map(({ id }, index) => looseItem('salon-' + id, id, 'salon', 'style', 'tools', 31 + 60 * index)),
+        ...salonClothes.map(({ id }, index) =>
+          looseItem('salon-outfit-' + id, id, 'salon', 'costumes', 'rack-' + Math.floor(index / 5), 34 + 61 * (index % 5))),
+      ].map((item) => [item.id, item])),
     },
     props: {
+      ...initialActivityProps(),
+      ...initialDiscoveryProps(),
       [CABINET_ID]: { kind: 'cabinet', open: false },
       [FRIDGE_ID]: { kind: 'fridge', open: false },
       [COOKER_ID]: { kind: 'cooker' },
+      [SALON_CHAIR_IDS[0]]: { kind: 'salon-chair' },
+      [SALON_CHAIR_IDS[1]]: { kind: 'salon-chair' },
+      [SALON_WASH_ID]: { kind: 'salon-wash' },
+      [SALON_FITTING_ID]: { kind: 'salon-fitting', open: true },
     },
     decor: {},
     secrets: {},

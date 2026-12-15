@@ -1,7 +1,13 @@
 import type Phaser from 'phaser';
-import { CABINET_ID, COOKER_ID, FRIDGE_ID } from '../../world/initial';
+import { apartmentActivities, PICTURE_ID } from '../../content/activities';
+import { apartmentRooms } from '../../decor/editor';
 import { hexToPhaserColor, paletteColor, roomPalette } from '../../style/tokens';
-import { container, interior, line, oval, plant, rect, surface, windowArt, type SceneLayout } from './layout';
+import { CABINET_ID, COOKER_ID, FRIDGE_ID } from '../../world/initial';
+import { applyDiscovery, SAFE_ID } from '../../world/secrets';
+import type { RoomDecor, WorldState } from '../../world/types';
+import { activityProps, activityZones } from './activityArt';
+import { decorateInterior } from './decorArt';
+import { INK, container, interior, line, oval, plant, rect, surface, windowArt, type SceneLayout } from './layout';
 
 type Graphics = Phaser.GameObjects.Graphics;
 const P = (name: string) => hexToPhaserColor(paletteColor(name));
@@ -10,21 +16,23 @@ const room = (id: string) => {
   return { wall: hexToPhaserColor(c.wall), trim: hexToPhaserColor(c.trim), floor: hexToPhaserColor(c.floor) };
 };
 
-function kitchen(g: Graphics): void {
-  const c = room('kitchen');
-  interior(g, 0, c.wall, c.trim, c.floor);
-  for (let x = 15; x < 359; x += 24) {
-    for (let y = 25; y < 290; y += 25) oval(g, x, y, 2.5, 2.5, P('accent'), undefined, 1);
+function paintRoom(g: Graphics, x: number, id: string, decor: RoomDecor | undefined, bareWall?: (g: Graphics) => void): void {
+  const c = room(id);
+  if (decor?.wallId || decor?.floorId) {
+    decorateInterior(g, x, [c.wall, c.trim, c.floor], decor);
+    return;
   }
-  windowArt(g, 121, 94, 85, 79);
-  line(g, 'arch', 2, { x: 165, y: 14 }, { x: 165, y: 43 });
-  rect(g, 145, 42, 40, 18, P('windowGlow'), 8, 'prop');
-  oval(g, 165, 61, 22, 6, P('highlight'), 'prop');
-  rect(g, 219, 88, 46, 57, P('cream'), 4, 'prop');
-  rect(g, 226, 95, 32, 43, P('rose'), 3);
-  oval(g, 242, 115, 16, 17, P('windowGlow'));
-  oval(g, 242, 115, 8, 8, P('rose'));
-  oval(g, 170, 391, 272, 114, c.floor);
+  interior(g, x, c.wall, c.trim, c.floor);
+  bareWall?.(g);
+}
+
+function kitchen(g: Graphics, world: WorldState): void {
+  paintRoom(g, 0, 'kitchen', world.decor.kitchen, (graphics) => {
+    for (let x = 15; x < 359; x += 24) {
+      for (let y = 25; y < 290; y += 25) oval(graphics, x, y, 2.5, 2.5, P('accent'), undefined, 1);
+    }
+  });
+  oval(g, 170, 391, 272, 114, room('kitchen').floor);
   oval(g, 170, 381, 272, 101, P('woodLight'), 'prop');
   oval(g, 170, 381, 244, 81, P('mapCream'), 'prop');
   oval(g, 174, 319, 301, 31, P('wood'));
@@ -41,10 +49,8 @@ function kitchen(g: Graphics): void {
   oval(g, 295, 449, 47, 14, P('mapCream'), 'prop');
 }
 
-function bedroom(g: Graphics): void {
-  const c = room('bedroom');
-  interior(g, 360, c.wall, c.trim, c.floor);
-  windowArt(g, 435, 81, 103, 90);
+function bedroom(g: Graphics, world: WorldState): void {
+  paintRoom(g, 360, 'bedroom', world.decor.bedroom);
   rect(g, 573, 83, 81, 107, P('woodLight'), 7, 'prop');
   rect(g, 580, 90, 67, 93, P('accent'), 4);
   oval(g, 612, 118, 24, 29, P('windowGlow'));
@@ -66,24 +72,14 @@ function bedroom(g: Graphics): void {
   rect(g, 615, 272, 65, 55, P('woodLight'), 7, 'prop');
   rect(g, 621, 277, 53, 19, P('mapCream'), 4, 'prop');
   rect(g, 642, 283, 13, 4, P('rose'), 2, 'prop');
-  line(g, 'prop', 3, { x: 648, y: 229 }, { x: 648, y: 271 });
-  rect(g, 635, 267, 26, 5, P('windowGlow'), 3, 'prop');
-  rect(g, 628, 212, 40, 24, P('highlight'), 9, 'prop');
-  plant(g, 685, 357);
 }
 
-function bathroom(g: Graphics): void {
-  const c = room('bathroom');
-  interior(g, 720, c.wall, c.trim, c.floor);
-  for (let x = 736; x < 1080; x += 30) line(g, P('mint'), 1, { x, y: 15 }, { x, y: 299 });
-  for (let y = 35; y < 299; y += 27) line(g, P('mint'), 1, { x: 720, y }, { x: 1080, y });
+function bathroom(g: Graphics, world: WorldState): void {
+  paintRoom(g, 720, 'bathroom', world.decor.bathroom, (graphics) => {
+    for (let x = 736; x < 1080; x += 30) line(graphics, P('mint'), 1, { x, y: 15 }, { x, y: 299 });
+    for (let y = 35; y < 299; y += 27) line(graphics, P('mint'), 1, { x: 720, y }, { x: 1080, y });
+  });
   windowArt(g, 766, 108, 70, 69);
-  rect(g, 895, 88, 106, 181, P('windowSky'), 9, 'prop');
-  line(g, 'prop', 3, { x: 895, y: 107 }, { x: 1000, y: 107 });
-  for (let x = 899; x < 983; x += 14) {
-    oval(g, x + 7, 111, 7, 10, P('cream'), 'prop');
-    rect(g, x, 116, 14, 143, x % 4 ? P('accent') : P('plum'), 3);
-  }
   oval(g, 919, 385, 247, 99, P('emerald'));
   oval(g, 919, 379, 247, 91, P('mint'), 'prop');
   oval(g, 919, 379, 216, 66, P('highlight'), 'prop');
@@ -99,14 +95,11 @@ function bathroom(g: Graphics): void {
 }
 
 export const apartment: SceneLayout = {
-  rooms: [
-    { id: 'kitchen', name: 'Cozinha', icon: '🍳', x: 0 },
-    { id: 'bedroom', name: 'Quarto', icon: '🛏️', x: 360 },
-    { id: 'bathroom', name: 'Banheiro', icon: '🛁', x: 720 },
-  ],
+  rooms: apartmentRooms,
   zones: [
     surface('apartment', 'kitchen', 'floor', 0, 318, 360, 180),
     surface('apartment', 'kitchen', 'counter', 98, 270, 173, 10),
+    surface('apartment', 'kitchen', 'table', 35, 345, 72, 10),
     surface('apartment', 'bedroom', 'floor', 360, 340, 360, 158),
     surface('apartment', 'bedroom', 'bed', 412, 282, 173, 28),
     surface('apartment', 'bathroom', 'floor', 720, 328, 360, 170),
@@ -114,8 +107,33 @@ export const apartment: SceneLayout = {
     container(CABINET_ID, 30, 179, 57, 64),
     container(FRIDGE_ID, 283, 154, 58, 137),
     container(COOKER_ID, 223, 219, 49, 25),
+    container(SAFE_ID, 189, 96, 111, 42),
+    ...activityZones(apartmentActivities),
   ],
   props: [
+    ...activityProps(apartmentActivities).map((prop) => prop.id === PICTURE_ID
+      ? { ...prop, visible: (world: WorldState) => world.props[PICTURE_ID]?.mode !== 1 }
+      : prop),
+    {
+      id: SAFE_ID, name: 'Cofre',
+      bounds: { x: 216, y: 87, width: 52, height: 57 },
+      visible: (world) => world.props[PICTURE_ID]?.mode === 1,
+      dropItem(world, itemId) {
+        return applyDiscovery(world, { kind: 'item-dropped-on-prop', propId: SAFE_ID, itemId });
+      },
+      draw(g, world) {
+        if (world.props[SAFE_ID]?.open) {
+          rect(g, 185, 90, 119, 55, 0x766087, 7, INK);
+          rect(g, 189, 96, 111, 42, 0x5f4a73, 4);
+          rect(g, 189, 133, 111, 6, 0xc29bb5, 3);
+        } else {
+          rect(g, 216, 87, 52, 57, 0xa496b3, 7, INK);
+          rect(g, 221, 92, 42, 47, 0xc1b1ca, 5, INK);
+          oval(g, 242, 110, 11, 11, 0xfece75, INK);
+          rect(g, 240, 113, 4, 9, INK, 2);
+        }
+      },
+    },
     {
       id: CABINET_ID, name: 'Armário',
       bounds: { x: 25, y: 175, width: 66, height: 72 },
@@ -171,10 +189,10 @@ export const apartment: SceneLayout = {
       },
     },
   ],
-  draw(g) {
-    kitchen(g);
-    bedroom(g);
-    bathroom(g);
+  draw(g, world) {
+    kitchen(g, world);
+    bedroom(g, world);
+    bathroom(g, world);
     for (const x of [357, 717]) rect(g, x, 0, 6, 500, P('rose'));
   },
 };

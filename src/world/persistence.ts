@@ -53,6 +53,7 @@ function isCharacter(value: unknown, id: string): boolean {
   return value.id === id && isString(value.name) && isBoolean(value.custom)
     && isDictionary(value.appearance, isString) && isOneOf(value.expression, expressions)
     && (value.pose === undefined || isString(value.pose))
+    && (value.furnitureId == null || isString(value.furnitureId))
     && (location.kind === 'drawer' || (location.kind === 'room' && hasRoom(location)));
 }
 
@@ -61,7 +62,9 @@ function isItem(value: unknown, id: string): boolean {
 }
 
 function isProp(value: unknown): boolean {
-  return isRecord(value) && isString(value.kind) && (value.open === undefined || isBoolean(value.open));
+  return isRecord(value) && isString(value.kind) && (value.open === undefined || isBoolean(value.open))
+    && (value.mode === undefined || Number.isSafeInteger(value.mode))
+    && (value.until === undefined || Number.isFinite(value.until));
 }
 
 function isFurniture(value: unknown): boolean {

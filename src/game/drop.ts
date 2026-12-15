@@ -12,6 +12,9 @@ export function contains(bounds: Bounds, point: Point): boolean {
 }
 
 function acceptsContainer(world: WorldState, itemId: string, containerId: string): boolean {
+  const capacity = world.props[containerId]?.kind === 'fridge' ? 8 : undefined;
+  if (capacity !== undefined && Object.values(world.items).filter(({ id, placement }) =>
+    id !== itemId && placement.kind === 'container' && placement.containerId === containerId).length >= capacity) return false;
   const seen = new Set([itemId]);
   let currentId = containerId;
   while (!seen.has(currentId)) {

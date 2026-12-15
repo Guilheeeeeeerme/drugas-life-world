@@ -1,25 +1,29 @@
 import type { BuildingId, Screen } from '../world/types';
+import { bindTouchAction } from './touchAction';
 
 export interface Shell {
   readonly sceneHost: HTMLElement;
+  readonly creatorHost: HTMLElement;
   render(screen: Screen): void;
   setSoundEnabled(enabled: boolean): void;
+  setGiftAvailable(available: boolean): void;
 }
 
 interface ShellActions {
-  toggleSound(): void;
+  toggleSound(event: MouseEvent): void;
   restore(): void;
 }
 
-const buildings: Record<BuildingId, { name: string; available: boolean }> = {
-  apartment: { name: 'Apartamento', available: true },
-  market: { name: 'Mercadinho', available: true },
-  salon: { name: 'Salão', available: false },
-  post: { name: 'Correio', available: false },
+const buildings: Record<BuildingId, string> = {
+  apartment: 'Apartamento',
+  market: 'Mercadinho',
+  salon: 'Salão',
+  post: 'Correio',
 };
 
 const backIcon = '<span class="back-arrow" aria-hidden="true"></span>';
 const soundButton = '<button type="button" class="settings-button" data-action="sound" aria-label="Som" aria-pressed="true"><span aria-hidden="true">🔊</span></button>';
+const photoButton = '<button type="button" class="settings-button" data-action="photo" aria-label="Modo foto"><span class="camera-icon" aria-hidden="true"></span></button>';
 const restoreButton = '<button type="button" class="settings-button" data-action="restore"><span aria-hidden="true">⟲</span> Restaurar</button>';
 
 function settingsMenu(): string {
@@ -63,11 +67,8 @@ function titleScreen(): string {
 
 function mapScreen(): string {
   const tiles = (Object.keys(buildings) as BuildingId[]).map((id) => {
-    const { name, available } = buildings[id];
-    const control = available
-      ? `<button type="button" class="map-tile" data-screen="${id}">${buildingArt(id)}<span>${name}</span></button>`
-      : `<div class="map-tile map-tile--locked">${buildingArt(id)}<span>${name}</span><small>Em breve</small></div>`;
-    return `<li>${control}</li>`;
+    const indicator = id === 'post' ? '<span class="map-gift" aria-hidden="true" hidden>✉</span>' : '';
+    return `<li><button type="button" class="map-tile" data-screen="${id}">${buildingArt(id)}<span>${buildings[id]}</span>${indicator}</button></li>`;
   }).join('');
 
   return `
@@ -76,42 +77,20 @@ function mapScreen(): string {
       <button type="button" class="back-button" data-screen="title" aria-label="Voltar ao início">${backIcon}</button>
     </header>
     <ul class="map-grid">${tiles}</ul>
+    <button type="button" class="settings-button creator-link" data-screen="creator"><span aria-hidden="true">✦</span> Criador</button>
     ${settingsMenu()}
   `;
 }
 
-function sceneScreen(name: string): string {
+function sceneScreen(name: string, showPhoto = false): string {
   return `
     <header class="screen-header">
       <h1 tabindex="-1">${name}</h1>
       <button type="button" class="back-button" data-screen="map" aria-label="Voltar ao mapa">${backIcon}</button>
+      ${showPhoto ? photoButton : ''}
       ${soundButton}
     </header>
   `;
-}
-
-function bindTouchBack(button: HTMLButtonElement, navigate: (screen: Screen) => void): void {
-  let start: Touch | undefined;
-  const moved = (touch: Touch) =>
-    start && Math.hypot(touch.clientX - start.clientX, touch.clientY - start.clientY) >= 7;
-
-  button.addEventListener('touchstart', (event) => {
-    start = event.touches.length === 1 ? event.changedTouches[0] : undefined;
-  }, { passive: true });
-  button.addEventListener('touchmove', (event) => {
-    const touch = [...event.changedTouches].find(({ identifier }) => identifier === start?.identifier);
-    if (touch && moved(touch)) start = undefined;
-  }, { passive: true });
-  button.addEventListener('touchcancel', () => { start = undefined; }, { passive: true });
-  button.addEventListener('touchend', (event) => {
-    // Chromium can omit the click after a canvas drag. Own the touch tap before the browser sends mouse events.
-    event.preventDefault();
-    const touch = [...event.changedTouches].find(({ identifier }) => identifier === start?.identifier);
-    const isTap = !event.touches.length && touch && !moved(touch)
-      && button.contains(document.elementFromPoint(touch.clientX, touch.clientY));
-    start = undefined;
-    if (isTap) navigate('map');
-  }, { passive: false });
 }
 
 export function mountShell(root: HTMLElement, navigate: (screen: Screen) => void, actions: ShellActions): Shell {
@@ -132,15 +111,39 @@ export function mountShell(root: HTMLElement, navigate: (screen: Screen) => void
   `;
   root.replaceChildren(screenElement, restoreDialog);
 
+  const creatorHost = document.createElement('div');
+  creatorHost.className = 'creator-host';
   const sceneHost = document.createElement('div');
   sceneHost.className = 'scene-host';
+  const exitPhoto = document.createElement('button');
+  exitPhoto.type = 'button';
+  exitPhoto.className = 'settings-button photo-exit';
+  exitPhoto.textContent = 'Sair do modo foto';
+  exitPhoto.hidden = true;
+  sceneHost.append(exitPhoto);
+
+  function setPhotoMode(active: boolean): void {
+    screenElement.toggleAttribute('data-photo-mode', active);
+    exitPhoto.hidden = !active;
+    const focusTarget = active ? exitPhoto : screenElement.querySelector<HTMLButtonElement>('[data-action="photo"]');
+    focusTarget?.focus({ preventScroll: true });
+  }
+
+  exitPhoto.addEventListener('click', () => setPhotoMode(false));
+  bindTouchAction(exitPhoto, () => setPhotoMode(false));
+  screenElement.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || exitPhoto.hidden) return;
+    event.preventDefault();
+    setPhotoMode(false);
+  });
 
   screenElement.addEventListener('click', (event) => {
     if (!(event.target instanceof Element)) return;
     const target = event.target.closest<HTMLButtonElement>('button');
     const destination = target?.dataset.screen as Screen | undefined;
     if (destination) navigate(destination);
-    if (target?.dataset.action === 'sound') actions.toggleSound();
+    if (target?.dataset.action === 'sound') actions.toggleSound(event);
+    if (target?.dataset.action === 'photo') setPhotoMode(true);
     if (target?.dataset.action === 'restore') {
       restoreDialog.returnValue = '';
       restoreDialog.showModal();
@@ -153,6 +156,15 @@ export function mountShell(root: HTMLElement, navigate: (screen: Screen) => void
 
   return {
     sceneHost,
+    creatorHost,
+    setGiftAvailable(available) {
+      const post = screenElement.querySelector('[data-screen="post"]');
+      const indicator = post?.querySelector<HTMLElement>('.map-gift');
+      if (!post || !indicator) return;
+      indicator.hidden = !available;
+      if (available) post.setAttribute('aria-description', 'Presente disponível');
+      else post.removeAttribute('aria-description');
+    },
     setSoundEnabled(enabled) {
       const button = screenElement.querySelector<HTMLButtonElement>('[data-action="sound"]');
       const pressed = String(enabled);
@@ -164,6 +176,8 @@ export function mountShell(root: HTMLElement, navigate: (screen: Screen) => void
     render(screen) {
       const previousScreen = screenElement.dataset.screen;
       if (previousScreen === screen) return;
+      screenElement.removeAttribute('data-photo-mode');
+      exitPhoto.hidden = true;
       screenElement.className = 'screen';
       screenElement.dataset.screen = screen;
 
@@ -173,11 +187,14 @@ export function mountShell(root: HTMLElement, navigate: (screen: Screen) => void
         screenElement.innerHTML = mapScreen();
       } else if (screen === 'creator') {
         screenElement.innerHTML = sceneScreen('Criador');
+        screenElement.append(creatorHost);
       } else {
-        screenElement.innerHTML = sceneScreen(buildings[screen].name);
+        screenElement.innerHTML = sceneScreen(buildings[screen], true);
         screenElement.append(sceneHost);
         const back = screenElement.querySelector<HTMLButtonElement>('.back-button');
-        if (back) bindTouchBack(back, navigate);
+        if (back) bindTouchAction(back, () => navigate('map'));
+        const photo = screenElement.querySelector<HTMLButtonElement>('[data-action="photo"]');
+        if (photo) bindTouchAction(photo, () => setPhotoMode(true));
       }
 
       if (previousScreen) screenElement.querySelector('h1')?.focus({ preventScroll: true });

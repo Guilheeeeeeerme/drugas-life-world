@@ -21,14 +21,18 @@ export interface SceneProp {
   bounds: Bounds;
   handle?: Bounds;
   openHandle?: Bounds;
-  draw(g: Phaser.GameObjects.Graphics, world: WorldState): void;
+  prioritizeHandle?: boolean;
+  visible?(world: WorldState): boolean;
+  animated?(world: WorldState): boolean;
+  dropItem?(world: WorldState, itemId: string): WorldState;
+  draw(g: Phaser.GameObjects.Graphics, world: WorldState, time: number): void;
 }
 
 export interface SceneLayout {
   rooms: Room[];
   zones: DropZone[];
   props: SceneProp[];
-  draw(g: Phaser.GameObjects.Graphics): void;
+  draw(g: Phaser.GameObjects.Graphics, world: WorldState): void;
 }
 
 export const INK = hexToPhaserColor(styleTokens.figureInk);
@@ -109,17 +113,22 @@ export function interior(g: Phaser.GameObjects.Graphics, x: number, wall: number
   }
 }
 
-export function windowArt(g: Phaser.GameObjects.Graphics, x: number, y: number, width: number, height: number): void {
+export function windowArt(g: Phaser.GameObjects.Graphics, x: number, y: number, width: number, height: number, night = false): void {
   const trim = hexToPhaserColor(styleTokens.archInk);
-  const sky = hexToPhaserColor(paletteColor('windowSky'));
+  const sky = hexToPhaserColor(night ? paletteColor('dusk') : paletteColor('windowSky'));
   const glow = hexToPhaserColor(paletteColor('windowGlow'));
   const highlight = hexToPhaserColor(paletteColor('highlight'));
   rect(g, x + 3, y + 4, width, height, hexToPhaserColor(paletteColor('woodLight')), 9, 'arch');
   rect(g, x, y, width, height, CREAM, 11, 'arch');
   rect(g, x + 6, y + 7, width - 12, height - 14, sky, 7);
   oval(g, x + width * 0.7, y + 24, 21, 21, glow);
-  oval(g, x + width * 0.38, y + 37, 27, 9, highlight);
-  oval(g, x + width * 0.28, y + 35, 15, 12, highlight);
+  if (night) {
+    oval(g, x + width * 0.73, y + 20, 17, 17, sky);
+    for (const [a, b] of [[0.26, 0.32], [0.33, 0.68], [0.69, 0.72]] as const) oval(g, x + a * width, y + b * height, 4, 4, CREAM);
+  } else {
+    oval(g, x + width * 0.38, y + 37, 27, 9, highlight);
+    oval(g, x + width * 0.28, y + 35, 15, 12, highlight);
+  }
   rect(g, x + width / 2 - 2, y + 6, 4, height - 10, CREAM, 0, 'arch');
   rect(g, x + 5, y + height / 2, width - 10, 4, CREAM, 0, 'arch');
   rect(g, x - 4, y + height - 4, width + 8, 8, glow, 3, trim);

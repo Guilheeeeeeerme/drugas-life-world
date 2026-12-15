@@ -6,7 +6,7 @@ import { paintPortrait } from './characterArt';
 import { placeCharacter, setExpression } from './characters';
 import { inRoom } from './sceneCharacters';
 
-const faces: Record<Expression, { label: string; icon: string }> = {
+export const faces: Record<Expression, { label: string; icon: string }> = {
   smile: { label: 'Sorriso', icon: '🙂' },
   laugh: { label: 'Gargalhada', icon: '😆' },
   love: { label: 'Paixão', icon: '😍' },
@@ -250,6 +250,12 @@ export function mountDrawer(host: HTMLElement, store: WorldStore, game: GameCont
   store.subscribe(render);
   render(store.read());
   return {
+    setEditing(editing: boolean): void {
+      drawer.hidden = editing;
+      cancelDrag();
+      setDrawer(false);
+      closeWheel(false);
+    },
     openExpressions(id: string): void {
       if (selected === id) {
         closeWheel();
