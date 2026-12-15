@@ -16,8 +16,9 @@ import { COOKER_ID, createInitialWorld } from './world/initial';
 import { activateProp, blowDry, completeTimedProps, slicePizza, useSalonStation } from './world/interactions';
 import { loadWorld, saveWorld } from './world/persistence';
 import { restoreWorld } from './world/restore';
+import { BALLOON_BUTTON_ID, DISCOVERIES, isMascot } from './world/secrets';
 import { createWorldStore } from './world/store';
-import { buildingIds, type BuildingId, type Screen } from './world/types';
+import { buildingIds, type BuildingId, type Screen, type WorldState } from './world/types';
 
 const root = document.querySelector<HTMLElement>('#app');
 if (!root) throw new Error('Game root is missing');
@@ -182,6 +183,11 @@ function render(screen: Screen): void {
         },
         tapItem(world, id, supportWidth) {
           const item = world.items[id];
+          if (item && isMascot(item.kind)) {
+            showMessage('O mascote ficou feliz!');
+            if (world.soundEnabled) playNotes([523, 784]);
+            return world;
+          }
           if (item?.kind === 'pizza') return slicePizza(world, id, supportWidth);
           if (item?.kind === 'toy-camera') {
             shell.sceneHost.animate([{ filter: 'brightness(2.4)' }, { filter: 'brightness(1)' }], 230);
@@ -208,12 +214,56 @@ function render(screen: Screen): void {
   }
 }
 
+function launchConfetti(): void {
+  const colors = ['#f7afcb', '#ffd372', '#8edbd0', '#b9a5e9'];
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  for (let i = 0; i < 16; i++) {
+    const piece = document.createElement('span');
+    piece.className = 'discovery-confetti';
+    piece.setAttribute('aria-hidden', 'true');
+    piece.style.backgroundColor = colors[i % colors.length];
+    shell.sceneHost.append(piece);
+    const side = Math.cos(i * 2.4) * (63 + i * 5);
+    const lift = 55 + (i % 5) * 14;
+    const animation = piece.animate([
+      { opacity: 0, transform: 'translate(0, 0)' },
+      { opacity: 1, transform: `translate(${side / 2}px, ${-lift}px) rotate(${i * 22}deg)`, offset: 0.4 },
+      { opacity: 0, transform: `translate(${side}px, 72px) rotate(${i * 44}deg)` },
+    ], { duration: 740 + i * 17, easing: 'ease-out' });
+    void animation.finished.then(() => piece.remove(), () => piece.remove());
+  }
+}
+
+function showDiscovery(previous: WorldState, current: WorldState): void {
+  const discoveries = [
+    [DISCOVERIES.safe, 'Cofre aberto!'],
+    [DISCOVERIES.market, 'Compartimento secreto aberto!'],
+    [DISCOVERIES.salon, 'Vestido de gala encontrado!'],
+    [DISCOVERIES.combo, 'Um mascote apareceu!'],
+  ] as const;
+  const found = discoveries.filter(([id]) => current.secrets[id] && !previous.secrets[id]);
+  if (found.length) {
+    showMessage(found.map(([, text]) => text).join(' '), 'success');
+    if (found.some(([id]) => id === DISCOVERIES.combo)) launchConfetti();
+    if (current.soundEnabled) playNotes([523, 659, 880]);
+  }
+  const balloons = current.props[BALLOON_BUTTON_ID]?.until;
+  if (current.screen === 'market' && balloons !== undefined && balloons !== previous.props[BALLOON_BUTTON_ID]?.until) {
+    showMessage('Balões!', 'success');
+    if (current.soundEnabled) playNotes([440, 587, 784]);
+  }
+}
+
+let previousWorld = store.read();
 store.subscribe((world) => {
+  const previous = previousWorld;
+  previousWorld = world;
   dirty = true;
   persist();
   render(world.screen);
   shell.setSoundEnabled(world.soundEnabled);
   schedulePropTimer();
+  showDiscovery(previous, world);
 });
 
 document.addEventListener('visibilitychange', () => {

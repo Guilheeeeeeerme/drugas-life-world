@@ -43,5 +43,5 @@ export const dishNames: Readonly<Record<string, string>> = {
 export const drinks = new Set(['foamy-coffee', 'hot-chocolate', 'smoothie', 'milk']);
 export const foods = new Set([
   'apple', 'banana', 'bread', 'cheese', 'strawberry', 'tomato', 'hot-sandwich', 'hamburger', 'complete-sandwich',
-  'cooked-pasta', 'pizza', 'pizza-slice', 'decorated-cake', 'strawberry-cake', 'fried-egg', 'hot-dog',
+  'cooked-pasta', 'pizza', 'pizza-slice', 'gold-cake', 'decorated-cake', 'strawberry-cake', 'fried-egg', 'hot-dog',
 ]);

@@ -456,6 +456,15 @@ button.map-tile:active { transform: translateY(3px); box-shadow: 0 2px #3e7351; 
 
 .scene-stage canvas { position: absolute; inset: 0; display: block; touch-action: none; }
 
+.discovery-confetti {
+  position: absolute;
+  inset: 51% auto auto 50%;
+  width: 7px;
+  height: 11px;
+  border-radius: 2px;
+  pointer-events: none;
+}
+
 .scene-prop-controls button,
 .scene-actor-controls button {
   position: absolute;

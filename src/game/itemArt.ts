@@ -176,6 +176,12 @@ export function drawItem(g: Phaser.GameObjects.Graphics, kind: string, point: Po
       }
       for (const [a, b] of [[-7, -17], [7, -17], [1, -11]]) o(a, b, 6, 5, 0xdc856e);
       break;
+    case 'gold-cake':
+      r(-19, -22, 38, 20, 0xf0bd6c, 5, INK);
+      r(-18, -12, 36, 5, 0xffeaad, 2);
+      o(0, -23, 38, 13, 0xffdf82, INK);
+      for (const a of [-10, 0, 10]) o(a, -25, 6, 9, 0xfff6d0, INK);
+      break;
     case 'decorated-cake':
     case 'strawberry-cake':
       r(-19, -22, 38, 20, kind === 'strawberry-cake' ? 0xe99caa : 0xe3af82, 5, INK);
@@ -309,6 +315,41 @@ export function drawItem(g: Phaser.GameObjects.Graphics, kind: string, point: Po
       o(0, -18, 8, 5, CREAM);
       o(0, -19, 4, 3, INK);
       break;
+    case 'gold-key':
+      r(-2, -18, 22, 7, 0xffcd6d, 2, INK);
+      r(12, -14, 6, 7, 0xffcd6d, 2, INK);
+      o(-10, -15, 18, 18, 0xffcf74, INK);
+      o(-10, -15, 7, 7, 0xa37860, INK);
+      break;
+    case 'diamond': {
+      const corners = [[-17, -20], [-10, -29], [10, -29], [17, -20], [0, -1], [-17, -20]];
+      const points = corners.map(([a, b]) => ({ x: x + a * scale, y: y + b * scale }));
+      g.fillStyle(0xa8e4f2).fillPoints(points, true);
+      trace(INK, 2, corners);
+      trace(0x698ab4, 1.5, [[-17, -20], [17, -20]]);
+      trace(0x698ab4, 1.5, [[-10, -29], [-5, -20], [0, -1], [5, -20], [10, -29]]);
+      break;
+    }
+    case 'chef-hat':
+      o(-10, -21, 19, 17, CREAM, INK);
+      o(10, -21, 19, 17, CREAM, INK);
+      o(0, -25, 22, 19, CREAM, INK);
+      r(-13, -16, 26, 15, CREAM, 3, INK);
+      trace(0xeab17e, 2, [[-12, -7], [12, -7]]);
+      break;
+    case 'superhero-cape':
+      g.fillStyle(0xe8829c).fillTriangle(x - 18 * scale, y - 2 * scale, x + 18 * scale, y - 2 * scale, x, y - 30 * scale);
+      trace(INK, 2, [[-18, -2], [0, -30], [18, -2], [-18, -2]]);
+      r(-15, -30, 30, 7, 0x8a77b8, 3, INK);
+      trace(0xffdb7f, 3, [[3, -20], [-5, -13], [5, -13], [-1, -6]]);
+      break;
+    case 'gala-dress':
+      g.fillStyle(0x9b78c4).fillTriangle(x - 20 * scale, y - 1 * scale, x + 20 * scale, y - 1 * scale, x, y - 30 * scale);
+      trace(INK, 2, [[-20, -1], [0, -30], [20, -1], [-20, -1]]);
+      r(-10, -30, 20, 14, 0xe8afd7, 4, INK);
+      r(-10, -17, 20, 5, 0xffd995, 3, INK);
+      for (const a of [-11, 0, 11]) o(a, -7, 4, 4, CREAM);
+      break;
     case 'crown': {
       const points = [[-19, -23], [-8, -15], [0, -28], [8, -15], [19, -23], [15, -1], [-15, -1], [-19, -23]]
         .map(([a, b]) => ({ x: x + a * scale, y: y + b * scale }));
@@ -343,15 +384,18 @@ export function drawItem(g: Phaser.GameObjects.Graphics, kind: string, point: Po
       o(6, -27, 4, 5, INK);
       break;
     case 'mascot':
-      o(8, -33, 6, 10, 0xe5a1bd, INK);
-      o(-9, -30, 6, 10, 0xe5a1bd, INK);
-      o(0, -15, 34, 31, 0xcaa4de, INK);
+    case 'confetti-mascot': {
+      const confetti = kind === 'confetti-mascot';
+      o(8, -33, 6, confetti ? 16 : 10, confetti ? 0xffd390 : 0xe5a1bd, INK);
+      o(-9, -30, 6, confetti ? 15 : 10, confetti ? 0xffd390 : 0xe5a1bd, INK);
+      o(0, -15, 34, 31, confetti ? 0x90cbb6 : 0xcaa4de, INK);
       o(-5, -19, 5, 6, INK);
       o(7, -19, 5, 6, INK);
       o(1, -9, 10, 7, 0xffca8f, INK);
       o(-11, -6, 6, 7, 0xf8bad4);
       o(12, -6, 6, 7, 0xf8bad4);
       break;
+    }
     default:
       r(-17, -30, 34, 30, 0xe9b695, 7, INK);
       r(-10, -22, 20, 10, CREAM, 3);

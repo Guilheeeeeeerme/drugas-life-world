@@ -46,7 +46,9 @@ export function characterSceneHooks(
         const slot = key as EquipmentSlot;
         const hand = slot === 'left' || slot === 'right';
         const target = offsets[slot];
-        const clothingOffset = slot === 'torso' && (item.kind === 'dino-costume' || salonClothes.some(({ id }) => id === item.kind)) ? 15 : 0;
+        const garment = ['dino-costume', 'superhero-cape', 'gala-dress'].includes(item.kind)
+          || salonClothes.some(({ id }) => id === item.kind);
+        const clothingOffset = slot === 'torso' && garment ? 15 : 0;
         const offset = { x: target.x, y: target.y + (hand ? 9 : clothingOffset) };
         return {
           item,

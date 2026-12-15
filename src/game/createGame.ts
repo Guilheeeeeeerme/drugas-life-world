@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { isMascot } from '../world/secrets';
 import type { WorldStore } from '../world/store';
 import type { BuildingId, WorldItem, WorldState } from '../world/types';
 import { ROOM_HEIGHT, ROOM_WIDTH, sceneViewport } from './camera';
@@ -10,7 +11,7 @@ import { roomFurniture } from './scenes/decorArt';
 import { market } from './scenes/market';
 import { post } from './scenes/post';
 import { salon } from './scenes/salon';
-import type { Room, SceneLayout, SceneProp } from './scenes/layout';
+import { oval, type Room, type SceneLayout, type SceneProp } from './scenes/layout';
 
 export interface SceneActor {
   id: string;
@@ -97,7 +98,7 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
   let gesture: ReturnType<typeof bindGesture> | undefined;
   let pick: Pick | undefined;
   let dragPosition: Point | undefined;
-  let bounce: { id: string; at: number } | undefined;
+  let bounce: { id: string; at: number; pet?: boolean } | undefined;
   let dirty = true;
   let decorating: DecorControls | undefined;
   let decor: WorldState['decor'] | undefined;
@@ -276,7 +277,9 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
     const g = foreground;
     const time = performance.now();
     g.clear();
-    for (const prop of layout.props) prop.draw(g, world, time);
+    for (const prop of layout.props) {
+      if (prop.visible?.(world) !== false) prop.draw(g, world, time);
+    }
     for (const view of furniture) {
       const draft = decorating && dragPosition && pick?.kind === 'furniture' && pick.id === view.id ? dragPosition : undefined;
       if (draft) {
@@ -291,12 +294,14 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
       if (draft) g.restore();
     }
     const t = bounce ? (time - bounce.at) / 220 : 1;
-    for (const { item, position } of visibleItems(world)) {
+    const items = visibleItems(world);
+    const actors = sceneActors(world);
+    for (const { item, position } of items) {
       if (dragPosition && pick?.kind === 'item' && item.id === pick.id) continue;
       const hop = bounce?.id === item.id && t < 1 ? Math.sin(Math.PI * t) * 10 : 0;
       drawItem(g, item.kind, { x: position.x, y: position.y - hop }, 1);
     }
-    for (const actor of sceneActors(world)) {
+    for (const actor of actors) {
       if (dragPosition && pick?.kind === 'actor' && actor.id === pick.actor.id) continue;
       actor.draw(g, actor.position, 1, dragPosition && pick?.kind === 'item' ? pick.id : undefined);
     }
@@ -305,6 +310,15 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
       if (item) drawItem(g, item.kind, dragPosition, 1.1, true);
     }
     if (dragPosition && pick?.kind === 'actor') pick.actor.draw(g, dragPosition, 1.1);
+    if (bounce?.pet && t < 1) {
+      const pet = [...items, ...actors.flatMap((actor) => actor.items ?? [])].find(({ item }) => item.id === bounce?.id);
+      if (pet) {
+        const { x, y } = pet.position;
+        const rise = t * 19;
+        oval(g, x - 11, y - 34 - rise, 8, 8, 0xffb0ce);
+        oval(g, x + 9, y - 42 - rise, 6, 6, 0xffd979);
+      }
+    }
     if (t >= 1) bounce = undefined;
   }
 
@@ -420,7 +434,9 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
         : selection.actor.tap?.(world) ?? world);
     }
     if (!dragged && selection.kind === 'item') store.update((world) => {
-      const placement = world.items[selection.id]?.placement;
+      const item = world.items[selection.id];
+      if (item && isMascot(item.kind)) bounce = { id: item.id, at: performance.now(), pet: true };
+      const placement = item?.placement;
       const support = currentZones().find((zone) =>
         (zone.kind === 'container' && placement?.kind === 'container' && zone.containerId === placement.containerId)
         || (zone.kind === 'surface' && placement?.kind === 'surface' && zone.building === placement.building
@@ -431,6 +447,9 @@ export function createGame(parent: HTMLElement, store: WorldStore, hooks: SceneH
       const zones = currentZones();
       const id = selection.id;
       store.update((world) => {
+        const prop = sceneProps().find((entry) => entry.dropItem && entry.visible?.(world) !== false
+          && world.props[entry.id]?.open === false && contains(entry.bounds, point));
+        if (prop?.dropItem) return prop.dropItem(world, id);
         const custom = hooks.dropItem?.(world, id, point, activeBuilding, layout?.rooms ?? []);
         if (custom !== undefined) return custom;
         const cart = visibleItems(world).find(({ item, position }) => item.kind === 'cart' && item.id !== id

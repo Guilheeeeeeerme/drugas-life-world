@@ -18,6 +18,7 @@ export interface SceneProp {
   prioritizeHandle?: boolean;
   visible?(world: WorldState): boolean;
   animated?(world: WorldState): boolean;
+  dropItem?(world: WorldState, itemId: string): WorldState;
   draw(g: Phaser.GameObjects.Graphics, world: WorldState, time: number): void;
 }
 

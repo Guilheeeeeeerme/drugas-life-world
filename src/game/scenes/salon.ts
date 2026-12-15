@@ -1,11 +1,16 @@
 import { SALON_CHAIR_IDS, SALON_FITTING_ID, SALON_WASH_ID } from '../../content/avatarCatalog';
+import { DISCOVERIES } from '../../world/secrets';
 import { CREAM, INK, interior, line, oval, plant, rect, surface, type SceneLayout, type SceneProp } from './layout';
 
 function chair(x: number, id: string, name: string): SceneProp {
   return {
     id, name, bounds: { x: x - 33, y: 281, width: 66, height: 94 },
     handle: { x: x - 15, y: 354, width: 30, height: 22 },
-    draw(g) {
+    draw(g, world) {
+      if (id === SALON_CHAIR_IDS[0] && world.secrets[DISCOVERIES.salon]) {
+        sparkle(g, x - 34, 290, 8);
+        sparkle(g, x + 37, 276, 10);
+      }
       oval(g, x, 368, 60, 16, 0xa787aa, INK);
       rect(g, x - 6, 326, 12, 41, 0xd8b6cc, 5, INK);
       rect(g, x - 27, 276, 54, 60, 0xe6a2b7, 14, INK);

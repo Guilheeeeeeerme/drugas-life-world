@@ -1,6 +1,7 @@
 import { createResidents } from '../characters/characters';
 import { activityItems, initialActivityProps, shelfStock } from '../content/activities';
 import { SALON_CHAIR_IDS, SALON_FITTING_ID, SALON_WASH_ID, salonClothes, salonDyes, salonTools } from '../content/avatarCatalog';
+import { initialDiscoveryProps } from './secrets';
 import type { BuildingId, WorldItem, WorldState } from './types';
 
 export const CABINET_ID = 'apartment-kitchen-cabinet';
@@ -36,6 +37,7 @@ export function createInitialWorld(): WorldState {
     },
     props: {
       ...initialActivityProps(),
+      ...initialDiscoveryProps(),
       [CABINET_ID]: { kind: 'cabinet', open: false },
       [FRIDGE_ID]: { kind: 'fridge', open: false },
       [COOKER_ID]: { kind: 'cooker' },

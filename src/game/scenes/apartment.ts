@@ -1,7 +1,8 @@
 import type Phaser from 'phaser';
-import { apartmentActivities } from '../../content/activities';
+import { apartmentActivities, PICTURE_ID } from '../../content/activities';
 import { apartmentRooms } from '../../decor/editor';
 import { CABINET_ID, COOKER_ID, FRIDGE_ID } from '../../world/initial';
+import { applyDiscovery, SAFE_ID } from '../../world/secrets';
 import type { WorldState } from '../../world/types';
 import { activityProps, activityZones } from './activityArt';
 import { decorateInterior } from './decorArt';
@@ -94,10 +95,33 @@ export const apartment: SceneLayout = {
     container(CABINET_ID, 30, 179, 57, 64),
     container(FRIDGE_ID, 283, 154, 58, 137),
     container(COOKER_ID, 223, 219, 49, 25),
+    container(SAFE_ID, 189, 96, 111, 42),
     ...activityZones(apartmentActivities),
   ],
   props: [
-    ...activityProps(apartmentActivities),
+    ...activityProps(apartmentActivities).map((prop) => prop.id === PICTURE_ID
+      ? { ...prop, visible: (world: WorldState) => world.props[PICTURE_ID]?.mode !== 1 }
+      : prop),
+    {
+      id: SAFE_ID, name: 'Cofre',
+      bounds: { x: 216, y: 87, width: 52, height: 57 },
+      visible: (world) => world.props[PICTURE_ID]?.mode === 1,
+      dropItem(world, itemId) {
+        return applyDiscovery(world, { kind: 'item-dropped-on-prop', propId: SAFE_ID, itemId });
+      },
+      draw(g, world) {
+        if (world.props[SAFE_ID]?.open) {
+          rect(g, 185, 90, 119, 55, 0x766087, 7, INK);
+          rect(g, 189, 96, 111, 42, 0x5f4a73, 4);
+          rect(g, 189, 133, 111, 6, 0xc29bb5, 3);
+        } else {
+          rect(g, 216, 87, 52, 57, 0xa496b3, 7, INK);
+          rect(g, 221, 92, 42, 47, 0xc1b1ca, 5, INK);
+          oval(g, 242, 110, 11, 11, 0xfece75, INK);
+          rect(g, 240, 113, 4, 9, INK, 2);
+        }
+      },
+    },
     {
       id: CABINET_ID, name: 'Armário',
       bounds: { x: 25, y: 175, width: 66, height: 72 },

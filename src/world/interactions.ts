@@ -6,6 +6,7 @@ import { resolveDrop } from '../game/drop';
 import { drinks, foods } from '../content/recipes';
 import { availableId, prepareRecipe } from './recipes';
 import { FRIDGE_ID } from './initial';
+import { applyDiscovery, isDiscoveryProp } from './secrets';
 import type { Character, EquipmentSlot, Placement, WearSlot, WorldItem, WorldState } from './types';
 
 function updateProp(world: WorldState, id: string, prop: WorldState['props'][string]): WorldState {
@@ -55,6 +56,7 @@ export function completeTimedProps(world: WorldState, now = Date.now()): WorldSt
 export function activateProp(world: WorldState, propId: string, now = Date.now()): WorldState {
   const prop = Object.hasOwn(world.props, propId) ? world.props[propId] : undefined;
   if (!prop) return world;
+  if (isDiscoveryProp(propId)) return applyDiscovery(world, { kind: 'prop-tapped', propId, now });
 
   if (prop.kind === 'microwave' || prop.kind === 'flush') {
     if (prop.until !== undefined && now < prop.until) return world;
@@ -112,7 +114,7 @@ export function slicePizza(world: WorldState, itemId: string, supportWidth?: num
       kind: 'surface', building, roomId, surfaceId: 'floor', x: slicePositions(x, ROOM_WIDTH)[1],
       y: Math.max(16, y - floorHeight(building, roomId)),
     } };
-    return { ...world, items };
+    return applyDiscovery({ ...world, items }, { kind: 'character-changed', characterId: avatar.id });
   }
   const fixed = placement.kind === 'container';
   const portable = fixed && Object.hasOwn(world.items, placement.containerId);
@@ -147,7 +149,8 @@ export function blowDry(world: WorldState, characterId: string): WorldState {
 
 const wearSlots: Readonly<Record<string, WearSlot>> = {
   backpack: 'torso', cap: 'head', beret: 'head', glasses: 'face', jacket: 'torso', shoes: 'feet',
-  crown: 'head', 'dino-costume': 'torso', clothes: 'torso', 'clean-clothes': 'torso',
+  crown: 'head', 'chef-hat': 'head', 'dino-costume': 'torso', 'superhero-cape': 'torso',
+  'gala-dress': 'torso', clothes: 'torso', 'clean-clothes': 'torso',
 };
 
 export function wearSlotFor(kind: string): WearSlot | undefined {
@@ -175,17 +178,20 @@ export function equipItem(world: WorldState, characterId: string, itemId: string
   const target = hand ? { kind: 'hand', characterId, slot } as const : { kind: 'worn', characterId, slot } as const;
   const previous = equipment(world, characterId)[slot];
   if (previous?.id === itemId) return world;
-  if (!previous) return resolveDrop(world, itemId, target);
 
-  const { building, roomId, x, y } = character.placement;
-  const offset = slot === 'left' ? -43 : 43;
-  const floor: Placement = {
-    kind: 'surface', building, roomId, surfaceId: 'floor',
-    x: Math.min(339, Math.max(21, x + offset)),
-    y: Math.max(15, y + 13 - floorHeight(building, roomId)),
-  };
-  const cleared = resolveDrop(world, previous.id, floor);
-  return resolveDrop(cleared, itemId, target);
+  let cleared = world;
+  if (previous) {
+    const { building, roomId, x, y } = character.placement;
+    const offset = slot === 'left' ? -43 : 43;
+    const floor: Placement = {
+      kind: 'surface', building, roomId, surfaceId: 'floor',
+      x: Math.min(339, Math.max(21, x + offset)),
+      y: Math.max(15, y + 13 - floorHeight(building, roomId)),
+    };
+    cleared = resolveDrop(world, previous.id, floor);
+  }
+  const equipped = resolveDrop(cleared, itemId, target);
+  return equipped === cleared ? world : applyDiscovery(equipped, { kind: 'character-changed', characterId });
 }
 
 export function giveItem(world: WorldState, characterId: string, itemId: string): WorldState {
@@ -243,8 +249,9 @@ export function applySalonItem(world: WorldState, characterId: string, itemId: s
       appearance.combed = 'on';
       break;
     case 'shine':
+      if (appearance.shine === 'on') return world;
       appearance.shine = 'on';
-      break;
+      return applyDiscovery(updateAppearance(world, avatar, appearance), { kind: 'character-changed', characterId });
     case 'facial':
       appearance.facial = 'on';
       break;

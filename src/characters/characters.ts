@@ -1,5 +1,6 @@
 import { salonStations } from '../content/avatarCatalog';
 import { decorShapes, findDecor } from '../content/decorCatalog';
+import { applyDiscovery } from '../world/secrets';
 import type { Character, CharacterPlacement, Expression, WorldState } from '../world/types';
 
 const residents = [
@@ -55,10 +56,10 @@ export function placeCharacter(world: WorldState, id: string, destination: Chara
   const placement = destination.kind === 'room' && rest
     ? { ...destination, x: station?.x ?? Math.min(320, Math.max(40, destination.x)), y: rest.y }
     : destination;
-  return {
+  return applyDiscovery({
     ...world,
     characters: { ...world.characters, [id]: { ...character, placement, pose: rest?.pose } },
-  };
+  }, { kind: 'character-changed', characterId: id });
 }
 
 export function setExpression(world: WorldState, id: string, expression: Expression): WorldState {
