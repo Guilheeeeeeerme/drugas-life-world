@@ -109,6 +109,19 @@ namespace Drugas.Domain
                 Secrets = Secrets,
                 Gifts = Gifts,
             };
+
+        public WorldState WithProps(Dictionary<string, PropState> props) =>
+            new()
+            {
+                Screen = Screen,
+                SoundEnabled = SoundEnabled,
+                Characters = Characters,
+                Items = Items,
+                Props = props,
+                Decor = Decor,
+                Secrets = Secrets,
+                Gifts = Gifts,
+            };
     }
 
     public static class WorldIds

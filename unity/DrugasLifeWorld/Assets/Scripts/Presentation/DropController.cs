@@ -27,11 +27,31 @@ namespace Drugas.Presentation
       if (characterDrop != null)
         return characterDrop;
 
+      // Care fixed-prop drops: bandage → clinic bed, treat → vet bowl (mirrors Phaser dropItem hooks).
+      if (building == "care")
+      {
+        if (InBounds(scenePoint, 400f, 250f, 170f, 100f))
+          return CareActivities.ApplyCareDrop(world, itemId, CareActivities.BedId);
+        if (InBounds(scenePoint, 830f, 290f, 80f, 55f))
+          return CareActivities.ApplyCareDrop(world, itemId, CareActivities.BowlId);
+      }
+
+      // Discovery drop: the gold key onto the closed safe (the closed container rejects zone drops;
+      // the discovery hook applies instead, mirroring Phaser).
+      if (building == "apartment"
+          && world.Items.TryGetValue(itemId, out var dropped)
+          && dropped.Kind == "gold-key"
+          && InBounds(scenePoint, 549f, 96f, 111f, 42f))
+        return Secrets.ItemDroppedOnProp(world, "apartment-secret-safe", itemId);
+
       var target = DropRules.TargetBelowPointer(world, itemId, zones, scenePoint);
       if (target == null || !target.IsDropTarget)
         return world;
       return DropRules.ResolveDrop(world, itemId, target);
     }
+
+    static bool InBounds(Point point, float x, float y, float w, float h) =>
+      point.X >= x && point.X <= x + w && point.Y >= y && point.Y <= y + h;
 
     static WorldState TryCharacterDrop(
       WorldState world,

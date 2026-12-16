@@ -1,0 +1,9 @@
+{
+  "packId": "coast",
+  "schemaVersion": 1,
+  "enabled": false,
+  "buildings": [
+    { "id": "coast", "rooms": ["shore"] }
+  ],
+  "fixtures": []
+}

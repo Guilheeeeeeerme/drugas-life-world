@@ -46,6 +46,34 @@ describe('discoveries', () => {
     expect(restoreWorld(unlocked).props[SAFE_ID].open).toBe(true);
   });
 
+  it('recreates a consumed gold key so the safe chain survives a wipe', () => {
+    let world = enter('apartment');
+    world = activateProp(world, BEDROOM_POT_ID);
+    // Simulate the post-wipe state: key record survives as removed while secrets are cleared.
+    world = { ...world, items: { ...world.items, [GOLD_KEY_ID]: { ...world.items[GOLD_KEY_ID], placement: { kind: 'removed' } } }, secrets: {} };
+    const recreated = activateProp(world, BEDROOM_POT_ID);
+    expect(recreated.items[GOLD_KEY_ID].placement.kind).toBe('surface');
+    expect(recreated.props[BEDROOM_POT_ID].mode).toBe(1);
+    // The unlocked chain still works: recreate → drop on safe.
+    const unlocked = applyDiscovery(activateProp(activateProp(recreated, PICTURE_ID), BEDROOM_POT_ID), {
+      kind: 'item-dropped-on-prop', propId: SAFE_ID, itemId: GOLD_KEY_ID,
+    });
+    expect(unlocked.secrets[DISCOVERIES.safe]).toBe(true);
+  });
+
+  it('unlocks by discovery state even when the safe prop was left open after a partial wipe', () => {
+    const unlocked = applyDiscovery(activateProp(activateProp(enter('apartment'), PICTURE_ID), BEDROOM_POT_ID), {
+      kind: 'item-dropped-on-prop', propId: SAFE_ID, itemId: GOLD_KEY_ID,
+    });
+    // Simulate the partial-wipe state: secret cleared but safe prop left open.
+    const partial = { ...unlocked, secrets: {} };
+    const reUnlocked = applyDiscovery(activateProp(activateProp(partial, PICTURE_ID), BEDROOM_POT_ID), {
+      kind: 'item-dropped-on-prop', propId: SAFE_ID, itemId: GOLD_KEY_ID,
+    });
+    expect(reUnlocked.secrets[DISCOVERIES.safe]).toBe(true);
+    expect(reUnlocked.items['secret-safe-crown']).toEqual(unlocked.items['secret-safe-crown']);
+  });
+
   it('market_sequence_uses_blue_yellow_red', () => {
     const [blue, yellow, red] = MARKET_COLOR_IDS;
     const world = enter('market');

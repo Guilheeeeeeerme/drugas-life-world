@@ -76,7 +76,7 @@ function tapDiscoveryProp(world: WorldState, propId: string, now: number): World
   if (!prop) return world;
   if (world.screen === 'apartment') {
     if (propId === PICTURE_ID && prop.mode !== 1) return updateProp(world, propId, { mode: 1 });
-    if (propId === BEDROOM_POT_ID && !Object.hasOwn(world.items, GOLD_KEY_ID)) {
+    if (propId === BEDROOM_POT_ID && (!Object.hasOwn(world.items, GOLD_KEY_ID) || world.items[GOLD_KEY_ID].placement.kind === 'removed')) {
       const key = floorItem(GOLD_KEY_ID, 'gold-key', 'apartment', 'bedroom_main', 282, 45);
       return { ...updateProp(world, propId, { mode: 1 }), items: { ...world.items, [key.id]: key } };
     }
@@ -93,8 +93,7 @@ function tapDiscoveryProp(world: WorldState, propId: string, now: number): World
 
 function unlockSafe(world: WorldState, propId: string, itemId: string): WorldState {
   if (propId !== SAFE_ID || itemId !== GOLD_KEY_ID || world.screen !== 'apartment'
-    || world.props[PICTURE_ID]?.mode !== 1 || world.props[SAFE_ID]?.open !== false
-    || world.secrets[DISCOVERIES.safe]) return world;
+    || world.props[PICTURE_ID]?.mode !== 1 || world.secrets[DISCOVERIES.safe]) return world;
 
   const key = world.items[itemId];
   if (key?.kind !== 'gold-key' || key.placement.kind === 'removed') return world;

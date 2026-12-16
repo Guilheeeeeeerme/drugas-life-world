@@ -60,6 +60,10 @@ export function activateProp(world: WorldState, propId: string, now = Date.now()
 
   if (prop.kind === 'care-bell') return updateProp(world, propId, { ...prop, mode: prop.mode === 1 ? 0 : 1 });
   if (prop.kind === 'vet-bowl') return prop.mode === 1 ? updateProp(world, propId, { ...prop, mode: 0 }) : world;
+
+  // Stub toys (slice-approved, no meters/no fail): tap-to-toggle only.
+  if (prop.kind === 'beach-ball') return updateProp(world, propId, { ...prop, mode: prop.mode === 1 ? 0 : 1 });
+  if (prop.kind === 'farm-plot') return updateProp(world, propId, { ...prop, mode: ((prop.mode ?? 0) + 1) % 3 });
   if (prop.kind === 'school-board') return updateProp(world, propId, { ...prop, mode: ((prop.mode ?? 0) + 1) % 4 });
   if (prop.kind === 'foam-mixer') {
     const next = prepareRecipe(world, propId);

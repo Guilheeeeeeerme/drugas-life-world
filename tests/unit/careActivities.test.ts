@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { placeCharacter, setExpression } from '../../src/characters/characters';
 import { applyCareDrop, CARE_BED_ID, CARE_BELL_ID, CARE_BOWL_ID } from '../../src/content/careActivities';
-import { createInitialWorld } from '../../src/world/initial';
 import { activateProp } from '../../src/world/interactions';
+import { createInitialWorld } from '../../src/world/initial';
 import { validateWorldState } from '../../src/world/persistence';
 import { restoreWorld } from '../../src/world/restore';
 
@@ -53,5 +53,21 @@ describe('care activities', () => {
     expect(applyCareDrop(world, 'school-chalk', CARE_BOWL_ID)).toBe(world);
     expect(restoreWorld(fed).items['care-pet-treat']).toEqual(world.items['care-pet-treat']);
     expect(restoreWorld(fed).props[CARE_BOWL_ID].mode).toBe(0);
+  });
+
+  it('stub toys toggle without meters or fail', () => {
+    let world = createInitialWorld();
+    world = {
+      ...world,
+      props: { ...world.props, 'coast-beach-ball': { kind: 'beach-ball', mode: 0 }, 'farm-plot': { kind: 'farm-plot', mode: 0 } },
+    };
+    world = activateProp(world, 'coast-beach-ball');
+    expect(world.props['coast-beach-ball'].mode).toBe(1);
+    world = activateProp(world, 'farm-plot');
+    world = activateProp(world, 'farm-plot');
+    expect(world.props['farm-plot'].mode).toBe(2);
+    world = activateProp(world, 'farm-plot');
+    expect(world.props['farm-plot'].mode).toBe(0);
+    expect(world.gifts).toEqual(createInitialWorld().gifts);
   });
 });

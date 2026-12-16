@@ -57,6 +57,13 @@ describe('City pack manifest', () => {
     expect(enabledPackBuildings([disabled])).toEqual([]);
     expect(enabledPackBuildings([cityPack]).map(({ id }) => id)).toEqual(Object.keys(expectedRooms));
   });
+
+  it('validates disabled stub manifests and keeps them out of the city map', () => {
+    const coast = { ...structuredClone(cityPack), packId: 'coast', buildings: [{ id: 'coast', rooms: ['shore'] }], fixtures: [] };
+    expect(validatePackManifest(coast)).toBe(true);
+    expect(enabledPackBuildings([cityPack, { ...coast, enabled: false }]).map(({ id }) => id)).not.toContain('coast');
+    expect(isKnownRoom('coast', 'shore', [cityPack])).toBe(false);
+  });
 });
 
 describe('composite decor identity', () => {

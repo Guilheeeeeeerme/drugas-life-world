@@ -16,6 +16,11 @@ namespace Drugas.Presentation
         bool _built;
         System.Action _unsubscribeSave;
         bool _persistEnabled;
+        WorldState _initial;
+        GameObject _parentalPanel;
+        GameObject _parentalPrompt;
+        Button _parentalEntryButton;
+        bool _parentalUnlocked;
 
         GameObject _titlePanel;
         MapView _mapView;
@@ -47,6 +52,7 @@ namespace Drugas.Presentation
             WirePersistence();
             EnsureBuilt();
             Render(Current);
+            _mapView?.RefreshSecrets(store.Read());
         }
 
         public void Navigate(Screen screen)
@@ -71,6 +77,9 @@ namespace Drugas.Presentation
             return WorldJson.Parse(json.text);
         }
 
+        public System.Action<bool> ParentalLockChanged;
+        public bool ParentalUnlocked => _parentalUnlocked;
+
         void WirePersistence()
         {
             _unsubscribeSave?.Invoke();
@@ -79,6 +88,7 @@ namespace Drugas.Presentation
             {
                 if (_persistEnabled)
                     SaveWorld();
+                _mapView?.RefreshSecrets(_store.Read());
             });
             _persistEnabled = true;
         }
@@ -97,11 +107,18 @@ namespace Drugas.Presentation
 
             EnsureEventSystem();
             var canvas = ShellUi.EnsureCanvas(transform);
-            var canvasRoot = canvas.transform;
+            var canvasRoot = ShellUi.EnsureSafeAreaRoot(canvas.transform);
 
             _titlePanel = BuildTitlePanel(canvasRoot);
             _mapView = CreateView<MapView>(canvasRoot);
             _mapView.Build(canvasRoot, Navigate);
+            _initial = _store.Read();
+
+            _parentalEntryButton = ShellUi.CreateButton("Pais", canvasRoot, new Vector2(0.70f, 0.02f), new Vector2(0.92f, 0.09f));
+            _parentalEntryButton.transform.SetAsLastSibling();
+            _parentalEntryButton.onClick.AddListener(OpenParentalPrompt);
+            BuildParentalPrompt(canvasRoot);
+            BuildParental(canvasRoot);
 
             foreach (var (screen, building, title) in new[]
                      {
@@ -111,6 +128,8 @@ namespace Drugas.Presentation
                          (Screen.Post, "post", "Correio"),
                          (Screen.School, "school", "Escola"),
                          (Screen.Care, "care", "Cuidados"),
+                         (Screen.Coast, "coast", "Praia"),
+                         (Screen.Countryside, "countryside", "Campo"),
                      })
             {
                 var view = CreateView<BuildingSceneView>(canvasRoot);
@@ -146,7 +165,9 @@ namespace Drugas.Presentation
             heading.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             heading.fontSize = 36;
             heading.alignment = TextAnchor.MiddleCenter;
-            heading.color = new Color(0.2f, 0.16f, 0.12f);
+            heading.fontStyle = FontStyle.Bold;
+            heading.color = ShellUi.Plum;
+            heading.raycastTarget = false;
 
             var play = ShellUi.CreateButton("Jogar", panel.transform, new Vector2(0.25f, 0.38f), new Vector2(0.75f, 0.48f));
             play.onClick.AddListener(() => Navigate(Screen.Map));
@@ -169,6 +190,115 @@ namespace Drugas.Presentation
             _mapView?.Show(screen == Screen.Map);
             foreach (var (screenId, view) in _views)
                 view.Show(screen == screenId);
+            if (_parentalEntryButton != null)
+                _parentalEntryButton.gameObject.SetActive(!_parentalUnlocked && screen is Screen.Title or Screen.Map);
+            if (_parentalPanel != null)
+                _parentalPanel.SetActive(_parentalUnlocked && screen is Screen.Title or Screen.Map);
+        }
+
+        GameObject BuildParental(Transform canvasRoot)
+        {
+            _parentalPanel = ShellUi.Panel("ParentalPanel", canvasRoot);
+            var panelRect = _parentalPanel.GetComponent<RectTransform>();
+            panelRect.anchorMin = new Vector2(0.08f, 0.28f);
+            panelRect.anchorMax = new Vector2(0.92f, 0.72f);
+            var layout = _parentalPanel.AddComponent<UnityEngine.UI.VerticalLayoutGroup>();
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.spacing = 12;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = true;
+
+            ShellUi.CreateTitle("Área dos pais", _parentalPanel.transform);
+
+            var soundButton = ShellUi.CreateButton("Som", _parentalPanel.transform, Vector2.zero, Vector2.one);
+            soundButton.onClick.AddListener(() =>
+            {
+                _store.Update(world => world with { SoundEnabled = !world.SoundEnabled });
+                PresentationSfx.Play(PresentationSfx.Cue.Accept);
+            });
+
+            var dayButton = ShellUi.CreateButton("Avançar um dia", _parentalPanel.transform, Vector2.zero, Vector2.one);
+            dayButton.onClick.AddListener(() =>
+            {
+                _store.Update(world => Gifts.AdvanceGiftDay(world));
+                PresentationSfx.Play(PresentationSfx.Cue.Gift);
+            });
+
+            var wipeButton = ShellUi.CreateButton("Apagar tudo", _parentalPanel.transform, Vector2.zero, Vector2.one);
+            wipeButton.onClick.AddListener(() =>
+            {
+                if (_parentalUnlocked)
+                    FactoryWipe();
+            });
+
+            var lockButton = ShellUi.CreateButton("Fechar", _parentalPanel.transform, Vector2.zero, Vector2.one);
+            lockButton.onClick.AddListener(() => SetParentalLock(false));
+
+            _parentalPanel.SetActive(false);
+            return _parentalPanel;
+        }
+
+        GameObject BuildParentalPrompt(Transform canvasRoot)
+        {
+            _parentalPrompt = ShellUi.Panel("ParentalPrompt", canvasRoot);
+            var promptRect = _parentalPrompt.GetComponent<RectTransform>();
+            promptRect.anchorMin = new Vector2(0.10f, 0.32f);
+            promptRect.anchorMax = new Vector2(0.90f, 0.68f);
+            var layout = _parentalPrompt.AddComponent<UnityEngine.UI.VerticalLayoutGroup>();
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.spacing = 10;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = true;
+
+            ShellUi.CreateTitle("Digite 42", _parentalPrompt.transform);
+
+            var input = new GameObject("Answer", typeof(RectTransform), typeof(UnityEngine.UI.InputField));
+            input.transform.SetParent(_parentalPrompt.transform, false);
+            var field = input.GetComponent<UnityEngine.UI.InputField>();
+
+            var confirm = ShellUi.CreateButton("Desbloquear", _parentalPrompt.transform, Vector2.zero, Vector2.one);
+            confirm.onClick.AddListener(() =>
+            {
+                if (field.text.Trim() == "42")
+                    SetParentalLock(true);
+                else
+                    field.text = "";
+            });
+
+            var cancel = ShellUi.CreateButton("Cancelar", _parentalPrompt.transform, Vector2.zero, Vector2.one);
+            cancel.onClick.AddListener(() => _parentalPrompt.SetActive(false));
+
+            _parentalPrompt.SetActive(false);
+            return _parentalPrompt;
+        }
+
+        public void OpenParentalPrompt()
+        {
+            if (_parentalUnlocked) return;
+            _parentalPrompt?.SetActive(true);
+        }
+
+        void SetParentalLock(bool unlocked)
+        {
+            _parentalUnlocked = unlocked;
+            _parentalEntryButton?.gameObject.SetActive(!unlocked && Current is Screen.Title or Screen.Map);
+            _parentalPanel?.SetActive(unlocked && Current is Screen.Title or Screen.Map);
+            _parentalPrompt?.SetActive(false);
+            ParentalLockChanged?.Invoke(unlocked);
+        }
+
+        void FactoryWipe()
+        {
+            // Factory wipe = reset creative state to the initial fixture, keep the audio preference
+            // (restore-matrix column), and persist so primary+backup hold the wiped world.
+            var sound = _store.Read().SoundEnabled;
+            _store.Update(_ => _initial with { SoundEnabled = sound });
+            SaveWorld();
+            PresentationSfx.Play(PresentationSfx.Cue.Discovery);
         }
     }
 }

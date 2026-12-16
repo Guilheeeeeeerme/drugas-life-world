@@ -24,6 +24,8 @@ namespace Drugas.Presentation
                 "post" => new[] { "mailroom" },
                 "school" => new[] { "classroom", "lockers", "lab" },
                 "care" => new[] { "lobby", "clinic", "vet" },
+                "coast" => new[] { "shore" },
+                "countryside" => new[] { "field" },
                 _ => Array.Empty<string>(),
             };
 
@@ -159,6 +161,18 @@ namespace Drugas.Presentation
             ZoneSurface("care", "vet", "care-tray", 760, 260, 170, 12),
         };
 
+        /// <summary>Playable stub packs (slice-approved, not full Wave 2/3 content).</summary>
+        public static IReadOnlyList<DropZone> CoastZones { get; } = new[]
+        {
+            ZoneSurface("coast", "shore", "floor", 0, 330, 360, 168),
+        };
+
+        public static IReadOnlyList<DropZone> CountrysideZones { get; } = new[]
+        {
+            ZoneSurface("countryside", "field", "floor", 0, 318, 360, 180),
+            ZoneSurface("countryside", "field", "shelf", 48, 226, 260, 12),
+        };
+
         public static CharacterPlacement DefaultSummon(string building, string roomId) =>
             CharacterPlacement.Room(building, roomId, 180, 410);
 
@@ -170,6 +184,8 @@ namespace Drugas.Presentation
                 "post" => PostZones,
                 "school" => SchoolZones,
                 "care" => CareZones,
+                "coast" => CoastZones,
+                "countryside" => CountrysideZones,
                 _ => Array.Empty<DropZone>(),
             };
 

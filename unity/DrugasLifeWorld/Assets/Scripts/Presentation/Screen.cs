@@ -14,6 +14,8 @@ namespace Drugas.Presentation
         Post,
         School,
         Care,
+        Coast,
+        Countryside,
     }
 
     public static class ScreenExtensions
@@ -30,6 +32,8 @@ namespace Drugas.Presentation
                 Screen.Post => "post",
                 Screen.School => "school",
                 Screen.Care => "care",
+                Screen.Coast => "coast",
+                Screen.Countryside => "countryside",
                 _ => throw new ArgumentOutOfRangeException(nameof(screen), screen, null),
             };
 
@@ -45,10 +49,13 @@ namespace Drugas.Presentation
                 "post" => Screen.Post,
                 "school" => Screen.School,
                 "care" => Screen.Care,
+                "coast" => Screen.Coast,
+                "countryside" => Screen.Countryside,
                 _ => Screen.Title,
             };
 
         public static bool IsBuilding(this Screen screen) =>
-            screen is Screen.Apartment or Screen.Market or Screen.Salon or Screen.Post or Screen.School or Screen.Care;
+            screen is Screen.Apartment or Screen.Market or Screen.Salon or Screen.Post or Screen.School or Screen.Care
+                or Screen.Coast or Screen.Countryside;
     }
 }

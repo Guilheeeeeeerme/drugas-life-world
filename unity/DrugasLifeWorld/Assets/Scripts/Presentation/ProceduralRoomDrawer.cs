@@ -49,12 +49,14 @@ namespace Drugas.Presentation
         DrawLiving(raster, 0, ink);
         DrawKitchenInto(raster, SceneW, tokens);
         DrawGarden(raster, SceneW * 2, ink);
+        DrawElevatorDoors(raster, 0, ink, true);
       }
       else
       {
         DrawBedroom(raster, 0, ink);
         DrawKidsRoom(raster, SceneW, ink);
         DrawBathroom(raster, SceneW * 2, ink);
+        DrawElevatorDoors(raster, 0, ink, false);
       }
 
       for (var x = SceneW - 3; x < SceneW * 3; x += SceneW)
@@ -208,12 +210,21 @@ namespace Drugas.Presentation
     static void DrawLiving(ProceduralRaster raster, int x, Color32 ink)
     {
       DrawWindow(raster, x + 34, 82, 96, 88, ink);
+      DrawWindow(raster, x + 176, 82, 96, 88, ink);
       raster.FillEllipse(x + 161, 397, 222, 80, ProceduralRaster.ColorFromRgb24(0x9a6d9b), ink);
       raster.FillRoundedRect(x + 152, 350, 202, 95, ProceduralRaster.ColorFromRgb24(0xbe83b2), 18, ink);
       raster.FillRoundedRect(x + 151, 338, 177, 63, ProceduralRaster.ColorFromRgb24(0xf1bdcd), 15, ink);
       raster.FillRoundedRect(x + 103, 351, 58, 35, ProceduralRaster.ColorFromRgb24(0xfff6df), 9, ink);
       raster.FillRoundedRect(x + 173, 351, 75, 35, ProceduralRaster.ColorFromRgb24(0xb59ac6), 9, ink);
+      raster.FillRoundedRect(x + 62, 176, 60, 96, ProceduralRaster.ColorFromRgb24(0x8f5e3c), 6, ink);
+      for (var i = 0; i < 3; i++)
+        raster.FillRect(x + 68, 190 + i * 24, 48, 5, ProceduralRaster.ColorFromRgb24(0xf6efe6), ink, 2);
+      raster.FillRoundedRect(x + 232, 190, 74, 42, ProceduralRaster.ColorFromRgb24(0x30243c), 6, ink);
+      raster.FillRoundedRect(x + 240, 196, 58, 30, ProceduralRaster.ColorFromRgb24(0x4a3560), 4);
+      raster.FillRoundedRect(x + 48, 452, 86, 14, ProceduralRaster.ColorFromRgb24(0xdfa3c0), 6, ink);
+      raster.FillEllipse(x + 262, 262, 26, 18, ProceduralRaster.ColorFromRgb24(0xc97b8f), ink);
       DrawPlant(raster, x + 290, 350, ink);
+      DrawPlant(raster, x + 30, 350, ink);
     }
 
     static void DrawGarden(ProceduralRaster raster, int x, Color32 ink)
@@ -228,6 +239,12 @@ namespace Drugas.Presentation
         raster.FillEllipse(x + 53 + i * 99, 325, 9, 9, ProceduralRaster.ColorFromRgb24(0xe9859c), ink);
         raster.FillEllipse(x + 79 + i * 99, 337, 8, 8, ProceduralRaster.ColorFromRgb24(0x6b3fa0), ink);
       }
+
+      raster.FillRoundedRect(x + 60, 452, 240, 14, ProceduralRaster.ColorFromRgb24(0x8f5e3c), 6, ink);
+      for (var i = 0; i < 3; i++)
+        raster.FillRect(x + 74 + i * 80, 466, 10, 16, ProceduralRaster.ColorFromRgb24(0x6b4428), ink, 2);
+      raster.FillRoundedRect(x + 300, 428, 34, 40, ProceduralRaster.ColorFromRgb24(0xc97b8f), 4, ink);
+      raster.FillEllipse(x + 317, 424, 18, 10, ProceduralRaster.ColorFromRgb24(0xf6efe6), ink);
     }
 
     static void DrawBedroom(ProceduralRaster raster, int x, Color32 ink)
@@ -242,6 +259,12 @@ namespace Drugas.Presentation
       raster.FillRoundedRect(x + 124, 312, 102, 70, ProceduralRaster.ColorFromRgb24(0x6b3fa0), 15, ink);
       raster.FillRoundedRect(x + 255, 272, 65, 55, ProceduralRaster.ColorFromRgb24(0x8f5e3c), 7, ink);
       raster.FillRoundedRect(x + 261, 277, 53, 19, ProceduralRaster.ColorFromRgb24(0xf3e8d4), 4, ink);
+      raster.FillRoundedRect(x + 24, 176, 74, 88, ProceduralRaster.ColorFromRgb24(0x543d63), 6, ink);
+      for (var i = 0; i < 3; i++)
+        raster.FillRect(x + 32, 190 + i * 22, 58, 5, ProceduralRaster.ColorFromRgb24(0xfff5e7), ink, 2);
+      raster.FillEllipse(x + 296, 322, 34, 22, ProceduralRaster.ColorFromRgb24(0xd589a8), ink);
+      raster.FillEllipse(x + 296, 318, 26, 15, ProceduralRaster.ColorFromRgb24(0xffd5da), ink);
+      raster.FillRoundedRect(x + 152, 448, 70, 14, ProceduralRaster.ColorFromRgb24(0xdfa3c0), 6, ink);
     }
 
     static void DrawKidsRoom(ProceduralRaster raster, int x, Color32 ink)
@@ -257,6 +280,12 @@ namespace Drugas.Presentation
       raster.FillEllipse(x + 262, 424, 170, 54, ProceduralRaster.ColorFromRgb24(0xc97b8f), ink);
       for (var i = 0; i < 3; i++)
         raster.FillEllipse(x + 226 + i * 36, 414, 10, 10, ProceduralRaster.ColorFromRgb24(0x6b3fa0), ink);
+      raster.FillRoundedRect(x + 30, 176, 66, 90, ProceduralRaster.ColorFromRgb24(0x83b89c), 6, ink);
+      for (var i = 0; i < 3; i++)
+        raster.FillRect(x + 38, 192 + i * 24, 50, 5, ProceduralRaster.ColorFromRgb24(0xf6efe6), ink, 2);
+      raster.FillEllipse(x + 322, 168, 22, 22, ProceduralRaster.ColorFromRgb24(0xffe29c), ink);
+      raster.FillEllipse(x + 322, 168, 10, 10, ProceduralRaster.ColorFromRgb24(0xffa7b8), ink);
+      raster.FillRoundedRect(x + 130, 448, 60, 12, ProceduralRaster.ColorFromRgb24(0x9eafd4), 5, ink);
     }
 
     static void DrawBathroom(ProceduralRaster raster, int x, Color32 ink)
@@ -270,12 +299,74 @@ namespace Drugas.Presentation
       raster.FillEllipse(x + 220, 296, 146, 14, ProceduralRaster.ColorFromRgb24(0x9fc7df), ink);
       raster.FillRoundedRect(x + 35, 299, 81, 62, ProceduralRaster.ColorFromRgb24(0xc97b8f), 7, ink);
       raster.FillEllipse(x + 76, 295, 95, 22, ProceduralRaster.ColorFromRgb24(0xf6efe6), ink);
+      for (var i = 0; i < 3; i++)
+        raster.FillRect(x + 288 + i * 26, 176, 12, 32, ProceduralRaster.ColorFromRgb24(0xa8d1c7), ink, 2);
+      raster.FillRect(x + 276, 170, 96, 6, ProceduralRaster.ColorFromRgb24(0x8f5e3c), ink, 3);
       DrawPlant(raster, x + 332, 343, ink);
+      raster.FillRoundedRect(x + 152, 448, 64, 12, ProceduralRaster.ColorFromRgb24(0xb4d8c9), 5, ink);
+    }
+
+    public static Texture2D DrawCoast(StyleTokens tokens = null)
+    {
+      tokens ??= StyleTokens.Load();
+      var ink = ColorTo32(tokens.ArchInkColor);
+      var raster = new ProceduralRaster(SceneW, SceneH);
+      // Sky + sea + shore band; flat shapes, bold ink.
+      raster.FillRect(0, 0, SceneW, 190, ProceduralRaster.ColorFromRgb24(0x9fc7df));
+      raster.FillRect(0, 190, SceneW, 150, ProceduralRaster.ColorFromRgb24(0x6b9aaa), ink, 3);
+      for (var i = 0; i < 3; i++)
+        raster.FillEllipse(90 + i * 90, 70 + (i % 2) * 26, 66, 10, ProceduralRaster.ColorFromRgb24(0xf6efe6));
+      raster.FillRect(0, 340, SceneW, 160, ProceduralRaster.ColorFromRgb24(0xf3dda9), ink);
+      raster.FillEllipse(179, 452, 250, 46, ProceduralRaster.ColorFromRgb24(0xfff5e7), ink);
+      // Umbrella + ball toy (tap-to-bounce prop).
+      raster.FillRect(60, 196, 8, 116, ProceduralRaster.ColorFromRgb24(0xc97b8f), ink);
+      for (var i = 0; i < 6; i++)
+        raster.FillEllipse(64 + (i % 2) * 26 - 13, 208, 30, 12, ProceduralRaster.ColorFromRgb24(i % 2 == 0 ? 0xe9859c : 0xfff5e7), ink);
+      raster.FillEllipse(280, 448, 38, 38, ProceduralRaster.ColorFromRgb24(0xe9859c), ink);
+      raster.FillEllipse(280, 448, 12, 12, ProceduralRaster.ColorFromRgb24(0xfff5e7), ink);
+      DrawPlant(raster, 30, 452, ink);
+      return raster.ToTexture();
+    }
+
+    public static Texture2D DrawCountryside(StyleTokens tokens = null)
+    {
+      tokens ??= StyleTokens.Load();
+      var ink = ColorTo32(tokens.ArchInkColor);
+      var raster = new ProceduralRaster(SceneW, SceneH);
+      // Field + barn wall + plot toy + shelf slot.
+      raster.FillRect(0, 0, SceneW, 300, ProceduralRaster.ColorFromRgb24(0x8fb998), ink, 3);
+      raster.FillRect(0, 300, SceneW, 200, ProceduralRaster.ColorFromRgb24(0x91604e));
+      raster.FillRect(48, 226, 260, 12, ProceduralRaster.ColorFromRgb24(0x8f5e3c), ink, 3);
+      raster.FillRect(60, 238, 14, 66, ProceduralRaster.ColorFromRgb24(0x6b4428), ink);
+      raster.FillRect(280, 238, 14, 66, ProceduralRaster.ColorFromRgb24(0x6b4428), ink);
+      // Plot: soil mound with growth-stage dots (tap cycles seed → sprout → grown; no meters).
+      raster.FillEllipse(179, 424, 150, 40, ProceduralRaster.ColorFromRgb24(0x6b4428), ink);
+      raster.FillEllipse(179, 418, 130, 28, ProceduralRaster.ColorFromRgb24(0x8f5e3c), ink);
+      DrawPlant(raster, 60, 452, ink);
+      DrawWindow(raster, 262, 60, 70, 66, ink);
+      raster.FillRoundedRect(40, 30, 96, 70, ProceduralRaster.ColorFromRgb24(0xe8b86d), 8, ink);
+      for (var i = 0; i < 3; i++)
+        raster.FillRect(52 + i * 28, 44, 16, 42, ProceduralRaster.ColorFromRgb24(0x9a6d9b), ink, 2);
+      return raster.ToTexture();
+    }
+
+    static void DrawElevatorDoors(ProceduralRaster r, int x, Color32 ink, bool up)
+    {
+      // Match GeometryConfig.ElevatorTarget: x 316..352, y 116..202 inside the first room of each band.
+      var doorX = x + 316;
+      var doorY = 116;
+      r.FillRoundedRect(doorX + 18, doorY + 43, 36, 86, ProceduralRaster.ColorFromRgb24(0x9a6d9b), 6, ink);
+      r.FillRect(doorX + 4, doorY + 10, 28, 66, ProceduralRaster.ColorFromRgb24(0xf6efe6), ink, 3);
+      r.FillRect(doorX + 28, doorY + 10, 4, 66, ProceduralRaster.ColorFromRgb24(0x9a6d9b));
+      for (var i = 0; i < 3; i++)
+      {
+        var arrowY = doorY + 40 + (up ? -i * 12 : i * 12);
+        r.FillRect(doorX + 12, arrowY, 12, 3, ProceduralRaster.ColorFromRgb24(0xf0c878), ink, 1);
+      }
     }
 
     static void DrawBoard(ProceduralRaster raster, Color32 ink)
-    {
-      raster.FillRoundedRect(150, 130, 190, 120, ProceduralRaster.ColorFromRgb24(0x76566f), 9, ink);
+    {      raster.FillRoundedRect(150, 130, 190, 120, ProceduralRaster.ColorFromRgb24(0x76566f), 9, ink);
       raster.FillRoundedRect(150, 126, 176, 99, ProceduralRaster.ColorFromRgb24(0x405b62), 5, ink);
       raster.FillRoundedRect(147, 177, 150, 7, ProceduralRaster.ColorFromRgb24(0xf6efe6), 3, ink);
     }

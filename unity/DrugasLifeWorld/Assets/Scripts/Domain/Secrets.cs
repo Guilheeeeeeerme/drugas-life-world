@@ -91,7 +91,7 @@ namespace Drugas.Domain
             if (world.Screen == "apartment")
             {
                 if (propId == PictureId && prop.Mode != 1) return Updated(world, propId, prop with { Mode = 1 });
-                if (propId == BedroomPotId && !world.Items.ContainsKey(GoldKeyId))
+                if (propId == BedroomPotId && (!world.Items.TryGetValue(GoldKeyId, out var existingKey) || existingKey.Placement?.Kind == "removed"))
                 {
                     var key = FloorItem(GoldKeyId, "gold-key", "apartment", "bedroom_main", 282, 45);
                     var items = new Dictionary<string, WorldItem>(world.Items) { [key.Id] = key };
@@ -125,7 +125,6 @@ namespace Drugas.Domain
             if (propId != SafeId || itemId != GoldKeyId
                 || world.Screen != "apartment"
                 || world.Props[PictureId]?.Mode != 1
-                || world.Props[SafeId]?.Open != false
                 || world.Secrets.TryGetValue("apartment-secret-safe", out var safeSecret) && safeSecret)
                 return world;
 

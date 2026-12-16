@@ -172,6 +172,12 @@ namespace Drugas.Domain
             if (prop.Kind == "vet-bowl")
                 return prop.Mode == 1 ? WithProp(world, propId, prop with { Mode = 0 }) : world;
 
+            // Stub toys (slice-approved, no meters/no fail): tap-to-toggle only.
+            if (prop.Kind == "beach-ball")
+                return WithProp(world, propId, prop with { Mode = prop.Mode == 1 ? 0 : 1 });
+            if (prop.Kind == "farm-plot")
+                return WithProp(world, propId, prop with { Mode = ((prop.Mode ?? 0) + 1) % 3 });
+
             if (prop.Kind == "oven" && prop.Open == true)
             {
                 var next = Recipes.PrepareRecipe(world, propId);

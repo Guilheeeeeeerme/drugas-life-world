@@ -16,7 +16,7 @@ namespace Drugas.Presentation
     static void ClearHost(Transform roomHost)
     {
       for (var i = roomHost.childCount - 1; i >= 0; i--)
-        Object.Destroy(roomHost.GetChild(i).gameObject);
+        Object.DestroyImmediate(roomHost.GetChild(i).gameObject);
     }
 
     static RectTransform CreateStage(Transform roomHost)

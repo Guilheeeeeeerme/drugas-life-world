@@ -1,0 +1,9 @@
+{
+  "packId": "countryside",
+  "schemaVersion": 1,
+  "enabled": false,
+  "buildings": [
+    { "id": "countryside", "rooms": ["field"] }
+  ],
+  "fixtures": []
+}
