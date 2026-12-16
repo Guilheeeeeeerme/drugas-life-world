@@ -29,6 +29,7 @@ namespace Drugas.Domain
             new() { Appliances = new[] { "coffee-machine" }, Ingredients = new[] { "mug" }, Output = "foamy-coffee" },
             new() { Appliances = new[] { "chocolate-machine" }, Ingredients = new[] { "mug" }, Output = "hot-chocolate" },
             new() { Appliances = new[] { "washer" }, Ingredients = new[] { "clothes", "soap" }, Output = "clean-clothes" },
+            new() { Appliances = new[] { "foam-mixer" }, Ingredients = new[] { "foam-blue", "foam-yellow" }, Output = "foam-green" },
         };
 
         public static WorldState PrepareRecipe(WorldState world, string applianceId)

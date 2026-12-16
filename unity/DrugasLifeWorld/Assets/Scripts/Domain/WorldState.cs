@@ -9,7 +9,7 @@ namespace Drugas.Domain
         public Placement Placement { get; init; }
     }
 
-    public sealed class Character
+    public sealed record Character
     {
         public string Id { get; init; }
         public string Name { get; init; }
@@ -23,7 +23,7 @@ namespace Drugas.Domain
         public string FurnitureId { get; init; }
     }
 
-    public sealed class PropState
+    public sealed record PropState
     {
         public string Kind { get; init; }
         public bool? Open { get; init; }
@@ -31,7 +31,7 @@ namespace Drugas.Domain
         public double? Until { get; init; }
     }
 
-    public sealed class Furniture
+    public sealed record Furniture
     {
         public string CatalogId { get; init; }
         public float X { get; init; }
@@ -39,7 +39,7 @@ namespace Drugas.Domain
         public bool Mirrored { get; init; }
     }
 
-    public sealed class RoomDecor
+    public sealed record RoomDecor
     {
         public string WallId { get; init; }
         public string FloorId { get; init; }
@@ -52,7 +52,7 @@ namespace Drugas.Domain
         public int TapsRemaining { get; init; }
     }
 
-    public sealed class GiftState
+    public sealed record GiftState
     {
         public List<string> ClaimedGiftIds { get; init; } = new();
         public string LastClaimDay { get; init; }
@@ -60,7 +60,7 @@ namespace Drugas.Domain
         public Dictionary<string, GiftPackage> Packages { get; init; } = new();
     }
 
-    public sealed class WorldState
+    public sealed record WorldState
     {
         public string Screen { get; init; }
         public bool SoundEnabled { get; init; }

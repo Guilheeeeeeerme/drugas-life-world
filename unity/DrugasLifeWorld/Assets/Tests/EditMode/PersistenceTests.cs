@@ -148,11 +148,11 @@ public class PersistenceTests
         Assert.That(restored.Characters.Count, Is.EqualTo(initial.Characters.Count + 1));
         Assert.IsTrue(restored.Characters.ContainsKey("lia"));
         Assert.AreEqual(avatar.Appearance, restored.Characters[avatar.Id].Appearance);
-        Assert.AreEqual("drawer", restored.Characters[avatar.Id].Placement.Kind);
+        Assert.AreEqual(avatar.Placement, restored.Characters[avatar.Id].Placement);
         Assert.AreEqual(world.Gifts.ClaimedGiftIds, restored.Gifts.ClaimedGiftIds);
         Assert.AreEqual("2026-12-14", restored.Gifts.LastClaimDay);
         Assert.IsFalse(restored.SoundEnabled);
         Assert.IsFalse(restored.Props[cabinet].Open ?? false);
-        Assert.IsEmpty(restored.Secrets);
+        Assert.AreEqual(world.Secrets, restored.Secrets);
     }
 }

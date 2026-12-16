@@ -1,6 +1,6 @@
 namespace Drugas.Domain
 {
-    public sealed class Placement
+    public sealed record Placement
     {
         public string Kind { get; init; }
         public string Building { get; init; }
@@ -11,7 +11,6 @@ namespace Drugas.Domain
         public string Slot { get; init; }
         public float X { get; init; }
         public float Y { get; init; }
-
         public static Placement Surface(string building, string roomId, string surfaceId, float x, float y) =>
             new() { Kind = "surface", Building = building, RoomId = roomId, SurfaceId = surfaceId, X = x, Y = y };
 
@@ -44,7 +43,7 @@ namespace Drugas.Domain
             };
     }
 
-    public sealed class CharacterPlacement
+    public sealed record CharacterPlacement
     {
         public string Kind { get; init; }
         public string Building { get; init; }
