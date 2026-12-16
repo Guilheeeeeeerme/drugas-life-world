@@ -4,7 +4,7 @@ import { placeCharacter } from '../../src/characters/characters';
 import { createInitialWorld } from '../../src/world/initial';
 import { activateProp, applySalonItem, equipItem } from '../../src/world/interactions';
 import { restoreWorld } from '../../src/world/restore';
-import { applyDiscovery, BALLOON_BUTTON_ID, DISCOVERIES, GOLD_KEY_ID, SAFE_ID } from '../../src/world/secrets';
+import { applyDiscovery, BALLOON_BUTTON_ID, DISCOVERIES, GOLD_KEY_ID, MARKET_COMPARTMENT_ID, SAFE_ID } from '../../src/world/secrets';
 import type { WorldState } from '../../src/world/types';
 
 const enter = (screen: WorldState['screen']): WorldState => ({ ...createInitialWorld(), screen });
@@ -42,7 +42,8 @@ describe('discoveries', () => {
     expect(restoreWorld(unlocked).secrets).toEqual(unlocked.secrets);
     expect(restoreWorld(unlocked).items[GOLD_KEY_ID].placement).toEqual({ kind: 'removed' });
     expect(restoreWorld(unlocked).items['secret-safe-crown']).toEqual(unlocked.items['secret-safe-crown']);
-    expect(restoreWorld(unlocked).props[SAFE_ID].open).toBe(false);
+    expect(restoreWorld(unlocked).props[SAFE_ID]).toEqual(unlocked.props[SAFE_ID]);
+    expect(restoreWorld(unlocked).props[SAFE_ID].open).toBe(true);
   });
 
   it('market_sequence_uses_blue_yellow_red', () => {
@@ -62,6 +63,10 @@ describe('discoveries', () => {
     expect(Object.values(unlocked.items).filter(({ id }) => id.startsWith('secret-market-')).map(({ kind }) => kind))
       .toEqual(['gold-cake', 'chef-hat']);
     expect(sequence(unlocked, [blue, yellow, red])).toBe(unlocked);
+    const restored = restoreWorld(unlocked);
+    expect(restored.props[MARKET_COMPARTMENT_ID]).toEqual(unlocked.props[MARKET_COMPARTMENT_ID]);
+    expect(restored.props[MARKET_COMPARTMENT_ID].open).toBe(true);
+    expect(restored.items['secret-market-cake']).toEqual(unlocked.items['secret-market-cake']);
   });
 
   it('salon_requires_spray_and_tiara_in_main_chair', () => {

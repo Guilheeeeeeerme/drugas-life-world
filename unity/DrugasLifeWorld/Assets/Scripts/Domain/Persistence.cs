@@ -336,8 +336,14 @@ namespace Drugas.Domain
 
             var props = new Dictionary<string, PropState>(initialTemplate.Props);
             foreach (var (id, prop) in world.Props)
-                if (!initialTemplate.Props.ContainsKey(id))
+            {
+                var isDiscoveryContainer = id == "apartment-secret-safe" && world.Secrets.GetValueOrDefault("apartment-secret-safe")
+                    || id == "market-secret-compartment" && world.Secrets.GetValueOrDefault("market-secret-compartment");
+                if (isDiscoveryContainer)
                     props[id] = prop;
+                else if (!initialTemplate.Props.ContainsKey(id))
+                    props[id] = prop;
+            }
 
             var characters = new Dictionary<string, Character>(initialTemplate.Characters);
             foreach (var (id, avatar) in world.Characters)

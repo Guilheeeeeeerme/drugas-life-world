@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Drugas.Domain;
+using Drugas.Presentation;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -128,6 +129,40 @@ public class CityDomainTests
         Assert.AreEqual(Initial().Items["apartment-apple"].Placement.Kind, restored.Items["apartment-apple"].Placement.Kind);
         Assert.AreEqual(Initial().Props["apartment-secret-safe"].Open, restored.Props["apartment-secret-safe"].Open);
         Assert.IsFalse(restored.SoundEnabled);
+    }
+
+    [Test]
+    public void Restore_KeepsDiscoveryRewardContainersReachable()
+    {
+        var safe = Secrets.PropTapped(Initial().WithScreen("apartment"), "apartment-kitchen-picture", 0);
+        safe = Secrets.PropTapped(safe, "apartment-bedroom-plant", 0);
+        safe = Secrets.ItemDroppedOnProp(safe, "apartment-secret-safe", "apartment-secret-key");
+        var market = Secrets.PropTapped(Initial().WithScreen("market"), "market-plant", 0);
+        foreach (var id in new[] { "market-blue", "market-yellow", "market-red" })
+            market = Secrets.PropTapped(market, id, 0);
+
+        var restoredSafe = WorldRestore.RestoreWorld(safe, Initial());
+        Assert.IsTrue(restoredSafe.Secrets["apartment-secret-safe"]);
+        Assert.AreEqual(true, restoredSafe.Props["apartment-secret-safe"].Open);
+        Assert.IsTrue(restoredSafe.Items.ContainsKey("secret-safe-crown"));
+
+        var restoredMarket = WorldRestore.RestoreWorld(market, Initial());
+        Assert.IsTrue(restoredMarket.Secrets["market-secret-compartment"]);
+        Assert.AreEqual(true, restoredMarket.Props["market-secret-compartment"].Open);
+        Assert.IsTrue(restoredMarket.Items.ContainsKey("secret-market-cake"));
+
+        var untouched = WorldRestore.RestoreWorld(Initial(), Initial());
+        Assert.AreEqual(Initial().Props["apartment-secret-safe"].Open, untouched.Props["apartment-secret-safe"].Open);
+    }
+
+    [Test]
+    public void Summon_RoomFollowsTheActiveHomeBand()
+    {
+        var upper = Interactions.ActivateProp(Initial().WithScreen("apartment"), "apartment-elevator");
+        Assert.AreEqual("kitchen", GeometryConfig.SummonRoomFor("apartment", Initial().WithScreen("apartment")));
+        Assert.AreEqual("bedroom_main", GeometryConfig.SummonRoomFor("apartment", upper));
+        Assert.AreEqual("shop", GeometryConfig.SummonRoomFor("market", Initial()));
+        Assert.AreEqual("classroom", GeometryConfig.SummonRoomFor("school", Initial()));
     }
 
     [Test]

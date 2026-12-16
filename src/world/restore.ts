@@ -1,5 +1,6 @@
 import { reconcileGiftItems } from './gifts';
 import { createInitialWorld } from './initial';
+import { DISCOVERIES, MARKET_COMPARTMENT_ID, SAFE_ID } from './secrets';
 import type { Character, Placement, WorldItem, WorldState } from './types';
 
 function samePlacement(first: Placement, second: Placement): boolean {
@@ -46,9 +47,13 @@ export function restoreWorld(world: WorldState): WorldState {
   }
 
   const props = { ...initial.props };
+  // Kept discoveries own their reward container: safe/compartment stay open so
+  // claimed rewards remain reachable; native-only props reset per the matrix.
   for (const [id, prop] of Object.entries(world.props)) {
-    // Player-decor and inert non-native pack props survive; native-only scene props reset.
-    if (!Object.hasOwn(initial.props, id)) props[id] = { ...prop };
+    const isDiscoveryContainer = id === SAFE_ID && world.secrets[DISCOVERIES.safe]
+      || id === MARKET_COMPARTMENT_ID && world.secrets[DISCOVERIES.market];
+    if (isDiscoveryContainer) props[id] = { ...prop };
+    else if (!Object.hasOwn(initial.props, id)) props[id] = { ...prop };
   }
 
   const characters = { ...initial.characters };

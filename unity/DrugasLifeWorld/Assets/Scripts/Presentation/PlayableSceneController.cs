@@ -50,13 +50,11 @@ namespace Drugas.Presentation
     {
       _unsubscribe?.Invoke();
       _store = store;
-      _drawer = new CharacterDrawerView(_view.transform, _store, _building, RoomsFor(_building).FirstOrDefault(), SyncFromWorld,
-        () => RoomsFor(_building).FirstOrDefault());
+      _drawer = new CharacterDrawerView(_view.transform, _store, _building, GeometryConfig.SummonRoomFor(_building, _store.Read()), SyncFromWorld,
+        () => GeometryConfig.SummonRoomFor(_building, _store.Read()));
       _unsubscribe = _store.Subscribe(_ => SyncFromWorld());
       SyncFromWorld();
     }
-
-    static IReadOnlyList<string> RoomsFor(string building) => GeometryConfig.RoomsFor(building);
 
     void OnDestroy() => _unsubscribe?.Invoke();
 

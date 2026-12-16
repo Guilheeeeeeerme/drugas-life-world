@@ -33,6 +33,16 @@ namespace Drugas.Presentation
             return geometry.Buildings["apartment"].Bands[band].Rooms.Select(room => room.Id).ToList();
         }
 
+        /// <summary>Drawer summon target: the focused room of the active band, matching Phaser's default focus.</summary>
+        public static string SummonRoomFor(string building, WorldState world) =>
+            building switch
+            {
+                "apartment" => HomeBandRooms(ApartmentBandFor(world)) is { Count: > 0 } rooms
+                    ? ApartmentBandFor(world) == 0 ? "kitchen" : rooms[0]
+                    : null,
+                _ => RoomsFor(building).FirstOrDefault(),
+            };
+
         public static int ApartmentBandFor(WorldState world) =>
             world.Props.TryGetValue("apartment-elevator", out var elevator) && elevator.Mode == 1 ? 1 : 0;
 

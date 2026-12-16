@@ -1036,7 +1036,7 @@
     },
     "apartment-secret-safe": {
       "kind": "safe",
-      "open": false
+      "open": true
     },
     "market-secret-balloons": {
       "kind": "balloon-button"
