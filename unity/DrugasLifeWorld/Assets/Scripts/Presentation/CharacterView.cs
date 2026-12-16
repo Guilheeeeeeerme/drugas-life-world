@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Drugas.Domain;
 using UnityEngine;
 using UnityEngine.UI;
@@ -45,12 +46,17 @@ namespace Drugas.Presentation
       _label.color = new Color(0.2f, 0.16f, 0.12f);
     }
 
-    public void Bind(Character character, float roomOffsetX = 0f, string building = null, string roomId = null)
+    public void Bind(
+      Character character,
+      float roomOffsetX = 0f,
+      string building = null,
+      IReadOnlyList<string> rooms = null,
+      float sceneWidth = 360f)
     {
       CharacterId = character.Id;
       _label.text = character.Name;
       if (character.Placement?.Kind != "room"
-          || (building != null && !SceneEntityFilter.CharacterInScene(character, building, roomId)))
+          || (building != null && !SceneEntityFilter.CharacterInScene(character, building, rooms)))
       {
         gameObject.SetActive(false);
         return;
@@ -58,7 +64,7 @@ namespace Drugas.Presentation
 
       gameObject.SetActive(true);
       var position = new Vector2(roomOffsetX + character.Placement.X, character.Placement.Y);
-      SceneCoordinates.SceneToLocal(_rect, position);
+      SceneCoordinates.SceneToLocal(_rect, position, sceneWidth);
       var geometry = GeometryData.Load();
       var bounds = geometry.ComputeAvatarBounds(character.Pose);
       _bodyImage.rectTransform.sizeDelta = new Vector2(bounds.width, bounds.height);

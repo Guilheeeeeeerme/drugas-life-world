@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using Drugas.Domain;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -17,10 +19,8 @@ namespace Drugas.Presentation
 
         GameObject _titlePanel;
         MapView _mapView;
-        BuildingSceneView _apartmentView;
-        BuildingSceneView _marketView;
-        PlayableSceneController _apartmentPlayable;
-        PlayableSceneController _marketPlayable;
+        readonly Dictionary<Screen, BuildingSceneView> _views = new();
+        readonly Dictionary<Screen, PlayableSceneController> _playable = new();
 
         void Awake()
         {
@@ -89,8 +89,8 @@ namespace Drugas.Presentation
         {
             if (_built)
             {
-                _apartmentPlayable?.SetStore(_store);
-                _marketPlayable?.SetStore(_store);
+                foreach (var playable in _playable.Values)
+                    playable.SetStore(_store);
                 return;
             }
             _built = true;
@@ -103,17 +103,24 @@ namespace Drugas.Presentation
             _mapView = CreateView<MapView>(canvasRoot);
             _mapView.Build(canvasRoot, Navigate);
 
-            _apartmentView = CreateView<BuildingSceneView>(canvasRoot);
-            _apartmentView.Build(canvasRoot, Screen.Apartment, "Apartamento", () => Navigate(Screen.Map));
+            foreach (var (screen, building, title) in new[]
+                     {
+                         (Screen.Apartment, "apartment", "Home"),
+                         (Screen.Market, "market", "Mercadinho"),
+                         (Screen.Salon, "salon", "Salão"),
+                         (Screen.Post, "post", "Correio"),
+                         (Screen.School, "school", "Escola"),
+                         (Screen.Care, "care", "Cuidados"),
+                     })
+            {
+                var view = CreateView<BuildingSceneView>(canvasRoot);
+                view.Build(canvasRoot, screen, title, () => Navigate(Screen.Map));
+                _views[screen] = view;
 
-            _marketView = CreateView<BuildingSceneView>(canvasRoot);
-            _marketView.Build(canvasRoot, Screen.Market, "Mercadinho", () => Navigate(Screen.Map));
-
-            _apartmentPlayable = _apartmentView.gameObject.AddComponent<PlayableSceneController>();
-            _apartmentPlayable.Initialize(_apartmentView, _store, "apartment", "kitchen");
-
-            _marketPlayable = _marketView.gameObject.AddComponent<PlayableSceneController>();
-            _marketPlayable.Initialize(_marketView, _store, "market", "shop");
+                var playable = view.gameObject.AddComponent<PlayableSceneController>();
+                playable.Initialize(view, _store, building, GeometryConfig.RoomsFor(building).FirstOrDefault());
+                _playable[screen] = playable;
+            }
         }
 
         static T CreateView<T>(Transform parent) where T : Component
@@ -160,8 +167,8 @@ namespace Drugas.Presentation
         {
             _titlePanel?.SetActive(screen == Screen.Title);
             _mapView?.Show(screen == Screen.Map);
-            _apartmentView?.Show(screen == Screen.Apartment);
-            _marketView?.Show(screen == Screen.Market);
+            foreach (var (screenId, view) in _views)
+                view.Show(screen == screenId);
         }
     }
 }

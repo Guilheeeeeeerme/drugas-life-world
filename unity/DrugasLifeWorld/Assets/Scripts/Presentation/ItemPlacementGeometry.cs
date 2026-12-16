@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Drugas.Presentation
 {
-  static class ItemPlacementGeometry
+  public static class ItemPlacementGeometry
   {
     public static bool TryScenePosition(
       WorldState world,

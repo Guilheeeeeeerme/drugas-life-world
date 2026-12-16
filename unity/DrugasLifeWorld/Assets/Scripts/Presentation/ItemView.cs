@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Drugas.Domain;
 using UnityEngine;
 using UnityEngine.UI;
@@ -25,10 +26,11 @@ namespace Drugas.Presentation
       Vector2 scenePosition,
       WorldState world = null,
       string building = null,
-      string roomId = null)
+      IReadOnlyList<string> rooms = null,
+      float sceneWidth = 360f)
     {
       _id = item.Id;
-      if (building != null && world != null && !SceneEntityFilter.ItemInScene(world, item, building, roomId))
+      if (building != null && world != null && !SceneEntityFilter.ItemInScene(world, item, building, rooms))
       {
         gameObject.SetActive(false);
         return;
@@ -36,12 +38,12 @@ namespace Drugas.Presentation
 
       gameObject.name = $"Item-{item.Kind}";
       ProceduralSpriteUtil.Apply(_image, ProceduralItemDrawer.Draw(item.Kind));
-      SetScenePosition(scenePosition);
+      SetScenePosition(scenePosition, sceneWidth);
       gameObject.SetActive(item.Placement?.Kind != "removed");
     }
 
-    public void SetScenePosition(Vector2 scenePosition) =>
-      SceneCoordinates.SceneToLocal(_rect, scenePosition);
+    public void SetScenePosition(Vector2 scenePosition, float sceneWidth = 360f) =>
+      SceneCoordinates.SceneToLocal(_rect, scenePosition, sceneWidth);
 
     public void SetDragging(bool dragging)
     {

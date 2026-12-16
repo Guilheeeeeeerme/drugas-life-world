@@ -8,22 +8,22 @@ namespace Drugas.Presentation
   /// </summary>
   static class SceneCoordinates
   {
-    public static Vector2 LocalToScene(RectTransform stage, Vector2 localPoint)
+    public static Vector2 LocalToScene(RectTransform stage, Vector2 localPoint, float sceneWidth = 360f)
     {
       var rect = stage.rect;
-      var scale = Mathf.Min(rect.width / GeometryConfig.SceneWidth, rect.height / GeometryConfig.SceneHeight);
+      var scale = Mathf.Min(rect.width / sceneWidth, rect.height / GeometryConfig.SceneHeight);
       var offsetY = (rect.height - GeometryConfig.SceneHeight * scale) * 0.5f;
       var yFromStageBottom = (localPoint.y - offsetY) / scale;
       var sceneY = GeometryConfig.SceneHeight - yFromStageBottom;
       return new Vector2(localPoint.x / scale, sceneY);
     }
 
-    public static void SceneToLocal(RectTransform target, Vector2 scenePoint)
+    public static void SceneToLocal(RectTransform target, Vector2 scenePoint, float sceneWidth = 360f)
     {
       var stage = target.parent as RectTransform;
       if (stage == null) return;
       var rect = stage.rect;
-      var scale = Mathf.Min(rect.width / GeometryConfig.SceneWidth, rect.height / GeometryConfig.SceneHeight);
+      var scale = Mathf.Min(rect.width / sceneWidth, rect.height / GeometryConfig.SceneHeight);
       var offsetY = (rect.height - GeometryConfig.SceneHeight * scale) * 0.5f;
       var yFromStageBottom = GeometryConfig.SceneHeight - scenePoint.y;
       target.anchoredPosition = new Vector2(scenePoint.x * scale, yFromStageBottom * scale + offsetY);

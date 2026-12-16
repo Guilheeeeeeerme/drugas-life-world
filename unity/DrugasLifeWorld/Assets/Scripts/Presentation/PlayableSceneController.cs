@@ -10,7 +10,6 @@ namespace Drugas.Presentation
   {
     WorldStore _store;
     string _building;
-    string _roomId;
     BuildingSceneView _view;
     CharacterDrawerView _drawer;
 
@@ -22,19 +21,26 @@ namespace Drugas.Presentation
     GestureController _gesture;
     string _dragItemId;
     ItemView _dragView;
+    int _builtBand = -1;
 
     System.Action _unsubscribe;
     readonly Dictionary<string, ItemView> _items = new();
     readonly Dictionary<string, CharacterView> _characters = new();
 
-    IReadOnlyList<DropZone> Zones =>
-      _building == "market" ? GeometryConfig.MarketZones : GeometryConfig.ApartmentKitchenZones;
+    WorldState World => _store?.Read();
+
+    IReadOnlyList<string> ActiveRooms => GeometryConfig.HomeBandRooms(ApartmentBand).ToArray();
+
+    int ApartmentBand => _building == "apartment" && World != null ? GeometryConfig.ApartmentBandFor(World) : 0;
+
+    float SceneWidth => GeometryConfig.SceneWidthFor(_building);
+
+    IReadOnlyList<DropZone> Zones => World == null ? System.Array.Empty<DropZone>() : GeometryConfig.ZonesFor(_building, World);
 
     public void Initialize(BuildingSceneView view, WorldStore store, string building, string roomId)
     {
       _view = view;
       _building = building;
-      _roomId = roomId;
       BuildChrome();
       _gesture = new GestureController(OnGestureStart, OnGestureMove, OnGestureEnd, OnGestureCancel);
       SetStore(store);
@@ -44,35 +50,43 @@ namespace Drugas.Presentation
     {
       _unsubscribe?.Invoke();
       _store = store;
-      _drawer = new CharacterDrawerView(_view.transform, _store, _building, _roomId, SyncFromWorld);
+      _drawer = new CharacterDrawerView(_view.transform, _store, _building, RoomsFor(_building).FirstOrDefault(), SyncFromWorld,
+        () => RoomsFor(_building).FirstOrDefault());
       _unsubscribe = _store.Subscribe(_ => SyncFromWorld());
       SyncFromWorld();
     }
+
+    static IReadOnlyList<string> RoomsFor(string building) => GeometryConfig.RoomsFor(building);
 
     void OnDestroy() => _unsubscribe?.Invoke();
 
     void BuildChrome()
     {
-      if (_building == "market")
-        MarketSceneBuilder.Build(_view.RoomHost);
-      else
-        ApartmentSceneBuilder.BuildKitchen(_view.RoomHost);
+      switch (_building)
+      {
+        case "market": MarketSceneBuilder.Build(_view.RoomHost); break;
+        case "salon": SalonSceneBuilder.Build(_view.RoomHost); break;
+        case "post": PostSceneBuilder.Build(_view.RoomHost); break;
+        case "school": SchoolSceneBuilder.Build(_view.RoomHost); break;
+        case "care": CareSceneBuilder.Build(_view.RoomHost); break;
+        default: ApartmentSceneBuilder.BuildBand(0, _view.RoomHost); break;
+      }
 
       _stage = _view.RoomHost.Find("SceneStage") as RectTransform;
       _stage.gameObject.AddComponent<ScenePointerInput>();
       _pointer = _stage.GetComponent<ScenePointerInput>();
-      _pointer.PointerDown = local => _gesture.PointerDown(ToPoint(SceneCoordinates.LocalToScene(_stage, local)));
+      _pointer.PointerDown = local => _gesture.PointerDown(ToPoint(SceneCoordinates.LocalToScene(_stage, local, SceneWidth)));
       _pointer.PointerDrag = local =>
       {
-        var scene = ToPoint(SceneCoordinates.LocalToScene(_stage, local));
+        var scene = ToPoint(SceneCoordinates.LocalToScene(_stage, local, SceneWidth));
         _gesture.PointerMove(scene, SceneCoordinates.ContainsLocalPoint(_stage, local));
         if (_dragView != null)
-          _dragView.SetScenePosition(new Vector2(scene.X, scene.Y));
+          _dragView.SetScenePosition(new Vector2(scene.X, scene.Y), SceneWidth);
       };
       _pointer.PointerUp = local =>
       {
         var inside = SceneCoordinates.ContainsLocalPoint(_stage, local);
-        var scene = ToPoint(SceneCoordinates.LocalToScene(_stage, local));
+        var scene = ToPoint(SceneCoordinates.LocalToScene(_stage, local, SceneWidth));
         _gesture.PointerUp(scene, inside);
       };
 
@@ -110,20 +124,13 @@ namespace Drugas.Presentation
     void OnGestureMove(Point scenePoint, Point origin)
     {
       if (_dragView != null)
-        _dragView.SetScenePosition(new Vector2(scenePoint.X, scenePoint.Y));
+        _dragView.SetScenePosition(new Vector2(scenePoint.X, scenePoint.Y), SceneWidth);
     }
 
     void OnGestureEnd(Point scenePoint, bool dragged)
     {
-      if (!dragged && _building == "apartment" && ApartmentSceneBuilder.HitCooker(scenePoint))
+      if (!dragged && HandleTap(scenePoint))
       {
-        _store.Update(world =>
-        {
-          var (next, message) = RecipeCook.TapCooker(world, WorldIds.CookerId);
-          if (message != null)
-            SetStatus(message);
-          return next;
-        });
         ClearDrag();
         return;
       }
@@ -134,25 +141,42 @@ namespace Drugas.Presentation
         _store.Update(world =>
         {
           var actors = SceneActors(world);
-          var next = DropController.ResolveItemDrop(world, itemId, scenePoint, _building, Zones, actors);
-          if (next != world)
-          {
-            var sandwich = next.Items.Values.FirstOrDefault(i =>
-              i.Kind == "hot-sandwich" && world.Items.Values.All(w => w.Id != i.Id));
-            if (sandwich != null)
-              SetStatus("Sanduíche quente pronto! Arraste até Lia.");
-            var consumed = next.Items.TryGetValue(itemId, out var updated)
-                           && updated.Placement?.Kind == "removed"
-                           && world.Items[itemId].Kind == "hot-sandwich";
-            if (consumed)
-              SetStatus("Lia comeu!");
-          }
-
-          return next;
+          return DropController.ResolveItemDrop(world, itemId, scenePoint, _building, Zones, actors);
         });
       }
 
       ClearDrag();
+    }
+
+    bool HandleTap(Point scenePoint)
+    {
+      if (_building == "apartment")
+      {
+        var band = ApartmentBand;
+        var elevator = GeometryConfig.ElevatorTarget(band);
+        if (scenePoint.X >= elevator.X && scenePoint.X <= elevator.X + elevator.Width
+            && scenePoint.Y >= elevator.Y && scenePoint.Y <= elevator.Y + elevator.Height)
+        {
+          _store.Update(world => Interactions.ActivateProp(world, elevator.PropId));
+          return true;
+        }
+
+        if (GeometryConfig.CookerBoundsFor(band) is { } cooker
+            && scenePoint.X >= cooker.X && scenePoint.X <= cooker.X + cooker.Width
+            && scenePoint.Y >= cooker.Y && scenePoint.Y <= cooker.Y + cooker.Height)
+        {
+          _store.Update(world =>
+          {
+            var (next, message) = RecipeCook.TapCooker(world, WorldIds.CookerId);
+            if (message != null)
+              SetStatus(message);
+            return next;
+          });
+          return true;
+        }
+      }
+
+      return false;
     }
 
     void OnGestureCancel() => ClearDrag();
@@ -183,11 +207,9 @@ namespace Drugas.Presentation
       var list = new List<SceneActor>();
       foreach (var character in world.Characters.Values)
       {
-        if (character.Placement?.Kind != "room"
-            || character.Placement.Building != _building
-            || character.Placement.RoomId != _roomId)
+        if (!SceneEntityFilter.CharacterInScene(character, _building, ActiveRooms))
           continue;
-        list.Add(DropController.ActorFromCharacter(character));
+        list.Add(DropController.ActorFromCharacter(character, GeometryConfig.RoomOffsetX(_building, character.Placement.RoomId)));
       }
 
       return list;
@@ -196,6 +218,37 @@ namespace Drugas.Presentation
     void SyncFromWorld()
     {
       var world = _store.Read();
+      if (_building == "apartment" && _builtBand != ApartmentBand)
+      {
+        _builtBand = ApartmentBand;
+        ApartmentSceneBuilder.BuildBand(_builtBand, _view.RoomHost);
+        _stage = _view.RoomHost.Find("SceneStage") as RectTransform;
+        _stage.gameObject.AddComponent<ScenePointerInput>();
+        _pointer = _stage.GetComponent<ScenePointerInput>();
+        _pointer.PointerDown = local => _gesture.PointerDown(ToPoint(SceneCoordinates.LocalToScene(_stage, local, SceneWidth)));
+        _pointer.PointerDrag = local =>
+        {
+          var scene = ToPoint(SceneCoordinates.LocalToScene(_stage, local, SceneWidth));
+          _gesture.PointerMove(scene, SceneCoordinates.ContainsLocalPoint(_stage, local));
+          if (_dragView != null)
+            _dragView.SetScenePosition(new Vector2(scene.X, scene.Y), SceneWidth);
+        };
+        _pointer.PointerUp = local =>
+        {
+          var inside = SceneCoordinates.ContainsLocalPoint(_stage, local);
+          var scene = ToPoint(SceneCoordinates.LocalToScene(_stage, local, SceneWidth));
+          _gesture.PointerUp(scene, inside);
+        };
+        var entities = new GameObject("Entities", typeof(RectTransform));
+        entities.transform.SetParent(_stage, false);
+        ShellUi.Stretch(entities.GetComponent<RectTransform>());
+        _entities = entities.transform;
+        foreach (var view in _items.Values) view.transform.SetParent(_entities, false);
+        foreach (var view in _characters.Values) view.transform.SetParent(_entities, false);
+      }
+
+      var activeRooms = ActiveRooms;
+      var sceneWidth = SceneWidth;
       foreach (var pair in world.Characters)
       {
         if (!_characters.TryGetValue(pair.Key, out var view))
@@ -206,7 +259,10 @@ namespace Drugas.Presentation
           _characters[pair.Key] = view;
         }
 
-        view.Bind(pair.Value, 0f, _building, _roomId);
+        var offset = SceneEntityFilter.CharacterInScene(pair.Value, _building, activeRooms)
+          ? GeometryConfig.RoomOffsetX(_building, pair.Value.Placement.RoomId)
+          : 0f;
+        view.Bind(pair.Value, offset, _building, activeRooms, sceneWidth);
       }
 
       foreach (var pair in world.Items)
@@ -220,14 +276,14 @@ namespace Drugas.Presentation
           _items[pair.Key] = itemView;
         }
 
-        if (!SceneEntityFilter.ItemInScene(world, item, _building, _roomId)
+        if (!SceneEntityFilter.ItemInScene(world, item, _building, activeRooms)
             || !ItemPlacementGeometry.TryScenePosition(world, item, Zones, 0f, out var scenePos))
         {
           itemView.gameObject.SetActive(false);
           continue;
         }
 
-        itemView.Bind(item, scenePos, world, _building, _roomId);
+        itemView.Bind(item, scenePos, world, _building, activeRooms, sceneWidth);
       }
     }
 

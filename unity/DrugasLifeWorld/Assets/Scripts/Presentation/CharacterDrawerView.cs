@@ -12,6 +12,7 @@ namespace Drugas.Presentation
     readonly string _building;
     readonly string _roomId;
     readonly Action _onChanged;
+    readonly Func<string> _activeRoomProvider;
 
     GameObject _roster;
     bool _open;
@@ -21,13 +22,15 @@ namespace Drugas.Presentation
       WorldStore store,
       string building,
       string roomId,
-      Action onChanged)
+      Action onChanged,
+      Func<string> activeRoomProvider = null)
     {
       _parent = parent;
       _store = store;
       _building = building;
       _roomId = roomId;
       _onChanged = onChanged;
+      _activeRoomProvider = activeRoomProvider;
       Build();
     }
 
@@ -71,7 +74,7 @@ namespace Drugas.Presentation
 
     void Summon(string id)
     {
-      var destination = GeometryConfig.DefaultSummon(_building, _roomId);
+      var destination = GeometryConfig.DefaultSummon(_building, _activeRoomProvider?.Invoke() ?? _roomId);
       _store.Update(world => Characters.PlaceCharacter(world, id, destination));
       _onChanged?.Invoke();
     }

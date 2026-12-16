@@ -2,6 +2,10 @@
 
 This Unity project was not created in-place under the git worktree. Use this document if you need to reproduce the setup or troubleshoot Editor/CLI issues on this machine.
 
+## Current content scope
+
+The project currently ships the **City pack only**: Home (two bands + elevator), Market, Salon, Post, School, and Care. Coast and Countryside have no scenes, builders, or map tiles until Wave 2+.
+
 ## What happened
 
 - `unity projects create` **failed** when targeting this worktree path (`unity/DrugasLifeWorld` under `.worktrees/phaser-to-unity-migration`).
