@@ -8,7 +8,7 @@
 
 ## Overview
 
-Drugas Life World is a browser life-play game whose characters, rooms, items, and neighborhood map are drawn in code (Vite + Phaser Graphics, plus HTML/CSS map tiles). This design covers one visual cutover: restyle those surfaces for girls and boys 12+ (“mocinhas” / young teens), chasing the locked bedroom mood mockup while keeping avatars inside an animatable procedural kit, and keeping the first-test gameplay loop working. No new image art pipeline for avatars; no spinning globe; outfit customization is future work.
+Drugas Life World is a browser life-play game whose characters, rooms, items, and neighborhood map are drawn in code (Vite + Phaser Graphics, plus HTML/CSS map tiles). This design covers one visual cutover: restyle those surfaces for girls and boys 12+ (“mocinhas” / young teens), chasing the locked jewel-tone bedroom mood while keeping avatars inside an animatable procedural kit, and keeping the first-test gameplay loop working. No new image art pipeline for avatars; no spinning globe; outfit customization is future work.
 
 ## The Problem
 
@@ -17,7 +17,7 @@ Players meet a soft, muted “stationery card” look that reads preschool: bean
 ## Goals
 
 *   Ship one cutover where characters, apartment interiors, market interior, movable items, and the current HTML/CSS map (including title neighborhood tiles that share that art) share one stroke/palette language.
-*   Raise the age-band read from toddler stationery to girls 12+ / “mocinha,” matching the locked north-star mockup `docs/designs/mockups/audience-12plus-after-bedroom.jpg` (original art—not a franchise copy).
+*   Raise the age-band read from toddler stationery to girls 12+ / “mocinha,” matching the jewel-tone teen room north star in this RFC and [`unity/DrugasLifeWorld/ART_BIBLE.md`](../../unity/DrugasLifeWorld/ART_BIBLE.md).
 *   Keep the first-test loop playable: map → market/apartment, character drawer, drag items, fridge/cabinet/sandwich flow, equip/eat where already supported.
 *   Keep in-scene avatars and drawer portraits visually aligned through one shared face/body drawing contract.
 *   Stay 100% code-drawn for characters and scenes (no PNG/SVG art assets for this refactor).
@@ -35,15 +35,13 @@ Players meet a soft, muted “stationery card” look that reads preschool: bean
 
 *   **Hit overlay automation:** Debug overlay + manual checklist is the baseline; automated silhouette↔hit asserts in e2e remain optional follow-up (not required to ship the cutover).
 
-## Reconciliation with `concepts_brief.md`
+## Locked visual decisions
 
-Author decided the draft wins on all brief contradictions (2026-12-14):
-
-1. **Visual target:** North-star bedroom mockup + animatable girl/boy kit supersede Toca + Avatar World chibi as the primary cue set.
+1. **Visual target:** Jewel-tone teen bedroom mood + animatable girl/boy kit supersede Toca + Avatar World chibi as the primary cue set.
 2. **Geometry:** New ~4.5–5 head silhouette with paired hit/equip updates (not freeze of the old bean envelope).
 3. **Age band:** Girls and boys 12+ / “mocinha,” not a vague preschool-adjacent preteen read.
 
-**Additions kept:** CSS variable injection at boot from TS tokens; mockup paths as acceptance references; `artStyleVersion` + lightweight redraw warn.
+**Additions kept:** CSS variable injection at boot from TS tokens; `artStyleVersion` + lightweight redraw warn.
 
 ## Critical User Journeys (CUJs)
 
@@ -57,7 +55,7 @@ Author decided the draft wins on all brief contradictions (2026-12-14):
 
 *   **Given**: Title screen, map, apartment kitchen, and market with at least one character visible (scene + drawer portrait).
 *   **When**: A reviewer looks at those surfaces without playing deep mechanics.
-*   **Then**: The set reads 12+ / “mocinha” in the same family as `docs/designs/mockups/audience-12plus-after-bedroom.jpg` (jewel tones, teen room, age-readable figure)—not toddler stationery; portrait and in-scene face match.
+*   **Then**: The set reads 12+ / “mocinha” (jewel tones, teen room, age-readable figure)—not toddler stationery; portrait and in-scene face match.
 
 ### CUJ 3: Restore and continue after restyle
 
@@ -69,11 +67,11 @@ Author decided the draft wins on all brief contradictions (2026-12-14):
 
 ### Visual language card (locked by author)
 
-**Mood / room north star:** `docs/designs/mockups/audience-12plus-after-bedroom.jpg`
+**Mood / room north star:** Jewel-tone dusk teen bedroom (flat fills, limited highlight ellipses).
 
-**Animatable character ceiling (girls and boys):** `docs/designs/mockups/closest-animatable-girl-boy.jpg`
+**Animatable character ceiling (girls and boys):** Modular procedural kit (head / torso / limb sausages / shoes) readable at ~4.5–5 heads.
 
-**Delivery (author-approved):** Procedural approximation — 100% code-drawn Phaser Graphics + shared Canvas portrait path. Same modular kit for girls and boys (head / torso / limb sausages / shoes) so expression swaps and pose rise keep working. Rooms chase jewel-tone dusk mood and teen furniture of the bedroom north star with flat fills + limited highlight ellipses—not cinematic multi-light. Characters stay ~4.5–5 heads (teen-readable, not preschool bean, not 7-head fashion render).
+**Delivery (author-approved):** Procedural approximation — 100% code-drawn Phaser Graphics + shared Canvas portrait path. Same modular kit for girls and boys so expression swaps and pose rise keep working. Rooms chase jewel-tone dusk mood and teen furniture—not cinematic multi-light. Characters stay teen-readable (not preschool bean, not 7-head fashion render).
 
 **Age read:** Girls and boys 12+ / young teens. Not toddlers.
 
@@ -181,7 +179,7 @@ Follow the Detailed Implementation Plan order: tokens + layout → CSS inject + 
 
 ### Alternative E: Outfit customization in this MVP
 
-*   **Pros**: Matches 12+ “trocar roupa” desire; wardrobe in north-star mockup.
+*   **Pros**: Matches 12+ “trocar roupa” desire; wardrobe fits the north-star bedroom mood.
 *   **Cons**: New UI/data; not required to prove style cutover.
 *   **Reason for Rejection**: Rejected by author: customization is a future step; MVP keeps basic appearance keys.
 
@@ -304,7 +302,7 @@ Implement the locked procedural approximation: tokens + stroke roles, animatable
 #### 13. `ASSETS.md` (Modify)
 
 *   **Type / Scope**: Art docs
-*   **Proposed Changes**: Document artStyleVersion, token roles, north-star mockup paths, animatable girl/boy ceiling, and “customization later.”
+*   **Proposed Changes**: Document artStyleVersion, token roles, north-star visual targets, animatable girl/boy ceiling, and “customization later.”
 
 #### 14. `README.md` (Modify)
 

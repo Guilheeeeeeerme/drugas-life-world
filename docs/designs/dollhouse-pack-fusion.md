@@ -34,8 +34,6 @@ The proposed solution is pack staging under one interaction model: finish City a
 | PRD B | Kids dollhouse multi-neighborhood | Packs, parental gate, icon-first |
 | PRD C | Farm / craft / mines / community | Countryside fantasies as packs/toys, not a second fail economy |
 
-Full mapping: [`docs/egm/prd_intake_comparison.md`](../egm/prd_intake_comparison.md).
-
 ## Goals
 
 * **G1 — Session pretend:** A child can dress a character, move the cast, cook or rearrange a room, and leave/resume later using icons only, with no fail screen.
@@ -324,7 +322,7 @@ Payload fields (parental-gated view): `saveOutcome`, `screen`, `schemaVersion`, 
 
 * **Pros:** Appears to cover every line of the three specs; one marketing sentence covers farm RPG and dollhouse.
 * **Cons:** Two cameras and two fail models; textless play fights gold/skill HUD; content and QA unbounded.
-* **Reason for Rejection:** Not one shippable game under a single interaction model. See Goldfish review and [`docs/egm/fusion_working_hypothesis.md`](../egm/fusion_working_hypothesis.md).
+* **Reason for Rejection:** Not one shippable game under a single interaction model.
 
 ### Alternative: Farm-RPG spine with dollhouse cosmetics
 
@@ -421,7 +419,7 @@ Wave 0 must leave typecheck, unit, and existing e2e green: either keep a three-r
 26. **Parental** — `./src/ui/shell.ts`, `./src/ui/styles.css`, `./src/ui/touchAction.ts`: number-words lock; advance-day → day-offset API; factory wipe ≠ restore; diagnostic payload view.
 27. **Mural UI** — `./src/ui/shell.ts` projects silhouettes from `WorldState.secrets`; tests in `./tests/unit/secrets.test.ts` / e2e discovery (no parallel `mural.ts` registry).
 28. **Icon-first audit (finish)** — CUJ 1/4/5 playable without instructional play-surface text.
-29. **Docs** — `./README.md`, `./ASSETS.md`, `./AGENTS.md` (pack wave note only), `./docs/superpowers/specs/2026-12-14-drugas-life-world-design.md` *(supersede or point here)*: player-facing City pack description.
+29. **Docs** — `./README.md`, `./ASSETS.md`, `./AGENTS.md` (pack wave note only): player-facing City pack description.
 30. **Release E2E** — `./tests/e2e/navigation.spec.ts`, `./tests/e2e/release.spec.ts`, `./tests/e2e/post.spec.ts`, `./tests/e2e/creator.spec.ts`, `./tests/e2e/characters.spec.ts`: map includes school/care; Coast absent.
 
 ### Wave 1c — Unity consume City contracts (after lab gates pass)
@@ -432,7 +430,7 @@ Gates: `npm run typecheck`, `npm run test:unit`, `npm run test:e2e`, `npm run bu
 32. **Fixtures resources** — copy from `shared/` after lab gates.
 33. **Presentation** — `ApartmentSceneBuilder.cs` (six rooms + elevator), `MarketSceneBuilder.cs`, `SalonSceneBuilder` / Post builders as required for City parity, `ShellController.cs`, `ShellUi.cs`, `MapView.cs`, `PlayableSceneController.cs`, `BuildingSceneView.cs`, `GestureController.cs`, `DropController.cs`, `Screen.cs`, `GeometryConfig.cs`, `GeometryData.cs`, `SceneCoordinates.cs`, `ItemPlacementGeometry.cs`, `CharacterDrawerView.cs`, `ProceduralRoomDrawer.cs`, plus `SchoolSceneBuilder.cs` / `CareSceneBuilder.cs` *(create)* when lab scenes exist.
 34. **EditMode tests** — extend `./unity/DrugasLifeWorld/Assets/Tests/`; restore/secrets fixture cases; fixture round-trip.
-35. **Scaffold note** — `./unity/DrugasLifeWorld/SCAFFOLD.md`: City pack only until Wave 2.
+35. **City-only scope** — Unity ships City until Wave 2; Coast/Countryside stay stubs.
 
 ### Wave 2 — Coast pack (roadmap placeholder — not readiness-reviewed)
 
@@ -475,13 +473,11 @@ Gates: `npm run typecheck`, `npm run test:unit`, `npm run test:e2e`, `npm run bu
 
 ## Additional Resources
 
-* [`docs/egm/concepts_brief.md`](../egm/concepts_brief.md)
-* [`docs/egm/prd_intake_comparison.md`](../egm/prd_intake_comparison.md)
-* [`docs/egm/fusion_working_hypothesis.md`](../egm/fusion_working_hypothesis.md)
 * [`AGENTS.md`](../../AGENTS.md)
-* [`docs/superpowers/specs/2026-12-14-drugas-life-world-design.md`](../superpowers/specs/2026-12-14-drugas-life-world-design.md)
 * [`Dollhouse verb inventory`](dollhouse-verb-inventory.md)
 * [`City activity mini-specs`](city-activity-mini-specs.md)
+* [`Procedural style refactor`](procedural-style-refactor.md)
+* [`Unity art bible`](../../unity/DrugasLifeWorld/ART_BIBLE.md)
 
 ---
 
